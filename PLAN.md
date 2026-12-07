@@ -73,6 +73,16 @@ against `fixtures/rho/openapi.yaml`; fixture secret scan.
 
 Acceptance: coverage of `tally.rho` at least 90%; no network in tests.
 
+Review notes:
+- `parse_minor_units` accepted `"--5"` as 5 (two sign markers cancelled). Fixed: at most
+  one sign marker; `"--5"`, `"(-5)"` and `"-5-"` are rejected. Tests added.
+- `"1,5"` would have been read as 15 dollars. Fixed: commas must group thousands.
+- The secret scanner flagged fake tokens in our own tests. Tests now build fake tokens at
+  runtime; the scanner was not weakened.
+- Two `float()` calls in the client (seconds, request counts) are not money; they carry
+  the guard's opt-out comment with a reason.
+- Coverage: rho 99%, models 99%.
+
 ## Phase 3: Domain models and ingest
 
 Goal: one normalized record shape from any source file.
@@ -89,6 +99,17 @@ Test plan: parsing of amounts (commas, parentheses, minus signs, currency symbol
 validation with clear messages; property tests that parse(format(x)) == x.
 
 Acceptance: coverage of `tally.ingest` and `tally.models` at least 90%.
+
+Review notes:
+- QuickBooks "Total for ..." footers sit in the Date column; the first total-row check
+  missed them. Fixed: a row whose first cell starts with "Total" and whose date does not
+  parse is skipped and reported as skipped.
+- `BankTransaction.date` shadowed the `date` type for mypy; switched to `dt.date`.
+- European exports ("1.234,56", `;` delimiter) are supported only through an explicit
+  `decimal_separator` and `delimiter` in the mapping file, never guessed.
+- Unpaid bills fall back from paid date to due date per row, not per file.
+- One test expectation was wrong (a vendor cell "2" is valid); corrected.
+- Coverage: ingest 98%.
 
 ## Phase 4: Synthetic data
 

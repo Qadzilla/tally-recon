@@ -1,0 +1,5 @@
+Bill ID,Vendor,Invoice Number,Bill Date,Due Date,Paid Date,Amount,Category,Status,Memo
+B-1,Cooley LLP,COO-881,2026-10-20,2026-11-19,2026-11-18,"8,500.00",Legal,paid,Legal retainer
+B-2,WeWork Hudson Yards,WW-11,2026-11-01,2026-11-05,,"12,400.00",Rent,open,Office rent
+B-3,Pilot Bookkeeping,P-55,2026-11-01,2026-11-10,2026-11-10,950.00,Accounting,void,Duplicate bill
+B-4,Pilot Bookkeeping,P-56,2026-11-01,2026-11-10,2026-11-10,950.00,Accounting,paid,Bookkeeping

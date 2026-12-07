@@ -1,0 +1,11 @@
+version: 1
+kind: generic
+currency: USD
+date: {column: "Txn Date", format: "%d/%m/%Y"}
+amount: {debit_column: "Money In", credit_column: "Money Out"}
+vendor: {column: "Payee"}
+reference: {column: "Ref"}
+memo: {column: "Notes"}
+skip_if: {column: "Status", values: ["void"]}
+decimal_separator: ","
+delimiter: ";"

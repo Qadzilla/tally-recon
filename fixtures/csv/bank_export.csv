@@ -1,0 +1,4 @@
+Txn Date;Payee;Money In;Money Out;Ref;Notes;Status
+03/11/2026;Anthropic;;1250,00;A1;API;posted
+04/11/2026;Northbeam Health Group;12000,00;;A2;Invoice;posted
+05/11/2026;Old Vendor;;5,00;A3;Voided;void

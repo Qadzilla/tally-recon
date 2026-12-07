@@ -1,0 +1,4 @@
+Receipt ID,Date,Merchant,Amount,Employee,Category,Card Last 4,Memo
+R-1,2026-11-02,Uber,23.40,Elena Ruiz,Travel,4407,Airport
+R-2,2026-11-03,Nobu,412.75,Marcus Webb,Meals,1180,Client dinner
+R-3,2026-11-06,Delta Air Lines,-412.00,Elena Ruiz,Travel,4407,Refund

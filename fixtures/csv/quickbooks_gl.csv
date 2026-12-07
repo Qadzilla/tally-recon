@@ -1,0 +1,11 @@
+Acme Labs
+Transaction Detail by Account
+"November 1-30, 2026"
+
+Date,Transaction Type,Num,Name,Memo/Description,Account,Split,Debit,Credit
+11/03/2026,Expense,,Anthropic,API usage,Operating Checking,Software,,"1,250.00"
+11/04/2026,Deposit,,Northbeam Health Group,Invoice 1042,Operating Checking,Revenue,"12,000.00",
+11/05/2026,Expense,1043,Café Lumière,Team lunch,Credit Card,Meals,,84.50
+11/06/2026,Expense,,Delta Air Lines,Refund,Credit Card,Travel,412.00,
+,,,,,,,,
+Total for Operating Checking,,,,,,,"12,412.00","1,334.50"
