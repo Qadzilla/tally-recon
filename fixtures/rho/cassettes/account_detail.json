@@ -1,0 +1,30 @@
+{
+ "interactions": [
+  {
+   "request": {
+    "method": "GET",
+    "params": [],
+    "path": "/accounts/30000000-0000-4000-8000-000000000002"
+   },
+   "response": {
+    "body": {
+     "account_name": "Cash (Checking)",
+     "account_number_last_4": "9508",
+     "account_type": "checking",
+     "balance": {
+      "amount": 876138,
+      "currency": "USD"
+     },
+     "id": "30000000-0000-4000-8000-000000000002",
+     "routing_number_last_4": "0089"
+    },
+    "content_type": "application/json",
+    "headers": {
+     "x-request-id": "5b0c39d6b60d77580aae30be87e6f6c9"
+    },
+    "status": 200
+   }
+  }
+ ],
+ "schema_version": "1.0"
+}

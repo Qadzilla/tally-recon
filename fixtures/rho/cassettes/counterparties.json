@@ -1,0 +1,486 @@
+{
+ "interactions": [
+  {
+   "request": {
+    "method": "GET",
+    "params": [
+     [
+      "page_size",
+      "100"
+     ]
+    ],
+    "path": "/ap/counterparties"
+   },
+   "response": {
+    "body": {
+     "counterparties": [
+      {
+       "address": {
+        "city": "San Francisco",
+        "country_code": "US",
+        "postal_code": "94103",
+        "street": "1 Market St",
+        "subdivision": "CA"
+       },
+       "created_at": "2026-08-08T10:00:00Z",
+       "email": "billing@pilot.example",
+       "id": "90000000-0000-4000-8000-000000000106",
+       "is_business": true,
+       "legal_name": "Pilot",
+       "memo": "Bookkeeping",
+       "nickname": "Pilot",
+       "payment_methods": [
+        {
+         "bank_name": "Mercury Partner Bank",
+         "country_code": "US",
+         "currency": "USD",
+         "description": "Checking ending in 4135",
+         "id": "91000000-0000-4000-8000-000000000106",
+         "is_default": true,
+         "type": "ach"
+        }
+       ],
+       "registration_country_code": "US",
+       "status": "active",
+       "updated_at": "2026-08-08T10:00:00Z",
+       "w9_requested": true,
+       "w9_status": "complete_externally"
+      },
+      {
+       "address": {
+        "city": "Palo Alto",
+        "country_code": "US",
+        "postal_code": "94306",
+        "street": "3175 Hanover St",
+        "subdivision": "CA"
+       },
+       "created_at": "2026-08-07T10:00:00Z",
+       "email": "billing@cooley.example",
+       "id": "90000000-0000-4000-8000-000000000105",
+       "is_business": true,
+       "legal_name": "Cooley LLP",
+       "memo": "Legal retainer",
+       "nickname": "Cooley",
+       "payment_methods": [
+        {
+         "bank_name": "Mercury Partner Bank",
+         "country_code": "US",
+         "currency": "USD",
+         "description": "Checking ending in 4128",
+         "id": "91000000-0000-4000-8000-000000000105",
+         "is_default": true,
+         "type": "ach"
+        }
+       ],
+       "registration_country_code": "US",
+       "status": "active",
+       "updated_at": "2026-08-07T10:00:00Z",
+       "w9_requested": true,
+       "w9_status": "complete_externally"
+      },
+      {
+       "address": {
+        "city": "Seattle",
+        "country_code": "US",
+        "postal_code": "98109",
+        "street": "410 Terry Ave N",
+        "subdivision": "WA"
+       },
+       "created_at": "2026-08-06T10:00:00Z",
+       "email": "aws-billing@amazon.example",
+       "id": "90000000-0000-4000-8000-000000000104",
+       "is_business": true,
+       "legal_name": "Amazon Web Services",
+       "memo": "Cloud usage",
+       "nickname": "AWS",
+       "payment_methods": [
+        {
+         "bank_name": "Mercury Partner Bank",
+         "country_code": "US",
+         "currency": "USD",
+         "description": "Checking ending in 4121",
+         "id": "91000000-0000-4000-8000-000000000104",
+         "is_default": true,
+         "type": "ach"
+        }
+       ],
+       "registration_country_code": "US",
+       "status": "active",
+       "updated_at": "2026-08-06T10:00:00Z",
+       "w9_requested": true,
+       "w9_status": "complete_externally"
+      },
+      {
+       "address": {
+        "city": "New York",
+        "country_code": "US",
+        "postal_code": "10001",
+        "street": "10 Hudson Yards",
+        "subdivision": "NY"
+       },
+       "created_at": "2026-08-05T10:00:00Z",
+       "email": "billing@wework.example",
+       "id": "90000000-0000-4000-8000-000000000103",
+       "is_business": true,
+       "legal_name": "WeWork",
+       "memo": "Office rent",
+       "nickname": "WeWork",
+       "payment_methods": [
+        {
+         "bank_name": "Mercury Partner Bank",
+         "country_code": "US",
+         "currency": "USD",
+         "description": "Checking ending in 4114",
+         "id": "91000000-0000-4000-8000-000000000103",
+         "is_default": true,
+         "type": "ach"
+        }
+       ],
+       "registration_country_code": "US",
+       "status": "active",
+       "updated_at": "2026-08-05T10:00:00Z",
+       "w9_requested": true,
+       "w9_status": "complete_externally"
+      },
+      {
+       "address": {
+        "city": "New York",
+        "country_code": "US",
+        "postal_code": "10010",
+        "street": "1 Penn Plaza",
+        "subdivision": "NY"
+       },
+       "created_at": "2026-08-04T10:00:00Z",
+       "email": "billing@justworks.example",
+       "id": "90000000-0000-4000-8000-000000000102",
+       "is_business": true,
+       "legal_name": "Justworks",
+       "memo": "Health and benefits",
+       "nickname": "Justworks",
+       "payment_methods": [
+        {
+         "bank_name": "Mercury Partner Bank",
+         "country_code": "US",
+         "currency": "USD",
+         "description": "Checking ending in 4107",
+         "id": "91000000-0000-4000-8000-000000000102",
+         "is_default": true,
+         "type": "ach"
+        }
+       ],
+       "registration_country_code": "US",
+       "status": "active",
+       "updated_at": "2026-08-04T10:00:00Z",
+       "w9_requested": true,
+       "w9_status": "complete_externally"
+      },
+      {
+       "address": {
+        "city": "San Francisco",
+        "country_code": "US",
+        "postal_code": "94107",
+        "street": "525 20th St",
+        "subdivision": "CA"
+       },
+       "created_at": "2026-08-03T10:00:00Z",
+       "email": "payroll@gusto.example",
+       "id": "90000000-0000-4000-8000-000000000101",
+       "is_business": true,
+       "legal_name": "Gusto",
+       "memo": "Payroll runs",
+       "nickname": "Gusto",
+       "payment_methods": [
+        {
+         "bank_name": "Mercury Partner Bank",
+         "country_code": "US",
+         "currency": "USD",
+         "description": "Checking ending in 4100",
+         "id": "91000000-0000-4000-8000-000000000101",
+         "is_default": true,
+         "type": "ach"
+        }
+       ],
+       "registration_country_code": "US",
+       "status": "active",
+       "updated_at": "2026-08-03T10:00:00Z",
+       "w9_requested": true,
+       "w9_status": "complete_externally"
+      },
+      {
+       "address": {
+        "city": "New York",
+        "country_code": "US",
+        "postal_code": "10022",
+        "street": "410 Madison Ave",
+        "subdivision": "NY"
+       },
+       "created_at": "2026-06-04T09:18:33Z",
+       "email": "ap@sterlingcooper.example",
+       "id": "90000000-0000-4000-8000-000000000007",
+       "is_business": true,
+       "legal_name": "Sterling Cooper Supply Co",
+       "memo": "Archived after the contract ended",
+       "nickname": "Sterling",
+       "payment_methods": [
+        {
+         "bank_name": "Example Bank",
+         "country_code": "US",
+         "currency": "USD",
+         "description": "Checking ending in 5511",
+         "id": "91000000-0000-4000-8000-000000000007",
+         "is_default": true,
+         "type": "ach"
+        }
+       ],
+       "registration_country_code": "US",
+       "status": "archived",
+       "updated_at": "2026-07-29T15:41:10Z",
+       "w9_requested": true,
+       "w9_status": "complete"
+      },
+      {
+       "created_at": "2026-05-21T17:55:02Z",
+       "email": "accounts@vandelay.example",
+       "id": "90000000-0000-4000-8000-000000000006",
+       "invitation": {
+        "expires_at": "2026-07-20T17:55:02Z",
+        "last_reminded_at": "2026-06-02T11:07:26Z",
+        "sent_at": "2026-05-21T17:55:02Z"
+       },
+       "is_business": false,
+       "legal_name": "Vandelay Industries",
+       "memo": "Awaiting business type and a default payment method",
+       "nickname": "Vandelay",
+       "payment_methods": [
+        {
+         "country_code": "US",
+         "currency": "USD",
+         "description": "Single-use virtual card",
+         "id": null,
+         "is_default": false,
+         "type": "single_use_card"
+        }
+       ],
+       "status": "incomplete",
+       "updated_at": "2026-06-02T11:07:26Z",
+       "w9_requested": false
+      },
+      {
+       "created_at": "2026-04-08T13:12:44Z",
+       "email": "ap@initech.example",
+       "id": "90000000-0000-4000-8000-000000000005",
+       "invitation": {
+        "expires_at": "2030-04-08T13:12:44Z",
+        "sent_at": "2026-04-08T13:12:44Z"
+       },
+       "is_business": true,
+       "legal_name": "Initech Consulting LLC",
+       "memo": "Invited to complete their own payment details",
+       "payment_methods": [],
+       "requested_payment_method_type": "ach",
+       "status": "invited",
+       "updated_at": "2026-04-08T13:12:44Z",
+       "w9_requested": false
+      },
+      {
+       "address": {
+        "city": "San Francisco",
+        "country_code": "US",
+        "postal_code": "94115",
+        "second_line": "Apt 3B",
+        "street": "2100 Fillmore St",
+        "subdivision": "CA"
+       },
+       "created_at": "2026-03-16T19:40:11Z",
+       "email": "jordan.reyes@example.com",
+       "id": "90000000-0000-4000-8000-000000000004",
+       "is_business": false,
+       "legal_name": "Jordan Reyes",
+       "memo": "Design contractor - monthly retainer",
+       "payment_methods": [
+        {
+         "bank_name": "Example Credit Union",
+         "country_code": "US",
+         "currency": "USD",
+         "description": "Checking ending in 6390",
+         "id": "91000000-0000-4000-8000-000000000005",
+         "is_default": true,
+         "type": "ach"
+        },
+        {
+         "country_code": "US",
+         "currency": "USD",
+         "description": "Vendor card ending in 4021",
+         "id": "91000000-0000-4000-8000-000000000006",
+         "is_default": false,
+         "type": "vendor_card"
+        }
+       ],
+       "phone_number": "+14155550171",
+       "registration_country_code": "US",
+       "status": "active",
+       "updated_at": "2026-07-18T07:29:58Z",
+       "w9_requested": true,
+       "w9_status": "sent_pending"
+      },
+      {
+       "address": {
+        "city": "Berlin",
+        "country_code": "DE",
+        "postal_code": "10117",
+        "street": "Friedrichstrasse 12",
+        "subdivision": "BE"
+       },
+       "created_at": "2026-02-27T08:21:55Z",
+       "email": "kreditoren@globex.example",
+       "id": "90000000-0000-4000-8000-000000000003",
+       "is_business": true,
+       "legal_name": "Globex International GmbH",
+       "memo": "Contract manufacturing - invoices in EUR",
+       "nickname": "Globex",
+       "payment_methods": [
+        {
+         "address": {
+          "city": "Berlin",
+          "country_code": "DE",
+          "postal_code": "10117",
+          "street": "Friedrichstrasse 12",
+          "subdivision": "BE"
+         },
+         "bank_name": "Deutsche Beispielbank",
+         "country_code": "DE",
+         "currency": "EUR",
+         "description": "EUR beneficiary account ending in 4407",
+         "id": "91000000-0000-4000-8000-000000000004",
+         "is_default": true,
+         "type": "international"
+        },
+        {
+         "country_code": "US",
+         "currency": "USD",
+         "description": "Single-use virtual card",
+         "id": null,
+         "is_default": false,
+         "type": "single_use_card"
+        }
+       ],
+       "phone_number": "+493055512480",
+       "registration_country_code": "DE",
+       "status": "active",
+       "updated_at": "2026-07-11T12:02:37Z",
+       "w9_requested": false
+      },
+      {
+       "address": {
+        "city": "Chicago",
+        "country_code": "US",
+        "postal_code": "60601",
+        "street": "88 Harbor Point Dr",
+        "subdivision": "IL"
+       },
+       "created_at": "2026-02-03T10:04:19Z",
+       "email": "billing@northwindlogistics.example",
+       "id": "90000000-0000-4000-8000-000000000002",
+       "is_business": true,
+       "legal_name": "Northwind Logistics Inc",
+       "memo": "Freight and last-mile delivery",
+       "nickname": "Northwind",
+       "payment_methods": [
+        {
+         "address": {
+          "city": "Chicago",
+          "country_code": "US",
+          "postal_code": "60601",
+          "street": "88 Harbor Point Dr",
+          "subdivision": "IL"
+         },
+         "bank_name": "First Harbor Bank",
+         "country_code": "US",
+         "currency": "USD",
+         "description": "Operating account ending in 8821",
+         "id": "91000000-0000-4000-8000-000000000002",
+         "is_default": true,
+         "type": "wire"
+        },
+        {
+         "address": {
+          "city": "Chicago",
+          "country_code": "US",
+          "postal_code": "60601",
+          "second_line": "Attn: Accounts Receivable",
+          "street": "88 Harbor Point Dr",
+          "subdivision": "IL"
+         },
+         "country_code": "US",
+         "currency": "USD",
+         "description": "Mailed check",
+         "id": "91000000-0000-4000-8000-000000000003",
+         "is_default": false,
+         "type": "check"
+        }
+       ],
+       "phone_number": "+13125550188",
+       "registration_country_code": "US",
+       "status": "active",
+       "updated_at": "2026-06-30T16:48:03Z",
+       "w9_requested": true,
+       "w9_status": "complete_externally"
+      },
+      {
+       "address": {
+        "city": "New York",
+        "country_code": "US",
+        "postal_code": "10001",
+        "second_line": "Suite 400",
+        "street": "123 Market St",
+        "subdivision": "NY"
+       },
+       "created_at": "2026-01-12T14:32:07Z",
+       "email": "ap@acmesupplies.example",
+       "id": "90000000-0000-4000-8000-000000000001",
+       "is_business": true,
+       "legal_name": "Acme Supplies LLC",
+       "memo": "Preferred office supplier",
+       "nickname": "Acme",
+       "payment_methods": [
+        {
+         "bank_name": "Example Bank",
+         "country_code": "US",
+         "currency": "USD",
+         "description": "Checking ending in 1234",
+         "id": "91000000-0000-4000-8000-000000000001",
+         "is_default": true,
+         "type": "ach"
+        },
+        {
+         "country_code": "US",
+         "currency": "USD",
+         "description": "Single-use virtual card",
+         "id": null,
+         "is_default": false,
+         "type": "single_use_card"
+        }
+       ],
+       "phone_number": "+12125550123",
+       "registration_country_code": "US",
+       "requested_payment_method_type": "ach",
+       "status": "active",
+       "updated_at": "2026-07-20T09:15:42Z",
+       "w9_requested": true,
+       "w9_status": "complete"
+      }
+     ],
+     "page": {
+      "next_page_token": null
+     }
+    },
+    "content_type": "application/json",
+    "headers": {
+     "x-request-id": "0d64a1731bdc7945ea508b7522cf8908"
+    },
+    "status": 200
+   }
+  }
+ ],
+ "schema_version": "1.0"
+}

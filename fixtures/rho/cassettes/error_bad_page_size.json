@@ -1,0 +1,29 @@
+{
+ "interactions": [
+  {
+   "request": {
+    "method": "GET",
+    "params": [
+     [
+      "page_size",
+      "0"
+     ]
+    ],
+    "path": "/transactions"
+   },
+   "response": {
+    "body": {
+     "status": 400,
+     "title": "page_size must be between 1 and 100",
+     "type": "1317"
+    },
+    "content_type": "application/problem+json",
+    "headers": {
+     "x-request-id": "0a1ff1f8723be4d6179aefd88e48ca7d"
+    },
+    "status": 400
+   }
+  }
+ ],
+ "schema_version": "1.0"
+}

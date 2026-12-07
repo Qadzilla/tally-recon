@@ -1,0 +1,1417 @@
+{
+ "interactions": [
+  {
+   "request": {
+    "method": "GET",
+    "params": [
+     [
+      "page_size",
+      "100"
+     ]
+    ],
+    "path": "/statements"
+   },
+   "response": {
+    "body": {
+     "page": {
+      "next_page_token": null
+     },
+     "statements": [
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000004",
+         "account_type": "treasury",
+         "closing_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2026-06-05T21:16:51Z",
+       "id": "572981",
+       "pdf_url": "https://sandbox-statements.files.rho.co/41addf56a3d9ab46a2bfedc6.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2026-05-31",
+       "period_start": "2026-05-01",
+       "statement_type": "treasury"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000004",
+         "account_type": "treasury",
+         "closing_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2026-05-07T21:01:51Z",
+       "id": "539240",
+       "pdf_url": "https://sandbox-statements.files.rho.co/41addf56a3d9ab46a2bfedc6.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2026-04-30",
+       "period_start": "2026-04-01",
+       "statement_type": "treasury"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000008",
+         "account_type": "credit",
+         "cashback": {
+          "amount": 103965,
+          "currency": "USD"
+         },
+         "closing_balance": {
+          "amount": 12315685,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 5453868,
+          "currency": "USD"
+         },
+         "repayments": {
+          "amount": -69221,
+          "currency": "USD"
+         },
+         "spending": {
+          "amount": 6931038,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2026-04-13T04:01:36Z",
+       "id": "200527",
+       "pdf_url": "https://sandbox-statements.files.rho.co/e9c29858933afd7a8d42e1a7.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2026-04-12",
+       "period_start": "2026-03-13",
+       "statement_type": "credit"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000004",
+         "account_type": "treasury",
+         "closing_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2026-04-07T21:04:45Z",
+       "id": "514051",
+       "pdf_url": "https://sandbox-statements.files.rho.co/41addf56a3d9ab46a2bfedc6.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2026-03-31",
+       "period_start": "2026-03-01",
+       "statement_type": "treasury"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000008",
+         "account_type": "credit",
+         "cashback": {
+          "amount": 1039,
+          "currency": "USD"
+         },
+         "closing_balance": {
+          "amount": 5453868,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 7550175,
+          "currency": "USD"
+         },
+         "repayments": {
+          "amount": -2165638,
+          "currency": "USD"
+         },
+         "spending": {
+          "amount": 69331,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2026-03-13T04:00:31Z",
+       "id": "186996",
+       "pdf_url": "https://sandbox-statements.files.rho.co/e9c29858933afd7a8d42e1a7.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2026-03-12",
+       "period_start": "2026-02-13",
+       "statement_type": "credit"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000004",
+         "account_type": "treasury",
+         "closing_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2026-03-06T22:05:55Z",
+       "id": "490851",
+       "pdf_url": "https://sandbox-statements.files.rho.co/41addf56a3d9ab46a2bfedc6.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2026-02-28",
+       "period_start": "2026-02-01",
+       "statement_type": "treasury"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000008",
+         "account_type": "credit",
+         "cashback": {
+          "amount": 32482,
+          "currency": "USD"
+         },
+         "closing_balance": {
+          "amount": 7550175,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 5384647,
+          "currency": "USD"
+         },
+         "repayments": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "spending": {
+          "amount": 2165528,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2026-02-13T05:00:37Z",
+       "id": "179033",
+       "pdf_url": "https://sandbox-statements.files.rho.co/e9c29858933afd7a8d42e1a7.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2026-02-12",
+       "period_start": "2026-01-13",
+       "statement_type": "credit"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000004",
+         "account_type": "treasury",
+         "closing_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2026-02-06T22:00:58Z",
+       "id": "475381",
+       "pdf_url": "https://sandbox-statements.files.rho.co/41addf56a3d9ab46a2bfedc6.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2026-01-31",
+       "period_start": "2026-01-01",
+       "statement_type": "treasury"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000008",
+         "account_type": "credit",
+         "cashback": {
+          "amount": 78857,
+          "currency": "USD"
+         },
+         "closing_balance": {
+          "amount": 5384647,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 127480,
+          "currency": "USD"
+         },
+         "repayments": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "spending": {
+          "amount": 5257167,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2026-01-13T05:00:35Z",
+       "id": "174810",
+       "pdf_url": "https://sandbox-statements.files.rho.co/e9c29858933afd7a8d42e1a7.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2026-01-12",
+       "period_start": "2025-12-13",
+       "statement_type": "credit"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000004",
+         "account_type": "treasury",
+         "closing_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2026-01-08T22:00:30Z",
+       "id": "469372",
+       "pdf_url": "https://sandbox-statements.files.rho.co/41addf56a3d9ab46a2bfedc6.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2025-12-31",
+       "period_start": "2025-12-01",
+       "statement_type": "treasury"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000008",
+         "account_type": "credit",
+         "cashback": {
+          "amount": 272,
+          "currency": "USD"
+         },
+         "closing_balance": {
+          "amount": 127480,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 109322,
+          "currency": "USD"
+         },
+         "repayments": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "spending": {
+          "amount": 18158,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2025-12-13T05:00:15Z",
+       "id": "172111",
+       "pdf_url": "https://sandbox-statements.files.rho.co/e9c29858933afd7a8d42e1a7.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2025-12-12",
+       "period_start": "2025-11-13",
+       "statement_type": "credit"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000004",
+         "account_type": "treasury",
+         "closing_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2025-12-05T22:00:32Z",
+       "id": "462701",
+       "pdf_url": "https://sandbox-statements.files.rho.co/41addf56a3d9ab46a2bfedc6.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2025-11-30",
+       "period_start": "2025-11-01",
+       "statement_type": "treasury"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000008",
+         "account_type": "credit",
+         "cashback": {
+          "amount": 282,
+          "currency": "USD"
+         },
+         "closing_balance": {
+          "amount": 109322,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 90522,
+          "currency": "USD"
+         },
+         "repayments": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "spending": {
+          "amount": 18800,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2025-11-13T05:00:15Z",
+       "id": "169823",
+       "pdf_url": "https://sandbox-statements.files.rho.co/e9c29858933afd7a8d42e1a7.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2025-11-12",
+       "period_start": "2025-10-13",
+       "statement_type": "credit"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000008",
+         "account_type": "credit",
+         "cashback": {
+          "amount": 760,
+          "currency": "USD"
+         },
+         "closing_balance": {
+          "amount": 90522,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 39810,
+          "currency": "USD"
+         },
+         "repayments": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "spending": {
+          "amount": 50712,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2025-10-13T04:00:12Z",
+       "id": "167766",
+       "pdf_url": "https://sandbox-statements.files.rho.co/e9c29858933afd7a8d42e1a7.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2025-10-12",
+       "period_start": "2025-09-13",
+       "statement_type": "credit"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000008",
+         "account_type": "credit",
+         "cashback": {
+          "amount": 231,
+          "currency": "USD"
+         },
+         "closing_balance": {
+          "amount": 39810,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 24410,
+          "currency": "USD"
+         },
+         "repayments": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "spending": {
+          "amount": 15400,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2025-09-13T04:00:25Z",
+       "id": "165954",
+       "pdf_url": "https://sandbox-statements.files.rho.co/e9c29858933afd7a8d42e1a7.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2025-09-12",
+       "period_start": "2025-08-13",
+       "statement_type": "credit"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000008",
+         "account_type": "credit",
+         "cashback": {
+          "amount": 82,
+          "currency": "USD"
+         },
+         "closing_balance": {
+          "amount": 24410,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 18910,
+          "currency": "USD"
+         },
+         "repayments": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "spending": {
+          "amount": 5500,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2025-08-13T04:00:14Z",
+       "id": "164322",
+       "pdf_url": "https://sandbox-statements.files.rho.co/e9c29858933afd7a8d42e1a7.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2025-08-12",
+       "period_start": "2025-07-13",
+       "statement_type": "credit"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000008",
+         "account_type": "credit",
+         "cashback": {
+          "amount": 258,
+          "currency": "USD"
+         },
+         "closing_balance": {
+          "amount": 18910,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 1700,
+          "currency": "USD"
+         },
+         "repayments": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "spending": {
+          "amount": 17210,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2025-07-13T04:00:14Z",
+       "id": "163022",
+       "pdf_url": "https://sandbox-statements.files.rho.co/e9c29858933afd7a8d42e1a7.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2025-07-12",
+       "period_start": "2025-06-13",
+       "statement_type": "credit"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000008",
+         "account_type": "credit",
+         "cashback": {
+          "amount": 25,
+          "currency": "USD"
+         },
+         "closing_balance": {
+          "amount": 1700,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "repayments": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "spending": {
+          "amount": 1700,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2025-06-13T04:00:15Z",
+       "id": "161929",
+       "pdf_url": "https://sandbox-statements.files.rho.co/e9c29858933afd7a8d42e1a7.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2025-06-12",
+       "period_start": "2025-05-13",
+       "statement_type": "credit"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000013",
+         "account_type": "savings",
+         "closing_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2025-06-02T00:31:23Z",
+       "id": "439951",
+       "pdf_url": "https://sandbox-statements.files.rho.co/4f7150d8341cae23c6ffa33a.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2025-05-31",
+       "period_start": "2025-05-01",
+       "statement_type": "account"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000006",
+         "account_type": "checking",
+         "closing_balance": {
+          "amount": 972409,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 946209,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 26200,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2025-06-02T00:31:23Z",
+       "id": "439950",
+       "pdf_url": "https://sandbox-statements.files.rho.co/4f7150d8341cae23c6ffa33a.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2025-05-31",
+       "period_start": "2025-05-01",
+       "statement_type": "account"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000007",
+         "account_type": "credit",
+         "cashback": {
+          "amount": -327,
+          "currency": "USD"
+         },
+         "closing_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "repayments": {
+          "amount": 26200,
+          "currency": "USD"
+         },
+         "spending": {
+          "amount": -26200,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2025-06-01T04:02:10Z",
+       "id": "161396",
+       "pdf_url": "https://sandbox-statements.files.rho.co/e9c29858933afd7a8d42e1a7.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2025-05-31",
+       "period_start": "2025-05-01",
+       "statement_type": "credit"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000007",
+         "account_type": "credit",
+         "cashback": {
+          "amount": 27,
+          "currency": "USD"
+         },
+         "closing_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "repayments": {
+          "amount": -2191,
+          "currency": "USD"
+         },
+         "spending": {
+          "amount": 2191,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2025-05-01T04:02:24Z",
+       "id": "160431",
+       "pdf_url": "https://sandbox-statements.files.rho.co/e9c29858933afd7a8d42e1a7.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2025-04-30",
+       "period_start": "2025-04-01",
+       "statement_type": "credit"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000007",
+         "account_type": "credit",
+         "cashback": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "closing_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "repayments": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "spending": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2025-04-01T04:02:14Z",
+       "id": "159417",
+       "pdf_url": "https://sandbox-statements.files.rho.co/e9c29858933afd7a8d42e1a7.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2025-03-31",
+       "period_start": "2025-03-01",
+       "statement_type": "credit"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000007",
+         "account_type": "credit",
+         "cashback": {
+          "amount": -1,
+          "currency": "USD"
+         },
+         "closing_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "repayments": {
+          "amount": 100,
+          "currency": "USD"
+         },
+         "spending": {
+          "amount": -100,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2025-03-01T05:02:13Z",
+       "id": "158472",
+       "pdf_url": "https://sandbox-statements.files.rho.co/e9c29858933afd7a8d42e1a7.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2025-02-28",
+       "period_start": "2025-02-01",
+       "statement_type": "credit"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000007",
+         "account_type": "credit",
+         "cashback": {
+          "amount": 470,
+          "currency": "USD"
+         },
+         "closing_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "repayments": {
+          "amount": -37600,
+          "currency": "USD"
+         },
+         "spending": {
+          "amount": 37600,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2025-02-01T05:02:14Z",
+       "id": "157603",
+       "pdf_url": "https://sandbox-statements.files.rho.co/e9c29858933afd7a8d42e1a7.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2025-01-31",
+       "period_start": "2025-01-01",
+       "statement_type": "credit"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000006",
+         "account_type": "checking",
+         "closing_balance": {
+          "amount": 985900,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 991900,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 6000,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2025-01-02T00:25:31Z",
+       "id": "433488",
+       "pdf_url": "https://sandbox-statements.files.rho.co/4f7150d8341cae23c6ffa33a.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2024-12-31",
+       "period_start": "2024-12-01",
+       "statement_type": "account"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000007",
+         "account_type": "credit",
+         "cashback": {
+          "amount": 75,
+          "currency": "USD"
+         },
+         "closing_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "repayments": {
+          "amount": -6000,
+          "currency": "USD"
+         },
+         "spending": {
+          "amount": 6000,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2025-01-01T05:02:13Z",
+       "id": "156744",
+       "pdf_url": "https://sandbox-statements.files.rho.co/e9c29858933afd7a8d42e1a7.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2024-12-31",
+       "period_start": "2024-12-01",
+       "statement_type": "credit"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000007",
+         "account_type": "credit",
+         "cashback": {
+          "amount": 63,
+          "currency": "USD"
+         },
+         "closing_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "repayments": {
+          "amount": -5100,
+          "currency": "USD"
+         },
+         "spending": {
+          "amount": 5100,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2024-12-01T05:02:04Z",
+       "id": "155915",
+       "pdf_url": "https://sandbox-statements.files.rho.co/e9c29858933afd7a8d42e1a7.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2024-11-30",
+       "period_start": "2024-11-01",
+       "statement_type": "credit"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000007",
+         "account_type": "credit",
+         "cashback": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "closing_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "repayments": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "spending": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2024-11-01T04:02:07Z",
+       "id": "155137",
+       "pdf_url": "https://sandbox-statements.files.rho.co/e9c29858933afd7a8d42e1a7.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2024-10-31",
+       "period_start": "2024-10-01",
+       "statement_type": "credit"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000007",
+         "account_type": "credit",
+         "cashback": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "closing_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "repayments": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "spending": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2024-10-01T04:02:06Z",
+       "id": "154411",
+       "pdf_url": "https://sandbox-statements.files.rho.co/e9c29858933afd7a8d42e1a7.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2024-09-30",
+       "period_start": "2024-09-01",
+       "statement_type": "credit"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000007",
+         "account_type": "credit",
+         "cashback": {
+          "amount": 37,
+          "currency": "USD"
+         },
+         "closing_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "repayments": {
+          "amount": -3000,
+          "currency": "USD"
+         },
+         "spending": {
+          "amount": 3000,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2024-09-01T04:02:11Z",
+       "id": "153670",
+       "pdf_url": "https://sandbox-statements.files.rho.co/e9c29858933afd7a8d42e1a7.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2024-08-31",
+       "period_start": "2024-08-01",
+       "statement_type": "credit"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000006",
+         "account_type": "checking",
+         "closing_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2024-08-02T00:20:53Z",
+       "id": "428772",
+       "pdf_url": "https://sandbox-statements.files.rho.co/4f7150d8341cae23c6ffa33a.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2024-07-31",
+       "period_start": "2024-07-01",
+       "statement_type": "account"
+      },
+      {
+       "accounts": [
+        {
+         "account_id": "30000000-0000-4000-8000-000000000007",
+         "account_type": "credit",
+         "cashback": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "closing_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "opening_balance": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "repayments": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "spending": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_credits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_debits": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "total_fees": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        }
+       ],
+       "available_at": "2024-08-01T04:02:00Z",
+       "id": "152980",
+       "pdf_url": "https://sandbox-statements.files.rho.co/e9c29858933afd7a8d42e1a7.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=[REDACTED]&X-Goog-Date=20261207T234631Z&X-Goog-Expires=899&X-Goog-Signature=[REDACTED]&X-Goog-SignedHeaders=host",
+       "period_end": "2024-07-31",
+       "period_start": "2024-07-01",
+       "statement_type": "credit"
+      }
+     ]
+    },
+    "content_type": "application/json",
+    "headers": {
+     "x-request-id": "3fdedbb5cb5ee53675fc80456add8ce0"
+    },
+    "status": 200
+   }
+  }
+ ],
+ "schema_version": "1.0"
+}

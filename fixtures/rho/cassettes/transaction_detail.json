@@ -1,0 +1,42 @@
+{
+ "interactions": [
+  {
+   "request": {
+    "method": "GET",
+    "params": [],
+    "path": "/transactions/019f2000-0000-7000-8000-000000003008"
+   },
+   "response": {
+    "body": {
+     "account_id": "30000000-0000-4000-8000-000000000016",
+     "account_name": "Credit Account",
+     "account_type": "credit",
+     "amount": {
+      "amount": -153900,
+      "currency": "USD"
+     },
+     "attachments": [],
+     "bank_description": "LYFT *RIDE",
+     "card_id": "20000000-0000-4000-8000-000000000013",
+     "card_name": "Sales Team",
+     "counterparty_name": "Lyft",
+     "fields": [],
+     "id": "019f2000-0000-7000-8000-000000003008",
+     "initiated_at": "2026-11-30T21:51:57Z",
+     "lines": null,
+     "money_movement_id": "40000000-0000-4000-8000-000000003008",
+     "status": "pending",
+     "transaction_type": "card_debit",
+     "user_full_name": "Elena Ruiz",
+     "user_id": "10000000-0000-4000-8000-000000000022"
+    },
+    "content_type": "application/json",
+    "headers": {
+     "x-request-id": "28e00e52127a6c74bdef5b52f16356be"
+    },
+    "status": 200
+   }
+  }
+ ],
+ "schema_version": "1.0"
+}

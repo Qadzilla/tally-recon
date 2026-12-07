@@ -1,0 +1,2697 @@
+{
+ "interactions": [
+  {
+   "request": {
+    "method": "GET",
+    "params": [
+     [
+      "page_size",
+      "100"
+     ]
+    ],
+    "path": "/ap/bills"
+   },
+   "response": {
+    "body": {
+     "bills": [
+      {
+       "amount": {
+        "amount": 7900000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000104"
+       },
+       "created_at": "2026-11-27T09:00:00Z",
+       "due_date": "2026-12-10",
+       "id": "80000000-0000-4000-8000-000000001091",
+       "invoice_date": "2026-11-27",
+       "invoice_number": "VND-AWS-0013",
+       "lines": [],
+       "memo": "Monthly cloud usage",
+       "status": "awaiting_approval",
+       "updated_at": "2026-11-27T09:00:00Z"
+      },
+      {
+       "amount": {
+        "amount": 26700000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2026-11-26T09:00:00Z",
+       "due_date": "2026-12-15",
+       "id": "80000000-0000-4000-8000-000000001090",
+       "invoice_date": "2026-11-26",
+       "invoice_number": "VND-GUS-0025",
+       "lines": [],
+       "memo": "Payroll, 28 employees",
+       "payment_date": "2026-12-15",
+       "status": "scheduled",
+       "updated_at": "2026-11-26T09:00:00Z"
+      },
+      {
+       "amount": {
+        "amount": 400000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000106"
+       },
+       "created_at": "2026-11-25T09:00:00Z",
+       "due_date": "2026-12-09",
+       "id": "80000000-0000-4000-8000-000000001089",
+       "invoice_date": "2026-11-25",
+       "invoice_number": "VND-PIL-0013",
+       "lines": [],
+       "memo": "Bookkeeping",
+       "status": "awaiting_approval",
+       "updated_at": "2026-11-25T09:00:00Z"
+      },
+      {
+       "amount": {
+        "amount": 4350000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000102"
+       },
+       "created_at": "2026-11-24T09:00:00Z",
+       "due_date": "2026-12-01",
+       "id": "80000000-0000-4000-8000-000000001088",
+       "invoice_date": "2026-11-24",
+       "invoice_number": "VND-JWK-0013",
+       "lines": [],
+       "memo": "Health and benefits",
+       "payment_date": "2026-12-01",
+       "status": "scheduled",
+       "updated_at": "2026-11-24T09:00:00Z"
+      },
+      {
+       "amount": {
+        "amount": 26629700,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2026-11-20T09:00:00Z",
+       "due_date": "2026-11-30",
+       "id": "80000000-0000-4000-8000-000000001087",
+       "invoice_date": "2026-11-20",
+       "invoice_number": "VND-GUS-0024",
+       "lines": [],
+       "memo": "Payroll, 44 employees",
+       "payment_date": "2026-11-30",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001254"
+       },
+       "updated_at": "2026-11-30T14:09:40Z"
+      },
+      {
+       "amount": {
+        "amount": 26834300,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2026-11-03T09:00:00Z",
+       "due_date": "2026-11-13",
+       "id": "80000000-0000-4000-8000-000000001086",
+       "invoice_date": "2026-11-03",
+       "invoice_number": "VND-GUS-0023",
+       "lines": [],
+       "memo": "Payroll, 44 employees",
+       "payment_date": "2026-11-13",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001253"
+       },
+       "updated_at": "2026-11-13T14:11:26Z"
+      },
+      {
+       "amount": {
+        "amount": 2150000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000105"
+       },
+       "created_at": "2026-11-02T09:00:00Z",
+       "due_date": "2026-11-16",
+       "id": "80000000-0000-4000-8000-000000001085",
+       "invoice_date": "2026-11-02",
+       "invoice_number": "VND-COO-0014",
+       "lines": [],
+       "memo": "Legal retainer",
+       "status": "ready_for_payment",
+       "updated_at": "2026-11-02T09:00:00Z"
+      },
+      {
+       "amount": {
+        "amount": 3100000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000103"
+       },
+       "created_at": "2026-11-01T09:00:00Z",
+       "due_date": "2026-11-10",
+       "id": "80000000-0000-4000-8000-000000001084",
+       "invoice_date": "2026-11-01",
+       "invoice_number": "VND-WWK-0013",
+       "lines": [],
+       "memo": "Office rent",
+       "status": "ready_for_payment",
+       "updated_at": "2026-11-01T09:00:00Z"
+      },
+      {
+       "amount": {
+        "amount": 765000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000105"
+       },
+       "created_at": "2026-11-01T09:00:00Z",
+       "due_date": "2026-11-11",
+       "id": "80000000-0000-4000-8000-000000001083",
+       "invoice_date": "2026-11-01",
+       "invoice_number": "VND-COO-0013",
+       "lines": [],
+       "memo": "Legal retainer",
+       "payment_date": "2026-11-11",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001259"
+       },
+       "updated_at": "2026-11-11T16:22:47Z"
+      },
+      {
+       "amount": {
+        "amount": 400000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000106"
+       },
+       "created_at": "2026-10-30T09:00:00Z",
+       "due_date": "2026-11-09",
+       "id": "80000000-0000-4000-8000-000000001082",
+       "invoice_date": "2026-10-30",
+       "invoice_number": "VND-PIL-0012",
+       "lines": [],
+       "memo": "Bookkeeping",
+       "payment_date": "2026-11-09",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001258"
+       },
+       "updated_at": "2026-11-09T13:51:21Z"
+      },
+      {
+       "amount": {
+        "amount": 7634600,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000104"
+       },
+       "created_at": "2026-10-26T09:00:00Z",
+       "due_date": "2026-11-05",
+       "id": "80000000-0000-4000-8000-000000001081",
+       "invoice_date": "2026-10-26",
+       "invoice_number": "VND-AWS-0012",
+       "lines": [],
+       "memo": "Monthly cloud usage",
+       "payment_date": "2026-11-05",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001257"
+       },
+       "updated_at": "2026-11-05T16:49:03Z"
+      },
+      {
+       "amount": {
+        "amount": 3100000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000103"
+       },
+       "created_at": "2026-10-20T09:00:00Z",
+       "due_date": "2026-10-30",
+       "id": "80000000-0000-4000-8000-000000001080",
+       "invoice_date": "2026-10-20",
+       "invoice_number": "VND-WWK-0012",
+       "lines": [],
+       "memo": "Office rent",
+       "payment_date": "2026-10-30",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001256"
+       },
+       "updated_at": "2026-10-30T17:15:28Z"
+      },
+      {
+       "amount": {
+        "amount": 4278200,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000102"
+       },
+       "created_at": "2026-10-20T09:00:00Z",
+       "due_date": "2026-10-30",
+       "id": "80000000-0000-4000-8000-000000001079",
+       "invoice_date": "2026-10-20",
+       "invoice_number": "VND-JWK-0012",
+       "lines": [],
+       "memo": "Health and benefits",
+       "payment_date": "2026-10-30",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001255"
+       },
+       "updated_at": "2026-10-30T21:38:56Z"
+      },
+      {
+       "amount": {
+        "amount": 25579100,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2026-10-20T09:00:00Z",
+       "due_date": "2026-10-30",
+       "id": "80000000-0000-4000-8000-000000001078",
+       "invoice_date": "2026-10-20",
+       "invoice_number": "VND-GUS-0022",
+       "lines": [],
+       "memo": "Payroll, 42 employees",
+       "payment_date": "2026-10-30",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001247"
+       },
+       "updated_at": "2026-10-30T14:58:17Z"
+      },
+      {
+       "amount": {
+        "amount": 25383900,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2026-10-05T09:00:00Z",
+       "due_date": "2026-10-15",
+       "id": "80000000-0000-4000-8000-000000001077",
+       "invoice_date": "2026-10-05",
+       "invoice_number": "VND-GUS-0021",
+       "lines": [],
+       "memo": "Payroll, 42 employees",
+       "payment_date": "2026-10-15",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001246"
+       },
+       "updated_at": "2026-10-15T14:56:55Z"
+      },
+      {
+       "amount": {
+        "amount": 400000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000106"
+       },
+       "created_at": "2026-09-29T09:00:00Z",
+       "due_date": "2026-10-09",
+       "id": "80000000-0000-4000-8000-000000001076",
+       "invoice_date": "2026-09-29",
+       "invoice_number": "VND-PIL-0011",
+       "lines": [],
+       "memo": "Bookkeeping",
+       "payment_date": "2026-10-09",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001251"
+       },
+       "updated_at": "2026-10-09T13:25:27Z"
+      },
+      {
+       "amount": {
+        "amount": 750000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000105"
+       },
+       "created_at": "2026-09-29T09:00:00Z",
+       "due_date": "2026-10-09",
+       "id": "80000000-0000-4000-8000-000000001075",
+       "invoice_date": "2026-09-29",
+       "invoice_number": "VND-COO-0012",
+       "lines": [],
+       "memo": "Legal retainer",
+       "payment_date": "2026-10-09",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001252"
+       },
+       "updated_at": "2026-10-09T13:34:17Z"
+      },
+      {
+       "amount": {
+        "amount": 7522400,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000104"
+       },
+       "created_at": "2026-09-25T09:00:00Z",
+       "due_date": "2026-10-05",
+       "id": "80000000-0000-4000-8000-000000001074",
+       "invoice_date": "2026-09-25",
+       "invoice_number": "VND-AWS-0011",
+       "lines": [],
+       "memo": "Monthly cloud usage",
+       "payment_date": "2026-10-05",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001250"
+       },
+       "updated_at": "2026-10-05T17:33:56Z"
+      },
+      {
+       "amount": {
+        "amount": 3100000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000103"
+       },
+       "created_at": "2026-09-21T09:00:00Z",
+       "due_date": "2026-10-01",
+       "id": "80000000-0000-4000-8000-000000001073",
+       "invoice_date": "2026-09-21",
+       "invoice_number": "VND-WWK-0011",
+       "lines": [],
+       "memo": "Office rent",
+       "payment_date": "2026-10-01",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001249"
+       },
+       "updated_at": "2026-10-01T15:07:51Z"
+      },
+      {
+       "amount": {
+        "amount": 4083700,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000102"
+       },
+       "created_at": "2026-09-21T09:00:00Z",
+       "due_date": "2026-10-01",
+       "id": "80000000-0000-4000-8000-000000001072",
+       "invoice_date": "2026-09-21",
+       "invoice_number": "VND-JWK-0011",
+       "lines": [],
+       "memo": "Health and benefits",
+       "payment_date": "2026-10-01",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001248"
+       },
+       "updated_at": "2026-10-01T17:19:48Z"
+      },
+      {
+       "amount": {
+        "amount": 24352500,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2026-09-20T09:00:00Z",
+       "due_date": "2026-09-30",
+       "id": "80000000-0000-4000-8000-000000001071",
+       "invoice_date": "2026-09-20",
+       "invoice_number": "VND-GUS-0020",
+       "lines": [],
+       "memo": "Payroll, 40 employees",
+       "payment_date": "2026-09-30",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001240"
+       },
+       "updated_at": "2026-09-30T14:09:06Z"
+      },
+      {
+       "amount": {
+        "amount": 24293500,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2026-09-05T09:00:00Z",
+       "due_date": "2026-09-15",
+       "id": "80000000-0000-4000-8000-000000001070",
+       "invoice_date": "2026-09-05",
+       "invoice_number": "VND-GUS-0019",
+       "lines": [],
+       "memo": "Payroll, 40 employees",
+       "payment_date": "2026-09-15",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001239"
+       },
+       "updated_at": "2026-09-15T14:13:34Z"
+      },
+      {
+       "amount": {
+        "amount": 735000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000105"
+       },
+       "created_at": "2026-09-01T09:00:00Z",
+       "due_date": "2026-09-11",
+       "id": "80000000-0000-4000-8000-000000001069",
+       "invoice_date": "2026-09-01",
+       "invoice_number": "VND-COO-0011",
+       "lines": [],
+       "memo": "Legal retainer",
+       "payment_date": "2026-09-11",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001245"
+       },
+       "updated_at": "2026-09-11T18:55:45Z"
+      },
+      {
+       "amount": {
+        "amount": 400000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000106"
+       },
+       "created_at": "2026-08-30T09:00:00Z",
+       "due_date": "2026-09-09",
+       "id": "80000000-0000-4000-8000-000000001068",
+       "invoice_date": "2026-08-30",
+       "invoice_number": "VND-PIL-0010",
+       "lines": [],
+       "memo": "Bookkeeping",
+       "payment_date": "2026-09-09",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001244"
+       },
+       "updated_at": "2026-09-09T13:40:32Z"
+      },
+      {
+       "amount": {
+        "amount": 7075200,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000104"
+       },
+       "created_at": "2026-08-25T09:00:00Z",
+       "due_date": "2026-09-04",
+       "id": "80000000-0000-4000-8000-000000001067",
+       "invoice_date": "2026-08-25",
+       "invoice_number": "VND-AWS-0010",
+       "lines": [],
+       "memo": "Monthly cloud usage",
+       "payment_date": "2026-09-04",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001243"
+       },
+       "updated_at": "2026-09-04T16:39:15Z"
+      },
+      {
+       "amount": {
+        "amount": 3100000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000103"
+       },
+       "created_at": "2026-08-22T09:00:00Z",
+       "due_date": "2026-09-01",
+       "id": "80000000-0000-4000-8000-000000001066",
+       "invoice_date": "2026-08-22",
+       "invoice_number": "VND-WWK-0010",
+       "lines": [],
+       "memo": "Office rent",
+       "payment_date": "2026-09-01",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001242"
+       },
+       "updated_at": "2026-09-01T15:00:59Z"
+      },
+      {
+       "amount": {
+        "amount": 3889300,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000102"
+       },
+       "created_at": "2026-08-22T09:00:00Z",
+       "due_date": "2026-09-01",
+       "id": "80000000-0000-4000-8000-000000001065",
+       "invoice_date": "2026-08-22",
+       "invoice_number": "VND-JWK-0010",
+       "lines": [],
+       "memo": "Health and benefits",
+       "payment_date": "2026-09-01",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001241"
+       },
+       "updated_at": "2026-09-01T20:34:48Z"
+      },
+      {
+       "amount": {
+        "amount": 23316100,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2026-08-21T09:00:00Z",
+       "due_date": "2026-08-31",
+       "id": "80000000-0000-4000-8000-000000001064",
+       "invoice_date": "2026-08-21",
+       "invoice_number": "VND-GUS-0018",
+       "lines": [],
+       "memo": "Payroll, 38 employees",
+       "payment_date": "2026-08-31",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001233"
+       },
+       "updated_at": "2026-08-31T14:38:32Z"
+      },
+      {
+       "amount": {
+        "amount": 14400,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000001"
+       },
+       "created_at": "2026-08-10T16:00:00Z",
+       "due_date": "2026-09-09",
+       "id": "80000000-0000-4000-8000-000000000018",
+       "invoice_date": "2026-08-10",
+       "invoice_number": "BILL-2026-0023",
+       "lines": [],
+       "status": "other",
+       "updated_at": "2026-08-11T16:00:00Z"
+      },
+      {
+       "amount": {
+        "amount": 61200,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000003"
+       },
+       "created_at": "2026-08-05T10:20:00Z",
+       "due_date": "2026-09-04",
+       "id": "80000000-0000-4000-8000-000000000017",
+       "invoice_date": "2026-08-05",
+       "invoice_number": "BILL-2026-0022",
+       "lines": [
+        {
+         "amount": {
+          "amount": 61200,
+          "currency": "USD"
+         },
+         "created_at": "2026-08-05T10:20:00Z",
+         "created_by_user_id": "40000000-0000-4000-8000-000000000003",
+         "description": "Equipment rental",
+         "id": "81000000-0000-4000-8000-000000000011",
+         "index": 1,
+         "updated_at": "2026-08-05T10:20:00Z"
+        }
+       ],
+       "memo": "Upstream reports a state the API does not name yet.",
+       "status": "other",
+       "updated_at": "2026-08-06T10:20:00Z"
+      },
+      {
+       "amount": {
+        "amount": 23291100,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2026-08-04T09:00:00Z",
+       "due_date": "2026-08-14",
+       "id": "80000000-0000-4000-8000-000000001063",
+       "invoice_date": "2026-08-04",
+       "invoice_number": "VND-GUS-0017",
+       "lines": [],
+       "memo": "Payroll, 38 employees",
+       "payment_date": "2026-08-14",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001232"
+       },
+       "updated_at": "2026-08-14T14:29:33Z"
+      },
+      {
+       "created_at": "2026-08-03T08:15:00Z",
+       "id": "80000000-0000-4000-8000-000000000016",
+       "lines": [],
+       "memo": "Started from a forwarded email, nothing filled in yet.",
+       "status": "draft",
+       "updated_at": "2026-08-03T08:15:00Z"
+      },
+      {
+       "amount": {
+        "amount": 720000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000105"
+       },
+       "created_at": "2026-08-01T09:00:00Z",
+       "due_date": "2026-08-11",
+       "id": "80000000-0000-4000-8000-000000001062",
+       "invoice_date": "2026-08-01",
+       "invoice_number": "VND-COO-0010",
+       "lines": [],
+       "memo": "Legal retainer",
+       "payment_date": "2026-08-11",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001238"
+       },
+       "updated_at": "2026-08-11T15:43:10Z"
+      },
+      {
+       "amount": {
+        "amount": 24750,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000006"
+       },
+       "created_at": "2026-07-30T12:00:00Z",
+       "due_date": "2026-08-29",
+       "id": "80000000-0000-4000-8000-000000000015",
+       "invoice_date": "2026-07-30",
+       "invoice_number": "BILL-2026-0021",
+       "lines": [],
+       "status": "draft",
+       "updated_at": "2026-07-30T12:00:00Z"
+      },
+      {
+       "amount": {
+        "amount": 400000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000106"
+       },
+       "created_at": "2026-07-28T09:00:00Z",
+       "due_date": "2026-08-07",
+       "id": "80000000-0000-4000-8000-000000001061",
+       "invoice_date": "2026-07-28",
+       "invoice_number": "VND-PIL-0009",
+       "lines": [],
+       "memo": "Bookkeeping",
+       "payment_date": "2026-08-07",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001237"
+       },
+       "updated_at": "2026-08-07T21:51:01Z"
+      },
+      {
+       "amount": {
+        "amount": 158000,
+        "currency": "USD"
+       },
+       "created_at": "2026-07-27T09:40:00Z",
+       "due_date": "2026-08-26",
+       "id": "80000000-0000-4000-8000-000000000014",
+       "invoice_date": "2026-07-27",
+       "invoice_number": "BILL-2026-0020",
+       "lines": [],
+       "memo": "No payee on the bill yet.",
+       "status": "missing_payment_details",
+       "updated_at": "2026-07-28T09:40:00Z"
+      },
+      {
+       "amount": {
+        "amount": 6909800,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000104"
+       },
+       "created_at": "2026-07-26T09:00:00Z",
+       "due_date": "2026-08-05",
+       "id": "80000000-0000-4000-8000-000000001060",
+       "invoice_date": "2026-07-26",
+       "invoice_number": "VND-AWS-0009",
+       "lines": [],
+       "memo": "Monthly cloud usage",
+       "payment_date": "2026-08-05",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001236"
+       },
+       "updated_at": "2026-08-05T20:01:51Z"
+      },
+      {
+       "amount": {
+        "amount": 33400,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000005"
+       },
+       "created_at": "2026-07-23T15:10:00Z",
+       "due_date": "2026-08-22",
+       "id": "80000000-0000-4000-8000-000000000013",
+       "invoice_date": "2026-07-23",
+       "invoice_number": "BILL-2026-0019",
+       "lines": [
+        {
+         "amount": {
+          "amount": 33400,
+          "currency": "USD"
+         },
+         "created_at": "2026-07-23T15:10:00Z",
+         "description": "Translation services",
+         "id": "81000000-0000-4000-8000-000000000010",
+         "index": 1,
+         "updated_at": "2026-07-23T15:10:00Z"
+        }
+       ],
+       "memo": "Waiting on the vendor's bank details.",
+       "status": "missing_payment_details",
+       "updated_at": "2026-07-27T10:30:00Z"
+      },
+      {
+       "amount": {
+        "amount": 3100000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000103"
+       },
+       "created_at": "2026-07-21T09:00:00Z",
+       "due_date": "2026-07-31",
+       "id": "80000000-0000-4000-8000-000000001059",
+       "invoice_date": "2026-07-21",
+       "invoice_number": "VND-WWK-0009",
+       "lines": [],
+       "memo": "Office rent",
+       "payment_date": "2026-07-31",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001235"
+       },
+       "updated_at": "2026-07-31T19:43:36Z"
+      },
+      {
+       "amount": {
+        "amount": 3694800,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000102"
+       },
+       "created_at": "2026-07-21T09:00:00Z",
+       "due_date": "2026-07-31",
+       "id": "80000000-0000-4000-8000-000000001058",
+       "invoice_date": "2026-07-21",
+       "invoice_number": "VND-JWK-0009",
+       "lines": [],
+       "memo": "Health and benefits",
+       "payment_date": "2026-07-31",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001234"
+       },
+       "updated_at": "2026-07-31T21:10:52Z"
+      },
+      {
+       "amount": {
+        "amount": 22642800,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2026-07-21T09:00:00Z",
+       "due_date": "2026-07-31",
+       "id": "80000000-0000-4000-8000-000000001057",
+       "invoice_date": "2026-07-21",
+       "invoice_number": "VND-GUS-0016",
+       "lines": [],
+       "memo": "Payroll, 37 employees",
+       "payment_date": "2026-07-31",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001226"
+       },
+       "updated_at": "2026-07-31T14:11:49Z"
+      },
+      {
+       "amount": {
+        "amount": 9950,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000004"
+       },
+       "created_at": "2026-07-20T08:00:00Z",
+       "due_date": "2026-08-20",
+       "id": "80000000-0000-4000-8000-000000000012",
+       "invoice_date": "2026-07-20",
+       "invoice_number": "BILL-2026-0018",
+       "lines": [],
+       "memo": "Needs a second approver over $5,000.",
+       "status": "awaiting_approval",
+       "updated_at": "2026-07-26T14:00:00Z"
+      },
+      {
+       "amount": {
+        "amount": 76500,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000002"
+       },
+       "created_at": "2026-07-16T11:30:00Z",
+       "due_date": "2026-08-18",
+       "id": "80000000-0000-4000-8000-000000000011",
+       "invoice_date": "2026-07-16",
+       "invoice_number": "BILL-2026-0017",
+       "lines": [
+        {
+         "amount": {
+          "amount": 76500,
+          "currency": "USD"
+         },
+         "created_at": "2026-07-16T11:30:00Z",
+         "created_by_user_id": "40000000-0000-4000-8000-000000000004",
+         "description": "Media buy - August",
+         "id": "81000000-0000-4000-8000-00000000000f",
+         "index": 1,
+         "updated_at": "2026-07-16T11:30:00Z"
+        }
+       ],
+       "status": "awaiting_approval",
+       "updated_at": "2026-07-25T09:12:00Z"
+      },
+      {
+       "amount": {
+        "amount": 3200,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000001"
+       },
+       "created_at": "2026-07-13T17:45:00Z",
+       "due_date": "2026-08-14",
+       "id": "80000000-0000-4000-8000-000000000010",
+       "invoice_date": "2026-07-13",
+       "invoice_number": "BILL-2026-0016",
+       "lines": [],
+       "memo": "Approved by finance.",
+       "status": "ready_for_payment",
+       "updated_at": "2026-07-24T10:05:00Z"
+      },
+      {
+       "amount": {
+        "amount": 48600,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000006"
+       },
+       "created_at": "2026-07-09T13:00:00Z",
+       "due_date": "2026-08-12",
+       "id": "80000000-0000-4000-8000-00000000000f",
+       "invoice_date": "2026-07-09",
+       "invoice_number": "BILL-2026-0015",
+       "lines": [
+        {
+         "amount": {
+          "amount": 48600,
+          "currency": "USD"
+         },
+         "created_at": "2026-07-09T13:00:00Z",
+         "created_by_user_id": "40000000-0000-4000-8000-000000000002",
+         "description": "Legal fees - Q3",
+         "id": "81000000-0000-4000-8000-00000000000e",
+         "index": 1,
+         "updated_at": "2026-07-09T13:00:00Z"
+        }
+       ],
+       "status": "ready_for_payment",
+       "updated_at": "2026-07-23T08:20:00Z"
+      },
+      {
+       "amount": {
+        "amount": 215000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000003"
+       },
+       "created_at": "2026-07-06T09:00:00Z",
+       "due_date": "2026-08-10",
+       "file_id": "50000000-0000-4000-8000-000000000037",
+       "id": "80000000-0000-4000-8000-00000000000e",
+       "invoice_date": "2026-07-06",
+       "invoice_number": "BILL-2026-0014",
+       "lines": [
+        {
+         "amount": {
+          "amount": 150000,
+          "currency": "USD"
+         },
+         "created_at": "2026-07-06T09:00:00Z",
+         "created_by_user_id": "40000000-0000-4000-8000-000000000005",
+         "description": "Fabrication - phase 1",
+         "id": "81000000-0000-4000-8000-00000000000b",
+         "index": 1,
+         "updated_at": "2026-07-06T09:00:00Z"
+        },
+        {
+         "amount": {
+          "amount": 45000,
+          "currency": "USD"
+         },
+         "created_at": "2026-07-06T09:00:00Z",
+         "created_by_user_id": "40000000-0000-4000-8000-000000000005",
+         "description": "Fabrication - phase 2",
+         "id": "81000000-0000-4000-8000-00000000000c",
+         "index": 2,
+         "updated_at": "2026-07-06T09:00:00Z"
+        },
+        {
+         "amount": {
+          "amount": 20000,
+          "currency": "USD"
+         },
+         "created_at": "2026-07-06T09:00:00Z",
+         "created_by_user_id": "40000000-0000-4000-8000-000000000005",
+         "description": "Freight",
+         "id": "81000000-0000-4000-8000-00000000000d",
+         "index": 3,
+         "updated_at": "2026-07-22T16:40:00Z"
+        }
+       ],
+       "memo": "Scheduled upstream before a payment date was attached.",
+       "status": "scheduled",
+       "updated_at": "2026-07-22T16:40:00Z"
+      },
+      {
+       "amount": {
+        "amount": 22353000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2026-07-05T09:00:00Z",
+       "due_date": "2026-07-15",
+       "id": "80000000-0000-4000-8000-000000001056",
+       "invoice_date": "2026-07-05",
+       "invoice_number": "VND-GUS-0015",
+       "lines": [],
+       "memo": "Payroll, 37 employees",
+       "payment_date": "2026-07-15",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001225"
+       },
+       "updated_at": "2026-07-15T14:58:02Z"
+      },
+      {
+       "amount": {
+        "amount": 7500,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000005"
+       },
+       "created_at": "2026-07-02T10:11:00Z",
+       "due_date": "2026-08-05",
+       "id": "80000000-0000-4000-8000-00000000000d",
+       "invoice_date": "2026-07-02",
+       "invoice_number": "BILL-2026-0013",
+       "lines": [],
+       "payment_date": "2026-08-05",
+       "status": "scheduled",
+       "updated_at": "2026-07-21T11:00:00Z"
+      },
+      {
+       "amount": {
+        "amount": 705000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000105"
+       },
+       "created_at": "2026-06-30T09:00:00Z",
+       "due_date": "2026-07-10",
+       "id": "80000000-0000-4000-8000-000000001055",
+       "invoice_date": "2026-06-30",
+       "invoice_number": "VND-COO-0009",
+       "lines": [],
+       "memo": "Legal retainer",
+       "payment_date": "2026-07-10",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001231"
+       },
+       "updated_at": "2026-07-10T19:21:17Z"
+      },
+      {
+       "amount": {
+        "amount": 400000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000106"
+       },
+       "created_at": "2026-06-29T09:00:00Z",
+       "due_date": "2026-07-09",
+       "id": "80000000-0000-4000-8000-000000001054",
+       "invoice_date": "2026-06-29",
+       "invoice_number": "VND-PIL-0008",
+       "lines": [],
+       "memo": "Bookkeeping",
+       "payment_date": "2026-07-09",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001230"
+       },
+       "updated_at": "2026-07-09T13:40:14Z"
+      },
+      {
+       "amount": {
+        "amount": 120050,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000002"
+       },
+       "created_at": "2026-06-24T14:32:07Z",
+       "due_date": "2026-08-01",
+       "file_id": "50000000-0000-4000-8000-000000000036",
+       "id": "80000000-0000-4000-8000-00000000000c",
+       "invoice_date": "2026-06-24",
+       "invoice_number": "BILL-2026-0012",
+       "lines": [
+        {
+         "amount": {
+          "amount": 100000,
+          "currency": "USD"
+         },
+         "created_at": "2026-06-24T14:32:07Z",
+         "created_by_user_id": "40000000-0000-4000-8000-000000000001",
+         "description": "Consulting Services - July",
+         "id": "81000000-0000-4000-8000-000000000009",
+         "index": 1,
+         "updated_at": "2026-07-20T09:15:42Z"
+        },
+        {
+         "amount": {
+          "amount": 20050,
+          "currency": "USD"
+         },
+         "created_at": "2026-06-24T14:32:07Z",
+         "created_by_user_id": "40000000-0000-4000-8000-000000000001",
+         "description": "Software licence fee",
+         "id": "81000000-0000-4000-8000-00000000000a",
+         "index": 2,
+         "updated_at": "2026-07-20T09:15:42Z"
+        }
+       ],
+       "memo": "Net 30 terms apply.",
+       "payment_date": "2026-08-01",
+       "status": "scheduled",
+       "updated_at": "2026-07-20T09:15:42Z"
+      },
+      {
+       "amount": {
+        "amount": 4428200,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000104"
+       },
+       "created_at": "2026-06-23T09:00:00Z",
+       "due_date": "2026-07-03",
+       "id": "80000000-0000-4000-8000-000000001053",
+       "invoice_date": "2026-06-23",
+       "invoice_number": "VND-AWS-0008",
+       "lines": [],
+       "memo": "Monthly cloud usage",
+       "payment_date": "2026-07-03",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001229"
+       },
+       "updated_at": "2026-07-03T20:10:06Z"
+      },
+      {
+       "amount": {
+        "amount": 3100000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000103"
+       },
+       "created_at": "2026-06-21T09:00:00Z",
+       "due_date": "2026-07-01",
+       "id": "80000000-0000-4000-8000-000000001052",
+       "invoice_date": "2026-06-21",
+       "invoice_number": "VND-WWK-0008",
+       "lines": [],
+       "memo": "Office rent",
+       "payment_date": "2026-07-01",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001228"
+       },
+       "updated_at": "2026-07-01T14:45:55Z"
+      },
+      {
+       "amount": {
+        "amount": 3597600,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000102"
+       },
+       "created_at": "2026-06-21T09:00:00Z",
+       "due_date": "2026-07-01",
+       "id": "80000000-0000-4000-8000-000000001051",
+       "invoice_date": "2026-06-21",
+       "invoice_number": "VND-JWK-0008",
+       "lines": [],
+       "memo": "Health and benefits",
+       "payment_date": "2026-07-01",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001227"
+       },
+       "updated_at": "2026-07-01T19:21:45Z"
+      },
+      {
+       "amount": {
+        "amount": 21272400,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2026-06-20T09:00:00Z",
+       "due_date": "2026-06-30",
+       "id": "80000000-0000-4000-8000-000000001050",
+       "invoice_date": "2026-06-20",
+       "invoice_number": "VND-GUS-0014",
+       "lines": [],
+       "memo": "Payroll, 35 employees",
+       "payment_date": "2026-06-30",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001219"
+       },
+       "updated_at": "2026-06-30T14:43:48Z"
+      },
+      {
+       "amount": {
+        "amount": 21176000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2026-06-05T09:00:00Z",
+       "due_date": "2026-06-15",
+       "id": "80000000-0000-4000-8000-000000001049",
+       "invoice_date": "2026-06-05",
+       "invoice_number": "VND-GUS-0013",
+       "lines": [],
+       "memo": "Payroll, 35 employees",
+       "payment_date": "2026-06-15",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001218"
+       },
+       "updated_at": "2026-06-15T14:48:43Z"
+      },
+      {
+       "amount": {
+        "amount": 690000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000105"
+       },
+       "created_at": "2026-06-01T09:00:00Z",
+       "due_date": "2026-06-11",
+       "id": "80000000-0000-4000-8000-000000001048",
+       "invoice_date": "2026-06-01",
+       "invoice_number": "VND-COO-0008",
+       "lines": [],
+       "memo": "Legal retainer",
+       "payment_date": "2026-06-11",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001224"
+       },
+       "updated_at": "2026-06-11T21:04:31Z"
+      },
+      {
+       "amount": {
+        "amount": 400000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000106"
+       },
+       "created_at": "2026-05-30T09:00:00Z",
+       "due_date": "2026-06-09",
+       "id": "80000000-0000-4000-8000-000000001047",
+       "invoice_date": "2026-05-30",
+       "invoice_number": "VND-PIL-0007",
+       "lines": [],
+       "memo": "Bookkeeping",
+       "payment_date": "2026-06-09",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001223"
+       },
+       "updated_at": "2026-06-09T18:56:57Z"
+      },
+      {
+       "amount": {
+        "amount": 4396700,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000104"
+       },
+       "created_at": "2026-05-26T09:00:00Z",
+       "due_date": "2026-06-05",
+       "id": "80000000-0000-4000-8000-000000001046",
+       "invoice_date": "2026-05-26",
+       "invoice_number": "VND-AWS-0007",
+       "lines": [],
+       "memo": "Monthly cloud usage",
+       "payment_date": "2026-06-05",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001222"
+       },
+       "updated_at": "2026-06-05T21:34:32Z"
+      },
+      {
+       "amount": {
+        "amount": 2200000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000103"
+       },
+       "created_at": "2026-05-22T09:00:00Z",
+       "due_date": "2026-06-01",
+       "id": "80000000-0000-4000-8000-000000001045",
+       "invoice_date": "2026-05-22",
+       "invoice_number": "VND-WWK-0007",
+       "lines": [],
+       "memo": "Office rent",
+       "payment_date": "2026-06-01",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001221"
+       },
+       "updated_at": "2026-06-01T14:16:40Z"
+      },
+      {
+       "amount": {
+        "amount": 3403100,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000102"
+       },
+       "created_at": "2026-05-22T09:00:00Z",
+       "due_date": "2026-06-01",
+       "id": "80000000-0000-4000-8000-000000001044",
+       "invoice_date": "2026-05-22",
+       "invoice_number": "VND-JWK-0007",
+       "lines": [],
+       "memo": "Health and benefits",
+       "payment_date": "2026-06-01",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001220"
+       },
+       "updated_at": "2026-06-01T21:04:03Z"
+      },
+      {
+       "amount": {
+        "amount": 20228000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2026-05-19T09:00:00Z",
+       "due_date": "2026-05-29",
+       "id": "80000000-0000-4000-8000-000000001043",
+       "invoice_date": "2026-05-19",
+       "invoice_number": "VND-GUS-0012",
+       "lines": [],
+       "memo": "Payroll, 33 employees",
+       "payment_date": "2026-05-29",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001212"
+       },
+       "updated_at": "2026-05-29T14:28:34Z"
+      },
+      {
+       "amount": {
+        "amount": 29900,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000004"
+       },
+       "created_at": "2026-05-11T14:22:00Z",
+       "due_date": "2026-06-10",
+       "id": "80000000-0000-4000-8000-00000000000b",
+       "invoice_date": "2026-05-11",
+       "invoice_number": "BILL-2026-0011",
+       "lines": [],
+       "memo": "Replaces BILL-2026-0004.",
+       "payment_date": "2026-06-10",
+       "status": "pending_payment",
+       "updated_at": "2026-06-10T09:00:00Z"
+      },
+      {
+       "amount": {
+        "amount": 19967100,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2026-05-05T09:00:00Z",
+       "due_date": "2026-05-15",
+       "id": "80000000-0000-4000-8000-000000001042",
+       "invoice_date": "2026-05-05",
+       "invoice_number": "VND-GUS-0011",
+       "lines": [],
+       "memo": "Payroll, 33 employees",
+       "payment_date": "2026-05-15",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001211"
+       },
+       "updated_at": "2026-05-15T14:44:53Z"
+      },
+      {
+       "amount": {
+        "amount": 64800,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000001"
+       },
+       "created_at": "2026-05-04T08:05:00Z",
+       "due_date": "2026-06-03",
+       "file_id": "50000000-0000-4000-8000-000000000035",
+       "id": "80000000-0000-4000-8000-00000000000a",
+       "invoice_date": "2026-05-04",
+       "invoice_number": "BILL-2026-0010",
+       "lines": [
+        {
+         "amount": {
+          "amount": 48000,
+          "currency": "USD"
+         },
+         "created_at": "2026-05-04T08:05:00Z",
+         "created_by_user_id": "40000000-0000-4000-8000-000000000004",
+         "description": "Recruitment fee",
+         "id": "81000000-0000-4000-8000-000000000007",
+         "index": 1,
+         "updated_at": "2026-05-04T08:05:00Z"
+        },
+        {
+         "amount": {
+          "amount": 16800,
+          "currency": "USD"
+         },
+         "created_at": "2026-05-04T08:05:00Z",
+         "created_by_user_id": "40000000-0000-4000-8000-000000000004",
+         "description": "Background checks",
+         "id": "81000000-0000-4000-8000-000000000008",
+         "index": 2,
+         "updated_at": "2026-05-06T09:30:00Z"
+        }
+       ],
+       "payment_date": "2026-06-03",
+       "status": "pending_payment",
+       "updated_at": "2026-06-03T09:00:00Z"
+      },
+      {
+       "amount": {
+        "amount": 675000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000105"
+       },
+       "created_at": "2026-05-01T09:00:00Z",
+       "due_date": "2026-05-11",
+       "id": "80000000-0000-4000-8000-000000001041",
+       "invoice_date": "2026-05-01",
+       "invoice_number": "VND-COO-0007",
+       "lines": [],
+       "memo": "Legal retainer",
+       "payment_date": "2026-05-11",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001217"
+       },
+       "updated_at": "2026-05-11T15:32:09Z"
+      },
+      {
+       "amount": {
+        "amount": 400000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000106"
+       },
+       "created_at": "2026-04-28T09:00:00Z",
+       "due_date": "2026-05-08",
+       "id": "80000000-0000-4000-8000-000000001040",
+       "invoice_date": "2026-04-28",
+       "invoice_number": "VND-PIL-0006",
+       "lines": [],
+       "memo": "Bookkeeping",
+       "payment_date": "2026-05-08",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001216"
+       },
+       "updated_at": "2026-05-08T14:41:35Z"
+      },
+      {
+       "amount": {
+        "amount": 4120200,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000104"
+       },
+       "created_at": "2026-04-25T09:00:00Z",
+       "due_date": "2026-05-05",
+       "id": "80000000-0000-4000-8000-000000001039",
+       "invoice_date": "2026-04-25",
+       "invoice_number": "VND-AWS-0006",
+       "lines": [],
+       "memo": "Monthly cloud usage",
+       "payment_date": "2026-05-05",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001215"
+       },
+       "updated_at": "2026-05-05T18:20:58Z"
+      },
+      {
+       "amount": {
+        "amount": 2200000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000103"
+       },
+       "created_at": "2026-04-21T09:00:00Z",
+       "due_date": "2026-05-01",
+       "id": "80000000-0000-4000-8000-000000001038",
+       "invoice_date": "2026-04-21",
+       "invoice_number": "VND-WWK-0006",
+       "lines": [],
+       "memo": "Office rent",
+       "payment_date": "2026-05-01",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001214"
+       },
+       "updated_at": "2026-05-01T13:36:13Z"
+      },
+      {
+       "amount": {
+        "amount": 3208700,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000102"
+       },
+       "created_at": "2026-04-21T09:00:00Z",
+       "due_date": "2026-05-01",
+       "id": "80000000-0000-4000-8000-000000001037",
+       "invoice_date": "2026-04-21",
+       "invoice_number": "VND-JWK-0006",
+       "lines": [],
+       "memo": "Health and benefits",
+       "payment_date": "2026-05-01",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001213"
+       },
+       "updated_at": "2026-05-01T20:01:38Z"
+      },
+      {
+       "amount": {
+        "amount": 18687100,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2026-04-20T09:00:00Z",
+       "due_date": "2026-04-30",
+       "id": "80000000-0000-4000-8000-000000001036",
+       "invoice_date": "2026-04-20",
+       "invoice_number": "VND-GUS-0010",
+       "lines": [],
+       "memo": "Payroll, 31 employees",
+       "payment_date": "2026-04-30",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001205"
+       },
+       "updated_at": "2026-04-30T14:35:58Z"
+      },
+      {
+       "amount": {
+        "amount": 12300,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000005"
+       },
+       "created_at": "2026-04-06T15:45:00Z",
+       "due_date": "2026-05-06",
+       "id": "80000000-0000-4000-8000-000000000007",
+       "invoice_date": "2026-04-06",
+       "invoice_number": "BILL-2026-0007",
+       "lines": [],
+       "payment_date": "2026-05-06",
+       "status": "failed_payment",
+       "updated_at": "2026-05-07T06:30:00Z"
+      },
+      {
+       "amount": {
+        "amount": 18806500,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2026-04-05T09:00:00Z",
+       "due_date": "2026-04-15",
+       "id": "80000000-0000-4000-8000-000000001035",
+       "invoice_date": "2026-04-05",
+       "invoice_number": "VND-GUS-0009",
+       "lines": [],
+       "memo": "Payroll, 31 employees",
+       "payment_date": "2026-04-15",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001204"
+       },
+       "updated_at": "2026-04-15T14:49:40Z"
+      },
+      {
+       "amount": {
+        "amount": 87400,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000002"
+       },
+       "created_at": "2026-04-01T10:00:00Z",
+       "due_date": "2026-05-01",
+       "file_id": "50000000-0000-4000-8000-000000000033",
+       "id": "80000000-0000-4000-8000-000000000006",
+       "invoice_date": "2026-04-01",
+       "invoice_number": "BILL-2026-0006",
+       "lines": [
+        {
+         "amount": {
+          "amount": 60000,
+          "currency": "USD"
+         },
+         "created_at": "2026-04-01T10:00:00Z",
+         "created_by_user_id": "40000000-0000-4000-8000-000000000003",
+         "description": "Managed hosting - March",
+         "id": "81000000-0000-4000-8000-000000000004",
+         "index": 1,
+         "updated_at": "2026-04-01T10:00:00Z"
+        },
+        {
+         "amount": {
+          "amount": 27400,
+          "currency": "USD"
+         },
+         "created_at": "2026-04-01T10:00:00Z",
+         "created_by_user_id": "40000000-0000-4000-8000-000000000003",
+         "description": "Overage charges",
+         "id": "81000000-0000-4000-8000-000000000005",
+         "index": 2,
+         "updated_at": "2026-04-01T10:00:00Z"
+        }
+       ],
+       "memo": "Bank returned the payment - vendor to confirm account details.",
+       "payment_date": "2026-05-01",
+       "status": "failed_payment",
+       "updated_at": "2026-05-02T04:12:00Z"
+      },
+      {
+       "amount": {
+        "amount": 660000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000105"
+       },
+       "created_at": "2026-03-31T09:00:00Z",
+       "due_date": "2026-04-10",
+       "id": "80000000-0000-4000-8000-000000001034",
+       "invoice_date": "2026-03-31",
+       "invoice_number": "VND-COO-0006",
+       "lines": [],
+       "memo": "Legal retainer",
+       "payment_date": "2026-04-10",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001210"
+       },
+       "updated_at": "2026-04-10T19:15:09Z"
+      },
+      {
+       "amount": {
+        "amount": 400000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000106"
+       },
+       "created_at": "2026-03-30T09:00:00Z",
+       "due_date": "2026-04-09",
+       "id": "80000000-0000-4000-8000-000000001033",
+       "invoice_date": "2026-03-30",
+       "invoice_number": "VND-PIL-0005",
+       "lines": [],
+       "memo": "Bookkeeping",
+       "payment_date": "2026-04-09",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001209"
+       },
+       "updated_at": "2026-04-09T18:42:10Z"
+      },
+      {
+       "amount": {
+        "amount": 3860500,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000104"
+       },
+       "created_at": "2026-03-24T09:00:00Z",
+       "due_date": "2026-04-03",
+       "id": "80000000-0000-4000-8000-000000001032",
+       "invoice_date": "2026-03-24",
+       "invoice_number": "VND-AWS-0005",
+       "lines": [],
+       "memo": "Monthly cloud usage",
+       "payment_date": "2026-04-03",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001208"
+       },
+       "updated_at": "2026-04-03T15:24:43Z"
+      },
+      {
+       "amount": {
+        "amount": 2200000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000103"
+       },
+       "created_at": "2026-03-22T09:00:00Z",
+       "due_date": "2026-04-01",
+       "id": "80000000-0000-4000-8000-000000001031",
+       "invoice_date": "2026-03-22",
+       "invoice_number": "VND-WWK-0005",
+       "lines": [],
+       "memo": "Office rent",
+       "payment_date": "2026-04-01",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001207"
+       },
+       "updated_at": "2026-04-01T13:51:35Z"
+      },
+      {
+       "amount": {
+        "amount": 3014200,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000102"
+       },
+       "created_at": "2026-03-22T09:00:00Z",
+       "due_date": "2026-04-01",
+       "id": "80000000-0000-4000-8000-000000001030",
+       "invoice_date": "2026-03-22",
+       "invoice_number": "VND-JWK-0005",
+       "lines": [],
+       "memo": "Health and benefits",
+       "payment_date": "2026-04-01",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001206"
+       },
+       "updated_at": "2026-04-01T21:52:52Z"
+      },
+      {
+       "amount": {
+        "amount": 17122500,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2026-03-21T09:00:00Z",
+       "due_date": "2026-03-31",
+       "id": "80000000-0000-4000-8000-000000001029",
+       "invoice_date": "2026-03-21",
+       "invoice_number": "VND-GUS-0008",
+       "lines": [],
+       "memo": "Payroll, 29 employees",
+       "payment_date": "2026-03-31",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001198"
+       },
+       "updated_at": "2026-03-31T14:18:39Z"
+      },
+      {
+       "amount": {
+        "amount": 18750,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000004"
+       },
+       "created_at": "2026-03-09T13:31:00Z",
+       "due_date": "2026-04-08",
+       "file_id": "50000000-0000-4000-8000-000000000032",
+       "id": "80000000-0000-4000-8000-000000000005",
+       "invoice_date": "2026-03-09",
+       "invoice_number": "BILL-2026-0005",
+       "lines": [],
+       "status": "archived",
+       "updated_at": "2026-03-11T09:05:00Z"
+      },
+      {
+       "amount": {
+        "amount": 4250000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000105"
+       },
+       "created_at": "2026-03-08T09:00:00Z",
+       "due_date": "2026-03-18",
+       "id": "80000000-0000-4000-8000-000000001028",
+       "invoice_date": "2026-03-08",
+       "invoice_number": "VND-COO-0005",
+       "lines": [],
+       "memo": "Series A legal fees",
+       "payment_date": "2026-03-18",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001260"
+       },
+       "updated_at": "2026-03-18T15:01:58Z"
+      },
+      {
+       "amount": {
+        "amount": 42000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000001"
+       },
+       "created_at": "2026-03-04T16:20:00Z",
+       "due_date": "2026-04-03",
+       "id": "80000000-0000-4000-8000-000000000004",
+       "invoice_date": "2026-03-04",
+       "invoice_number": "BILL-2026-0004",
+       "lines": [],
+       "memo": "Superseded by BILL-2026-0011.",
+       "status": "archived",
+       "updated_at": "2026-03-06T10:00:00Z"
+      },
+      {
+       "amount": {
+        "amount": 17270600,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2026-03-03T09:00:00Z",
+       "due_date": "2026-03-13",
+       "id": "80000000-0000-4000-8000-000000001027",
+       "invoice_date": "2026-03-03",
+       "invoice_number": "VND-GUS-0007",
+       "lines": [],
+       "memo": "Payroll, 29 employees",
+       "payment_date": "2026-03-13",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001197"
+       },
+       "updated_at": "2026-03-13T14:10:00Z"
+      },
+      {
+       "amount": {
+        "amount": 105000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000001"
+       },
+       "created_at": "2026-03-02T09:14:00Z",
+       "due_date": "2026-03-25",
+       "file_id": "50000000-0000-4000-8000-000000000030",
+       "id": "80000000-0000-4000-8000-000000000001",
+       "invoice_date": "2026-03-02",
+       "invoice_number": "BILL-2026-0001",
+       "lines": [
+        {
+         "amount": {
+          "amount": 90000,
+          "currency": "USD"
+         },
+         "created_at": "2026-03-02T09:14:00Z",
+         "created_by_user_id": "40000000-0000-4000-8000-000000000001",
+         "description": "Consulting Services - February",
+         "id": "81000000-0000-4000-8000-000000000001",
+         "index": 1,
+         "updated_at": "2026-03-02T09:14:00Z"
+        },
+        {
+         "amount": {
+          "amount": 15000,
+          "currency": "USD"
+         },
+         "created_at": "2026-03-02T09:14:00Z",
+         "created_by_user_id": "40000000-0000-4000-8000-000000000001",
+         "description": "Travel reimbursement",
+         "id": "81000000-0000-4000-8000-000000000002",
+         "index": 2,
+         "updated_at": "2026-03-04T11:00:00Z"
+        }
+       ],
+       "memo": "Net 30 terms apply.",
+       "payment_date": "2026-03-25",
+       "status": "paid",
+       "transaction": {
+        "id": "019d2634-7fa0-7000-8000-000000000026"
+       },
+       "updated_at": "2026-03-25T18:14:28Z"
+      },
+      {
+       "amount": {
+        "amount": 645000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000105"
+       },
+       "created_at": "2026-03-01T09:00:00Z",
+       "due_date": "2026-03-11",
+       "id": "80000000-0000-4000-8000-000000001026",
+       "invoice_date": "2026-03-01",
+       "invoice_number": "VND-COO-0004",
+       "lines": [],
+       "memo": "Legal retainer",
+       "payment_date": "2026-03-11",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001203"
+       },
+       "updated_at": "2026-03-11T18:51:55Z"
+      },
+      {
+       "amount": {
+        "amount": 400000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000106"
+       },
+       "created_at": "2026-02-27T09:00:00Z",
+       "due_date": "2026-03-09",
+       "id": "80000000-0000-4000-8000-000000001025",
+       "invoice_date": "2026-02-27",
+       "invoice_number": "VND-PIL-0004",
+       "lines": [],
+       "memo": "Bookkeeping",
+       "payment_date": "2026-03-09",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001202"
+       },
+       "updated_at": "2026-03-09T14:41:07Z"
+      },
+      {
+       "amount": {
+        "amount": 339100,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000002"
+       },
+       "created_at": "2026-02-23T11:02:00Z",
+       "due_date": "2026-03-23",
+       "file_id": "50000000-0000-4000-8000-000000000031",
+       "id": "80000000-0000-4000-8000-000000000002",
+       "invoice_date": "2026-02-23",
+       "invoice_number": "BILL-2026-0002",
+       "lines": [
+        {
+         "amount": {
+          "amount": 339100,
+          "currency": "USD"
+         },
+         "created_at": "2026-02-23T11:02:00Z",
+         "created_by_user_id": "40000000-0000-4000-8000-000000000002",
+         "description": "Office fit-out - final instalment",
+         "id": "81000000-0000-4000-8000-000000000003",
+         "index": 1,
+         "updated_at": "2026-02-23T11:02:00Z"
+        }
+       ],
+       "payment_date": "2026-03-23",
+       "status": "paid",
+       "transaction": {
+        "id": "019d1987-7140-7000-8000-000000000028"
+       },
+       "updated_at": "2026-03-23T07:10:00Z"
+      },
+      {
+       "amount": {
+        "amount": 3761100,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000104"
+       },
+       "created_at": "2026-02-23T09:00:00Z",
+       "due_date": "2026-03-05",
+       "id": "80000000-0000-4000-8000-000000001024",
+       "invoice_date": "2026-02-23",
+       "invoice_number": "VND-AWS-0004",
+       "lines": [],
+       "memo": "Monthly cloud usage",
+       "payment_date": "2026-03-05",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001201"
+       },
+       "updated_at": "2026-03-05T16:46:43Z"
+      },
+      {
+       "amount": {
+        "amount": 2200000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000103"
+       },
+       "created_at": "2026-02-17T09:00:00Z",
+       "due_date": "2026-02-27",
+       "id": "80000000-0000-4000-8000-000000001023",
+       "invoice_date": "2026-02-17",
+       "invoice_number": "VND-WWK-0004",
+       "lines": [],
+       "memo": "Office rent",
+       "payment_date": "2026-02-27",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001200"
+       },
+       "updated_at": "2026-02-27T14:57:52Z"
+      },
+      {
+       "amount": {
+        "amount": 2737600,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000102"
+       },
+       "created_at": "2026-02-17T09:00:00Z",
+       "due_date": "2026-02-27",
+       "id": "80000000-0000-4000-8000-000000001022",
+       "invoice_date": "2026-02-17",
+       "invoice_number": "VND-JWK-0004",
+       "lines": [],
+       "memo": "Health and benefits",
+       "payment_date": "2026-02-27",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001199"
+       },
+       "updated_at": "2026-02-27T17:52:55Z"
+      },
+      {
+       "amount": {
+        "amount": 16600000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2026-02-17T09:00:00Z",
+       "due_date": "2026-02-27",
+       "id": "80000000-0000-4000-8000-000000001021",
+       "invoice_date": "2026-02-17",
+       "invoice_number": "VND-GUS-0006",
+       "lines": [],
+       "memo": "Payroll, 28 employees",
+       "payment_date": "2026-02-27",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001191"
+       },
+       "updated_at": "2026-02-27T14:33:49Z"
+      },
+      {
+       "amount": {
+        "amount": 56250,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000003"
+       },
+       "created_at": "2026-02-15T08:45:00Z",
+       "due_date": "2026-03-15",
+       "id": "80000000-0000-4000-8000-000000000003",
+       "invoice_date": "2026-02-15",
+       "invoice_number": "BILL-2026-0003",
+       "lines": [],
+       "memo": "Quarterly retainer.",
+       "payment_date": "2026-03-15",
+       "status": "paid",
+       "transaction": {
+        "id": "019cef0b-f828-7000-8000-000000000029"
+       },
+       "updated_at": "2026-03-15T01:11:05Z"
+      },
+      {
+       "amount": {
+        "amount": 16369400,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2026-02-03T09:00:00Z",
+       "due_date": "2026-02-13",
+       "id": "80000000-0000-4000-8000-000000001020",
+       "invoice_date": "2026-02-03",
+       "invoice_number": "VND-GUS-0005",
+       "lines": [],
+       "memo": "Payroll, 28 employees",
+       "payment_date": "2026-02-13",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001190"
+       },
+       "updated_at": "2026-02-13T14:29:14Z"
+      },
+      {
+       "amount": {
+        "amount": 630000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000105"
+       },
+       "created_at": "2026-02-01T09:00:00Z",
+       "due_date": "2026-02-11",
+       "id": "80000000-0000-4000-8000-000000001019",
+       "invoice_date": "2026-02-01",
+       "invoice_number": "VND-COO-0003",
+       "lines": [],
+       "memo": "Legal retainer",
+       "payment_date": "2026-02-11",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001196"
+       },
+       "updated_at": "2026-02-11T16:39:42Z"
+      },
+      {
+       "amount": {
+        "amount": 400000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000106"
+       },
+       "created_at": "2026-01-30T09:00:00Z",
+       "due_date": "2026-02-09",
+       "id": "80000000-0000-4000-8000-000000001018",
+       "invoice_date": "2026-01-30",
+       "invoice_number": "VND-PIL-0003",
+       "lines": [],
+       "memo": "Bookkeeping",
+       "payment_date": "2026-02-09",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001195"
+       },
+       "updated_at": "2026-02-09T21:35:15Z"
+      },
+      {
+       "amount": {
+        "amount": 3590600,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000104"
+       },
+       "created_at": "2026-01-26T09:00:00Z",
+       "due_date": "2026-02-05",
+       "id": "80000000-0000-4000-8000-000000001017",
+       "invoice_date": "2026-01-26",
+       "invoice_number": "VND-AWS-0003",
+       "lines": [],
+       "memo": "Monthly cloud usage",
+       "payment_date": "2026-02-05",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001194"
+       },
+       "updated_at": "2026-02-05T20:57:32Z"
+      },
+      {
+       "amount": {
+        "amount": 2200000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000103"
+       },
+       "created_at": "2026-01-20T09:00:00Z",
+       "due_date": "2026-01-30",
+       "id": "80000000-0000-4000-8000-000000001016",
+       "invoice_date": "2026-01-20",
+       "invoice_number": "VND-WWK-0003",
+       "lines": [],
+       "memo": "Office rent",
+       "payment_date": "2026-01-30",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001193"
+       },
+       "updated_at": "2026-01-30T17:43:30Z"
+      },
+      {
+       "amount": {
+        "amount": 2643200,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000102"
+       },
+       "created_at": "2026-01-20T09:00:00Z",
+       "due_date": "2026-01-30",
+       "id": "80000000-0000-4000-8000-000000001015",
+       "invoice_date": "2026-01-20",
+       "invoice_number": "VND-JWK-0003",
+       "lines": [],
+       "memo": "Health and benefits",
+       "payment_date": "2026-01-30",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001192"
+       },
+       "updated_at": "2026-01-30T14:31:41Z"
+      },
+      {
+       "amount": {
+        "amount": 15461300,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2026-01-20T09:00:00Z",
+       "due_date": "2026-01-30",
+       "id": "80000000-0000-4000-8000-000000001014",
+       "invoice_date": "2026-01-20",
+       "invoice_number": "VND-GUS-0004",
+       "lines": [],
+       "memo": "Payroll, 26 employees",
+       "payment_date": "2026-01-30",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001184"
+       },
+       "updated_at": "2026-01-30T14:13:17Z"
+      }
+     ],
+     "page": {
+      "next_page_token": "eyJ2IjoxLCJmIjoiYWI1SVNUNThDdTRaclBmb3lGbk1IdyIsInQiOiJiMlptYzJWME9qRXdNQSJ9"
+     }
+    },
+    "content_type": "application/json",
+    "headers": {
+     "x-request-id": "c960dbb9404826a369f9820af13e0473"
+    },
+    "status": 200
+   }
+  },
+  {
+   "request": {
+    "method": "GET",
+    "params": [
+     [
+      "page_size",
+      "100"
+     ],
+     [
+      "page_token",
+      "eyJ2IjoxLCJmIjoiYWI1SVNUNThDdTRaclBmb3lGbk1IdyIsInQiOiJiMlptYzJWME9qRXdNQSJ9"
+     ]
+    ],
+    "path": "/ap/bills"
+   },
+   "response": {
+    "body": {
+     "bills": [
+      {
+       "amount": {
+        "amount": 15306400,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2026-01-05T09:00:00Z",
+       "due_date": "2026-01-15",
+       "id": "80000000-0000-4000-8000-000000001013",
+       "invoice_date": "2026-01-05",
+       "invoice_number": "VND-GUS-0003",
+       "lines": [],
+       "memo": "Payroll, 26 employees",
+       "payment_date": "2026-01-15",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001183"
+       },
+       "updated_at": "2026-01-15T14:21:09Z"
+      },
+      {
+       "amount": {
+        "amount": 400000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000106"
+       },
+       "created_at": "2025-12-30T09:00:00Z",
+       "due_date": "2026-01-09",
+       "id": "80000000-0000-4000-8000-000000001012",
+       "invoice_date": "2025-12-30",
+       "invoice_number": "VND-PIL-0002",
+       "lines": [],
+       "memo": "Bookkeeping",
+       "payment_date": "2026-01-09",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001188"
+       },
+       "updated_at": "2026-01-09T15:04:27Z"
+      },
+      {
+       "amount": {
+        "amount": 615000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000105"
+       },
+       "created_at": "2025-12-30T09:00:00Z",
+       "due_date": "2026-01-09",
+       "id": "80000000-0000-4000-8000-000000001011",
+       "invoice_date": "2025-12-30",
+       "invoice_number": "VND-COO-0002",
+       "lines": [],
+       "memo": "Legal retainer",
+       "payment_date": "2026-01-09",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001189"
+       },
+       "updated_at": "2026-01-09T18:53:25Z"
+      },
+      {
+       "amount": {
+        "amount": 3501400,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000104"
+       },
+       "created_at": "2025-12-26T09:00:00Z",
+       "due_date": "2026-01-05",
+       "id": "80000000-0000-4000-8000-000000001010",
+       "invoice_date": "2025-12-26",
+       "invoice_number": "VND-AWS-0002",
+       "lines": [],
+       "memo": "Monthly cloud usage",
+       "payment_date": "2026-01-05",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001187"
+       },
+       "updated_at": "2026-01-05T20:43:21Z"
+      },
+      {
+       "amount": {
+        "amount": 2200000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000103"
+       },
+       "created_at": "2025-12-22T09:00:00Z",
+       "due_date": "2026-01-01",
+       "id": "80000000-0000-4000-8000-000000001009",
+       "invoice_date": "2025-12-22",
+       "invoice_number": "VND-WWK-0002",
+       "lines": [],
+       "memo": "Office rent",
+       "payment_date": "2026-01-01",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001186"
+       },
+       "updated_at": "2026-01-01T15:46:09Z"
+      },
+      {
+       "amount": {
+        "amount": 2454400,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000102"
+       },
+       "created_at": "2025-12-22T09:00:00Z",
+       "due_date": "2026-01-01",
+       "id": "80000000-0000-4000-8000-000000001008",
+       "invoice_date": "2025-12-22",
+       "invoice_number": "VND-JWK-0002",
+       "lines": [],
+       "memo": "Health and benefits",
+       "payment_date": "2026-01-01",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001185"
+       },
+       "updated_at": "2026-01-01T14:15:59Z"
+      },
+      {
+       "amount": {
+        "amount": 14027300,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2025-12-21T09:00:00Z",
+       "due_date": "2025-12-31",
+       "id": "80000000-0000-4000-8000-000000001007",
+       "invoice_date": "2025-12-21",
+       "invoice_number": "VND-GUS-0002",
+       "lines": [],
+       "memo": "Payroll, 24 employees",
+       "payment_date": "2025-12-31",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001177"
+       },
+       "updated_at": "2025-12-31T14:26:05Z"
+      },
+      {
+       "amount": {
+        "amount": 14177000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000101"
+       },
+       "created_at": "2025-12-05T09:00:00Z",
+       "due_date": "2025-12-15",
+       "id": "80000000-0000-4000-8000-000000001006",
+       "invoice_date": "2025-12-05",
+       "invoice_number": "VND-GUS-0001",
+       "lines": [],
+       "memo": "Payroll, 24 employees",
+       "payment_date": "2025-12-15",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001176"
+       },
+       "updated_at": "2025-12-15T14:45:45Z"
+      },
+      {
+       "amount": {
+        "amount": 600000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000105"
+       },
+       "created_at": "2025-12-01T09:00:00Z",
+       "due_date": "2025-12-11",
+       "id": "80000000-0000-4000-8000-000000001005",
+       "invoice_date": "2025-12-01",
+       "invoice_number": "VND-COO-0001",
+       "lines": [],
+       "memo": "Legal retainer",
+       "payment_date": "2025-12-11",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001182"
+       },
+       "updated_at": "2025-12-11T17:16:37Z"
+      },
+      {
+       "amount": {
+        "amount": 400000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000106"
+       },
+       "created_at": "2025-11-29T09:00:00Z",
+       "due_date": "2025-12-09",
+       "id": "80000000-0000-4000-8000-000000001004",
+       "invoice_date": "2025-11-29",
+       "invoice_number": "VND-PIL-0001",
+       "lines": [],
+       "memo": "Bookkeeping",
+       "payment_date": "2025-12-09",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001181"
+       },
+       "updated_at": "2025-12-09T19:11:41Z"
+      },
+      {
+       "amount": {
+        "amount": 3434900,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000104"
+       },
+       "created_at": "2025-11-25T09:00:00Z",
+       "due_date": "2025-12-05",
+       "id": "80000000-0000-4000-8000-000000001003",
+       "invoice_date": "2025-11-25",
+       "invoice_number": "VND-AWS-0001",
+       "lines": [],
+       "memo": "Monthly cloud usage",
+       "payment_date": "2025-12-05",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001180"
+       },
+       "updated_at": "2025-12-05T13:58:06Z"
+      },
+      {
+       "amount": {
+        "amount": 2200000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000103"
+       },
+       "created_at": "2025-11-21T09:00:00Z",
+       "due_date": "2025-12-01",
+       "id": "80000000-0000-4000-8000-000000001002",
+       "invoice_date": "2025-11-21",
+       "invoice_number": "VND-WWK-0001",
+       "lines": [],
+       "memo": "Office rent",
+       "payment_date": "2025-12-01",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001179"
+       },
+       "updated_at": "2025-12-01T13:08:08Z"
+      },
+      {
+       "amount": {
+        "amount": 2265600,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000102"
+       },
+       "created_at": "2025-11-21T09:00:00Z",
+       "due_date": "2025-12-01",
+       "id": "80000000-0000-4000-8000-000000001001",
+       "invoice_date": "2025-11-21",
+       "invoice_number": "VND-JWK-0001",
+       "lines": [],
+       "memo": "Health and benefits",
+       "payment_date": "2025-12-01",
+       "status": "paid",
+       "transaction": {
+        "id": "019f2000-0000-7000-8000-000000001178"
+       },
+       "updated_at": "2025-12-01T21:42:36Z"
+      },
+      {
+       "amount": {
+        "amount": 180000,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000003"
+       },
+       "created_at": "2025-09-22T12:00:00Z",
+       "due_date": "2025-10-22",
+       "file_id": "50000000-0000-4000-8000-000000000034",
+       "id": "80000000-0000-4000-8000-000000000008",
+       "invoice_date": "2025-09-22",
+       "invoice_number": "BILL-2026-0008",
+       "lines": [
+        {
+         "amount": {
+          "amount": 180000,
+          "currency": "USD"
+         },
+         "created_at": "2025-09-22T12:00:00Z",
+         "description": "Annual platform licence",
+         "id": "81000000-0000-4000-8000-000000000006",
+         "index": 1,
+         "updated_at": "2025-09-22T12:00:00Z"
+        }
+       ],
+       "memo": "Annual platform licence.",
+       "payment_date": "2025-10-22",
+       "status": "paid",
+       "transaction": {
+        "id": "019a09ad-afa8-7000-8000-000000000032"
+       },
+       "updated_at": "2025-10-22T02:09:29Z"
+      },
+      {
+       "amount": {
+        "amount": 92500,
+        "currency": "USD"
+       },
+       "counterparty": {
+        "id": "90000000-0000-4000-8000-000000000006"
+       },
+       "created_at": "2025-09-15T09:30:00Z",
+       "due_date": "2025-10-15",
+       "id": "80000000-0000-4000-8000-000000000009",
+       "invoice_date": "2025-09-15",
+       "invoice_number": "BILL-2026-0009",
+       "lines": [],
+       "payment_date": "2025-10-15",
+       "status": "paid",
+       "transaction": {
+        "id": "0199e9d6-4208-7000-8000-000000000033"
+       },
+       "updated_at": "2025-10-15T21:45:57Z"
+      }
+     ],
+     "page": {
+      "next_page_token": null
+     }
+    },
+    "content_type": "application/json",
+    "headers": {
+     "x-request-id": "ea12749f118de631e327cd9b47ca0282"
+    },
+    "status": 200
+   }
+  }
+ ],
+ "schema_version": "1.0"
+}

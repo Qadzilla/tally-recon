@@ -1,0 +1,25 @@
+{
+ "interactions": [
+  {
+   "request": {
+    "method": "GET",
+    "params": [],
+    "path": "/business"
+   },
+   "response": {
+    "body": {
+     "dba": "Acme Labs",
+     "id": "00000000-0000-4000-8000-000000000001",
+     "legal_name": "Acme Corporation",
+     "tin": "*****6789"
+    },
+    "content_type": "application/json",
+    "headers": {
+     "x-request-id": "234409187c4042341df6e46271257100"
+    },
+    "status": 200
+   }
+  }
+ ],
+ "schema_version": "1.0"
+}

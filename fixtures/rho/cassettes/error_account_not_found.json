@@ -1,0 +1,24 @@
+{
+ "interactions": [
+  {
+   "request": {
+    "method": "GET",
+    "params": [],
+    "path": "/accounts/00000000-0000-4000-8000-000000000999"
+   },
+   "response": {
+    "body": {
+     "status": 404,
+     "title": "account not found",
+     "type": "1303"
+    },
+    "content_type": "application/problem+json",
+    "headers": {
+     "x-request-id": "de965cc4bc64be5bf5b1c9c437ee5fd5"
+    },
+    "status": 404
+   }
+  }
+ ],
+ "schema_version": "1.0"
+}
