@@ -1,0 +1,216 @@
+# Tally build plan
+
+This file is the working plan. Each phase has a goal, a design, a test plan, acceptance
+criteria and review notes. Review notes record what a self-review found and what was
+changed in response.
+
+Names: product "Tally", distribution and repository `tally-recon`, import package `tally`,
+console script `tally` (see `docs/adr/0010-naming.md`).
+
+## Global conventions
+
+- Money is `int` minor units plus an ISO 4217 code everywhere (ADR 0001).
+- All machine outputs carry `schema_version` and change additively within a version
+  (ADR 0007).
+- The LLM never produces a number the user sees without validation against computed
+  facts (ADR 0005).
+- No test touches the network. One opt-in smoke test (`-m sandbox`) calls the sandbox.
+- Every number in the README and docs comes from a command listed in
+  `docs/VERIFICATION.md`.
+
+---
+
+## Phase 0: Reconnaissance
+
+Goal: understand the Rho API from its docs, spec and sandbox before writing a client.
+
+Design: read the guides and spec; call every `GET` list endpoint on the sandbox; record
+responses; note types, enums, pagination, rate limits and error shapes.
+
+Acceptance:
+- `docs/rho-api-notes.md` written from the spec and sandbox calls.
+- Name availability checked: `tally` is taken on PyPI; `tally-recon` is free on PyPI and
+  GitHub.
+- This plan written.
+
+Review notes:
+- Found `bank_description` in sandbox transactions that the spec lacks; recorded as drift.
+- Found signed URLs in statement `pdf_url`; the recorder must scrub them (Phase 2).
+- Corrected the operation count in the notes after re-counting (55 operations, 42 `GET`).
+
+## Phase 1: Scaffold
+
+Goal: a monorepo that lints, type-checks, tests and builds from day one.
+
+Design: `python/` (uv, hatchling, src layout), `web/` (Next.js, pnpm), `docs/`,
+`fixtures/`, `.github/workflows/ci.yml`, MIT license, `.env.example`, `CONTRIBUTING.md`,
+pre-commit with ruff, mypy and a secret scan.
+
+Test plan: a smoke test imports `tally` and checks `__version__`.
+
+Acceptance: `uv run ruff check`, `uv run mypy`, `uv run pytest` pass; CI workflow defined.
+
+## Phase 2: Rho client
+
+Goal: a read-only, typed, polite client.
+
+Design:
+- `rho/routes.py`: allow-list of `(GET, path template)` pairs. Any other method or path
+  raises `ForbiddenRouteError` before I/O.
+- `rho/client.py`: `httpx` transport, token from env only, pacing (token bucket),
+  retries with capped exponential backoff and jitter, `Retry-After` handling, cursor
+  iteration, problem-details errors with token redaction.
+- `rho/models.py`: pydantic models for the resources Tally reads, `extra="allow"`.
+- `rho/recording.py`: record and replay transport. Recording scrubs tokens, signed URL
+  query strings and `Authorization` headers, and refuses to write anything token-like.
+- `rho/redact.py`: redaction helpers used by errors, logs and the recorder.
+
+Test plan: allow-list tests (every spec write route rejected, every non-allow-listed GET
+rejected); retry and backoff with a fake clock; `Retry-After` positive and zero;
+pagination across replayed fixtures; problem-details parsing including text bodies;
+redaction in exception messages, `repr`, logs and recorded files; model drift test
+against `fixtures/rho/openapi.yaml`; fixture secret scan.
+
+Acceptance: coverage of `tally.rho` at least 90%; no network in tests.
+
+## Phase 3: Domain models and ingest
+
+Goal: one normalized record shape from any source file.
+
+Design: `Money` (strict int, currency validated, decimal-string parser using the ISO
+minor-unit table, no floats), `BankTransaction` (from Rho), `SourceRecord` (from files).
+Adapters: `gl` (QuickBooks/Xero-style general ledger with debit/credit columns), `bills`
+(AP), `receipts` (expense report / card receipts), `generic` (YAML column mapping).
+Adapters return records plus row-level errors; they never guess silently.
+
+Test plan: parsing of amounts (commas, parentheses, minus signs, currency symbols,
+`1.005` rejected for USD, JPY zero decimals); dates in several formats; malformed CSVs
+(missing columns, bad encodings, empty file, BOM); unicode vendor names; mapping file
+validation with clear messages; property tests that parse(format(x)) == x.
+
+Acceptance: coverage of `tally.ingest` and `tally.models` at least 90%.
+
+## Phase 4: Synthetic data
+
+Goal: measurable ground truth before writing the matcher.
+
+Design: `synth.generate(transactions, seed, difficulty)` produces a GL CSV, a bills CSV,
+a receipts CSV and `ground_truth.json`. Planted reconciliation problems: missing in books,
+missing in bank, amount mismatch, date shift, vendor variant, duplicate entry, split
+payment (one bank, many records), batched entry (many bank, one record). Planted
+anomalies: spike, new vendor, duplicate charge, unusual timing, round number,
+subscription price change. Vendor variants come from generic transformations (case,
+legal suffixes, processor prefixes, store numbers, truncation, typos), never from the
+matcher's alias dictionary.
+
+Test plan: same seed gives byte-identical files; ground truth references only IDs that
+exist; every planted problem is present in the files; difficulty changes rates.
+
+## Phase 5: Reconciliation engine
+
+Goal: deterministic, explainable matching.
+
+Design: per source, candidate generation with date and amount blocking; scoring;
+tiers exact, strong, fuzzy; deterministic greedy assignment with documented tie-breaks;
+bounded subset search for one-to-many and many-to-one; unmatched items with reasons;
+multi-source join per bank transaction; report with balancing totals.
+
+Test plan: unit tests per tier; tie-break tests; golden report on a fixed synthetic set;
+Hypothesis properties: every input accounted for exactly once per source, amounts
+conserved, output identical under input shuffling, confidence in [0, 1].
+
+## Phase 6: Trust rules, review queue, audit trail
+
+Design: YAML trust rules per field with optional vendor or category scope; specificity
+ordering (vendor > category > default) with same-specificity duplicates rejected, so file
+order never matters. Review items get content-derived IDs; decisions persist in
+`.tally/decisions.json` and are re-applied (rejections become pairing constraints).
+Audit log: append-only JSONL with a SHA-256 hash chain; `tally audit verify` checks the
+chain, folds decisions and compares them to the decision store, and re-runs the last
+reconciliation to check its digest.
+
+Test plan: rule validation errors; order independence property; decisions re-applied on
+re-run; tampering with any log line is detected; replay reproduces state.
+
+## Phase 7: Benchmark
+
+Design: `tally bench` runs seeds by split (tuning seeds 1-5, held-out evaluation seeds
+101-105) and difficulty (easy, medium, hard); reports precision, recall and F1 per
+problem type and runtime; writes `docs/benchmark.md`. Engine changes are evaluated on
+tuning seeds only.
+
+## Phase 8: Alerts and brief metrics
+
+Design: detectors share `Detector.detect(context) -> list[Alert]`. Each alert has a
+stable ID, severity, transaction IDs, integer/string facts and an explanation built from
+those facts. Brief metrics: cash by account, net burn, runway (method stated), largest
+movements, new vendors, reconciliation status, open review items, top alerts.
+
+Test plan: each detector on hand-built inputs (positive, negative, edge); benchmark
+section for alerts against planted anomalies, with a baseline run on unmodified data.
+
+## Phase 9: AI layer
+
+Design: `LLMProvider` protocol; `OfflineProvider` (deterministic templates);
+`ClaudeProvider` (Anthropic SDK, model from `TALLY_MODEL`). Validator extracts money,
+numbers, dates, percentages and IDs from model output and checks each against the facts
+given to the model; one retry with errors fed back; then template fallback with a logged
+reason. Prompts live in `ai/prompts/*.md` with a version header. Categorization: MCC map,
+vendor dictionary, then LLM, with source recorded and a cache.
+
+Test plan: adversarial outputs (wrong amount, invented ID, wrong date, extra number,
+rounded amount, percent) must fail; good outputs pass; retry then fallback path with a
+fake provider; Claude provider tested with a mocked HTTP transport.
+
+## Phase 10: Q&A
+
+Design: tools over local data (search, aggregate, reconciliation status, alerts,
+balances). Claude path: tool-use loop, answer must cite IDs or report sections returned
+by tools; validated like the brief. Offline path: a deterministic intent parser over the
+same tools. Refuses when tools cannot support an answer.
+
+Test plan: evaluation set of 40 questions with expected answers or refusals; score
+reported by `tally eval qa` and written to `docs/qa-eval.md`.
+
+## Phase 11: CLI
+
+Commands: `fetch`, `demo`, `synth`, `reconcile`, `review list|accept|reject`, `alerts`,
+`brief`, `ask`, `bench`, `eval`, `audit verify`, `serve`, `mcp`. Human text by default,
+`--json` everywhere.
+
+## Phase 12: MCP server
+
+Read-only tools: `reconciliation_summary`, `review_queue`, `alerts`, `brief`,
+`search_transactions`, `ask`. Integration test starts the server over stdio and calls
+each tool.
+
+## Phase 13: Local API
+
+FastAPI under `/v1`, envelope `{schema_version, data, next_cursor}`, opaque cursors,
+OpenAPI schema exported to `web/openapi.json` for type generation.
+
+## Phase 14: Dashboard
+
+Next.js App Router, TypeScript strict. Pages: reconciliation (landing), review, alerts,
+brief, ask. Types generated from the API schema. Vitest unit tests; Playwright e2e
+against the API on fixtures; Playwright screenshots for the README.
+
+## Phase 15: Deployment
+
+Hosted demo on sandbox fixtures in offline AI mode. Neither the Vercel nor the Railway
+CLI is authenticated on this machine, so this phase produces configuration and
+`docs/deploy.md`.
+
+## Phase 16: Documentation
+
+README, architecture, ADRs, product write-up, benchmark (generated), API notes, deploy,
+verification map, changelog, contributing.
+
+## Phase 17: Final audit
+
+Fresh clone, follow the quickstart, run every command in `docs/VERIFICATION.md`,
+independent review, fix, repeat.
+
+## Phase 18: Publish
+
+Public GitHub repository `tally-recon`, green CI, topics, `v0.1.0` release.
