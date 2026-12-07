@@ -1,0 +1,99 @@
+[project]
+name = "tally-recon"
+version = "0.1.0"
+description = "Reconciliation and spend intelligence for startup finance teams, built on the public Rho API."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [{ name = "Tally contributors" }]
+keywords = ["reconciliation", "accounting", "banking", "fintech", "mcp", "llm"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Financial and Insurance Industry",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Office/Business :: Financial :: Accounting",
+  "Typing :: Typed",
+]
+dependencies = [
+  "anthropic==2.18.0",
+  "fastapi==0.165.2",
+  "httpx==0.29.0",
+  "mcp==2.3.0",
+  "pydantic==2.14.4",
+  "pyyaml==6.0.4",
+  "rapidfuzz==3.14.7",
+  "typer==0.29.3",
+  "uvicorn==0.56.0",
+]
+
+[project.scripts]
+tally = "tally.cli.main:app"
+
+[project.urls]
+Repository = "https://github.com/Qadzilla/tally-recon"
+
+[dependency-groups]
+dev = [
+  "hypothesis==6.170.33",
+  "mypy==2.4.1",
+  "pip-audit==2.10.1",
+  "pre-commit==4.7.0",
+  "pytest==9.2.0",
+  "pytest-cov==7.1.0",
+  "ruff==0.17.6",
+  "types-PyYAML==6.0.12.20261206",
+]
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tally"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "RUF", "N", "S", "PT", "RET", "ARG", "DTZ", "PL", "T20"]
+ignore = [
+  "PLR0913",  # domain functions legitimately take many keyword options
+  "PLR2004",  # thresholds are named in config; literal comparisons in tests are clearer inline
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLR0915", "ARG001", "S311"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+mypy_path = "src"
+packages = ["tally"]
+plugins = ["pydantic.mypy"]
+warn_unreachable = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers -m 'not sandbox'"
+markers = [
+  "sandbox: calls the live Rho sandbox; opt-in, excluded by default and in CI",
+  "slow: slower integration tests",
+]
+
+[tool.coverage.run]
+source = ["tally"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "@overload"]

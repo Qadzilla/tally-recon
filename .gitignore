@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Tally local state
+.tally/
+*.tally-workspace/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Node / web
+node_modules/
+web/.next/
+web/out/
+web/test-results/
+web/playwright-report/
+web/blob-report/
+web/next-env.d.ts
+*.tsbuildinfo
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
