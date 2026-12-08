@@ -212,6 +212,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Today
+         * @description Cash, this week, what needs a decision and what is new since the last visit.
+         */
+        get: operations["today_v1_today_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/brief": {
         parameters: {
             query?: never;
@@ -584,6 +604,17 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** Envelope[TodayFacts] */
+        Envelope_TodayFacts_: {
+            /**
+             * Schema Version
+             * @default 1.0
+             */
+            schema_version: string;
+            data: components["schemas"]["TodayFacts"];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** Envelope[VerifyOut] */
         Envelope_VerifyOut_: {
             /**
@@ -712,6 +743,29 @@ export interface components {
          * @enum {string}
          */
         MatchStatus: "auto_accepted" | "needs_review" | "accepted";
+        /** NewTransaction */
+        NewTransaction: {
+            /** Id */
+            id: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Initiated At
+             * Format: date-time
+             */
+            initiated_at: string;
+            /** Counterparty */
+            counterparty: string;
+            /** Amount Cents */
+            amount_cents: number;
+            /** Status */
+            status: string;
+            /** Category */
+            category: string;
+        };
         /** Page[Alert] */
         Page_Alert_: {
             /**
@@ -912,6 +966,41 @@ export interface components {
          * @enum {string}
          */
         Shape: "one_to_one" | "one_bank_many_records" | "many_bank_one_record";
+        /** SinceLastVisit */
+        SinceLastVisit: {
+            /**
+             * First Visit
+             * @description True when no watermark was sent
+             */
+            first_visit: boolean;
+            /**
+             * Window Start
+             * Format: date-time
+             * @description New items were initiated after this
+             */
+            window_start: string;
+            /** Count */
+            count: number;
+            /** Inflow Cents */
+            inflow_cents: number;
+            /**
+             * Outflow Cents
+             * @description Negative or zero
+             */
+            outflow_cents: number;
+            /**
+             * Transactions
+             * @description The most recent new items
+             */
+            transactions: components["schemas"]["NewTransaction"][];
+            /** Alert Count */
+            alert_count: number;
+            /**
+             * Alerts
+             * @description Alerts citing a new transaction
+             */
+            alerts: components["schemas"]["AlertSummary"][];
+        };
         /** SourceSummary */
         SourceSummary: {
             /** Name */
@@ -951,6 +1040,63 @@ export interface components {
          * @enum {string}
          */
         Tier: "exact" | "strong" | "fuzzy" | "group" | "manual";
+        /** TodayFacts */
+        TodayFacts: {
+            /**
+             * Schema Version
+             * @default 1.0
+             */
+            schema_version: string;
+            /** Business Name */
+            business_name: string;
+            /** Currency */
+            currency: string;
+            /**
+             * As Of
+             * Format: date
+             * @description Date of the latest bank transaction
+             */
+            as_of: string;
+            /**
+             * Cash As Of
+             * @description When the snapshot was fetched
+             */
+            cash_as_of: string;
+            /**
+             * Watermark
+             * Format: date-time
+             * @description Send back as `since` on the next visit
+             */
+            watermark: string;
+            /** Cash Total Cents */
+            cash_total_cents: number;
+            /** Accounts */
+            accounts: components["schemas"]["AccountCash"][];
+            runway: components["schemas"]["Runway"];
+            /** Net Burn Cents */
+            net_burn_cents: number;
+            this_week: components["schemas"]["Flow"];
+            previous_week: components["schemas"]["Flow"];
+            average_week: components["schemas"]["Flow"];
+            /** Top Vendors */
+            top_vendors: components["schemas"]["VendorSpend"][];
+            /** Pending Count */
+            pending_count: number;
+            /** Pending Cents */
+            pending_cents: number;
+            /**
+             * Needs Review
+             * @description Null when no reconciliation has run
+             */
+            needs_review: number | null;
+            /** Review By Source */
+            review_by_source: {
+                [key: string]: number;
+            };
+            /** Unreconciled */
+            unreconciled: number | null;
+            since: components["schemas"]["SinceLastVisit"];
+        };
         /** ToolCallOut */
         ToolCallOut: {
             /** Name */
@@ -1805,6 +1951,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_TransactionOut_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    today_v1_today_get: {
+        parameters: {
+            query?: {
+                /** @description `watermark` from the previous visit; omit on a first visit */
+                since?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_TodayFacts_"];
                 };
             };
             /** @description Bad Request */

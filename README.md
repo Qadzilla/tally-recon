@@ -157,7 +157,9 @@ runs offline with the same figures ([ADR 0006](docs/adr/0006-offline-mode.md)).
   `claude mcp add tally -- tally --dir /path/to/project mcp`.
 - **HTTP API**: `tally serve` serves `/v1` with cursor pagination and an OpenAPI schema
   at `/docs` ([ADR 0007](docs/adr/0007-pagination-and-versioning.md)).
-- **Dashboard**: `web/`, Next.js. Pages for reconciliation, review, alerts, brief and ask.
+- **Dashboard**: `web/`, Next.js. A Today page (cash, runway, what needs you, what is new
+  since your last visit), then pages for reconciliation, review (keyboard-driven: `j`/`k`,
+  `a`/`r`, `n`), alerts, brief and ask.
   Types are generated from the API's OpenAPI schema.
 
 ```bash

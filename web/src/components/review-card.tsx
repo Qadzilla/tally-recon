@@ -1,24 +1,42 @@
 "use client";
 
-import { useState } from "react";
+import { type Ref, useImperativeHandle, useRef, useState } from "react";
 
 import type { Match } from "@/lib/api";
 import { formatBps, formatMoney, label } from "@/lib/format";
 
 import { Badge, Meter } from "./status";
 
+export interface ReviewCardHandle {
+  decide: (verdict: "accept" | "reject") => void;
+  focusNote: () => void;
+}
+
 export interface ReviewCardProps {
   match: Match;
   readOnly: boolean;
   busy: boolean;
   onDecide: (verdict: "accept" | "reject", note: string) => void;
+  selected?: boolean;
+  onSelect?: () => void;
+  ref?: Ref<ReviewCardHandle>;
 }
 
-export function ReviewCard({ match, readOnly, busy, onDecide }: ReviewCardProps) {
+export function ReviewCard({ match, readOnly, busy, onDecide, selected = false, onSelect, ref }: ReviewCardProps) {
   const [note, setNote] = useState("");
+  const noteInput = useRef<HTMLInputElement>(null);
+  const disabled = readOnly || busy;
+  useImperativeHandle(ref, () => ({
+    decide: (verdict) => {
+      if (!disabled) onDecide(verdict, note);
+    },
+    focusNote: () => noteInput.current?.focus(),
+  }), [disabled, note, onDecide]);
   const confidence = Math.max(0, Math.min(10000, match.confidence_bps));
   return (
-    <article className="item review" data-testid="review-item" data-match-id={match.id}>
+    <article className={selected ? "item review selected" : "item review"} data-testid="review-item"
+             data-match-id={match.id} aria-current={selected ? "true" : undefined} onPointerDown={onSelect}
+             onFocus={onSelect}>
       <div className="review-main">
         <div className="item-head">
           <strong className="review-amount">{formatMoney(match.bank_amount, match.currency)}</strong>
@@ -48,10 +66,11 @@ export function ReviewCard({ match, readOnly, busy, onDecide }: ReviewCardProps)
                  ]} />
         </div>
         <div className="actions">
-          <input aria-label={`Note for ${match.id}`} placeholder="Note (optional)" value={note}
-                 onChange={(e) => setNote(e.target.value)} disabled={readOnly || busy} />
-          <button className="primary" onClick={() => onDecide("accept", note)} disabled={readOnly || busy}>Accept</button>
-          <button className="danger" onClick={() => onDecide("reject", note)} disabled={readOnly || busy}>Reject</button>
+          <input ref={noteInput} aria-label={`Note for ${match.id}`} placeholder="Note (optional)" value={note}
+                 onChange={(e) => setNote(e.target.value)} disabled={disabled}
+                 onKeyDown={(e) => { if (e.key === "Escape") e.currentTarget.blur(); }} />
+          <button className="primary" onClick={() => onDecide("accept", note)} disabled={disabled}>Accept</button>
+          <button className="danger" onClick={() => onDecide("reject", note)} disabled={disabled}>Reject</button>
         </div>
       </div>
     </article>

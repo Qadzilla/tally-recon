@@ -7,7 +7,8 @@ import { api } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
 
 const LINKS = [
-  { href: "/", label: "Reconciliation" },
+  { href: "/", label: "Today" },
+  { href: "/reconciliation", label: "Reconciliation" },
   { href: "/review", label: "Review" },
   { href: "/alerts", label: "Alerts" },
   { href: "/brief", label: "Brief" },

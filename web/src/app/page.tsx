@@ -1,224 +1,218 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useSyncExternalStore } from "react";
 
-import { Badge, BlockHead, ErrorBox, Loading, Meter, PageHead, Stat } from "@/components/status";
-import { api, type ReconSummary, type UnmatchedBank, type UnmatchedRecord } from "@/lib/api";
-import { formatMoney, formatCount, label } from "@/lib/format";
+import { Badge, BlockHead, ErrorBox, Loading, PageHead, Stat } from "@/components/status";
+import { api, type TodayFacts } from "@/lib/api";
+import { formatCount, formatMoney, label } from "@/lib/format";
+import { currentSince, markSeen, recordVisit, subscribe } from "@/lib/last-visit";
 import { useApi } from "@/lib/use-api";
-import { usePaged } from "@/lib/use-paged";
+import { useKeys } from "@/lib/use-keys";
 
-type Source = ReconSummary["sources"][number];
+const TONE = { high: "bad", medium: "warn", low: "neutral" } as const;
 
-const COLORS = {
-  reconciled: "var(--series-1)",
-  partial: "var(--series-2)",
-  unreconciled: "var(--series-3)",
-  excluded: "var(--series-4)",
-};
-
-function pct(part: number, whole: number): string {
-  return whole > 0 ? `${((part / whole) * 100).toFixed(1)}%` : "–";
+function greeting(hour: number): string {
+  if (hour < 5) return "Working late";
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
 }
 
-function Bridge({ source }: { source: Source }) {
-  return (
-    <>
-      {source.totals.map((t) => (
-        <div key={t.currency}>
-          <div className="bridge-caption">
-            <span className="eyebrow">Bridge · {t.currency}</span>
-            {t.balanced ? <Badge tone="good">balanced</Badge> : <Badge tone="bad">does not balance</Badge>}
-          </div>
-          <table className="bridge" aria-label={`${source.name} totals ${t.currency}`}>
-            <tbody>
-              <tr><td className="op" /><td>Book records</td><td className="num">{formatMoney(t.records_total, t.currency)}</td></tr>
-              <tr><td className="op">−</td><td>Unmatched records</td><td className="num">{formatMoney(-t.records_unmatched, t.currency)}</td></tr>
-              <tr><td className="op">+</td><td>Match differences</td><td className="num">{formatMoney(t.matched_difference, t.currency)}</td></tr>
-              <tr><td className="op">+</td><td>Unmatched bank</td><td className="num">{formatMoney(t.bank_unmatched, t.currency)}</td></tr>
-              <tr className="total"><td className="op">=</td><td>Bank covered</td><td className="num">{formatMoney(t.bank_covered, t.currency)}</td></tr>
-            </tbody>
-          </table>
-        </div>
-      ))}
-    </>
-  );
+function when(iso: string): string {
+  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 }
 
-function SourceCard({ source, index }: { source: Source; index: number }) {
+function runwayText(t: TodayFacts): { value: string; hint: string } {
+  const m = t.runway.months_tenths;
+  if (m === null) return { value: "Not limited", hint: "cash grew over the last 3 months" };
+  return {
+    value: `${Math.trunc(m / 10)}.${m % 10} mo`,
+    hint: `at ${formatMoney(t.net_burn_cents, t.currency)} net burn a month`,
+  };
+}
+
+function weekHint(t: TodayFacts): string {
+  const out = -t.this_week.outflow_cents;
+  const typical = -t.average_week.outflow_cents;
+  if (typical <= 0) return `${formatMoney(t.this_week.outflow_cents, t.currency)} out`;
+  const diff = Math.round(((out - typical) / typical) * 100);
+  const direction = diff === 0 ? "in line with" : diff > 0 ? `${diff}% above` : `${-diff}% below`;
+  return `spent ${formatMoney(out, t.currency)}, ${direction} a typical week`;
+}
+
+function NeedsYou({ t }: { t: TodayFacts }) {
+  const review = Object.entries(t.review_by_source).filter(([, n]) => n > 0);
+  const rows = [
+    {
+      href: "/review",
+      count: t.needs_review ?? 0,
+      what: "matches to review",
+      detail: review.length ? review.map(([s, n]) => `${s} ${n}`).join(" · ") : "nothing waiting",
+      key: "r",
+    },
+    {
+      href: "/alerts",
+      count: t.since.alert_count,
+      what: "new alerts",
+      detail: t.since.alert_count ? "cite transactions you haven't seen" : "nothing unusual since last time",
+      key: "a",
+    },
+    {
+      href: "/reconciliation",
+      count: t.unreconciled ?? 0,
+      what: "unreconciled bank transactions",
+      detail: "no source matched them",
+      key: "c",
+    },
+  ];
   return (
-    <div className="card" data-testid={`source-${source.name}`}>
-      <div className="source-head">
-        <span className="index">{String(index + 1).padStart(2, "0")}</span>
-        <div>
-          <h3>{source.name}</h3>
-          <span className="kind">{source.kind}</span>
-        </div>
-        <span className="spacer" />
-        {source.needs_review > 0 ? (
-          <Link href="/review"><Badge tone="warn">{source.needs_review} to review</Badge></Link>
-        ) : (
-          <Badge tone="good">nothing to review</Badge>
-        )}
-      </div>
-      <div className="meters">
-        <div className="meter-row">
-          <div className="meter-label">
-            <span>Bank matched</span>
-            <span><b>{formatCount(source.bank_matched)}</b> / {formatCount(source.bank_covered)} · {pct(source.bank_matched, source.bank_covered)}</span>
-          </div>
-          <Meter thin label={`${source.name} bank matched ${pct(source.bank_matched, source.bank_covered)}`}
-                 parts={[
-                   { name: "matched", value: source.bank_matched, color: "var(--series-1)" },
-                   { name: "unmatched", value: source.bank_covered - source.bank_matched, color: "var(--series-3)" },
-                 ]} />
-        </div>
-        <div className="meter-row">
-          <div className="meter-label">
-            <span>Records matched</span>
-            <span><b>{formatCount(source.records_matched)}</b> / {formatCount(source.records)} · {pct(source.records_matched, source.records)}</span>
-          </div>
-          <Meter thin label={`${source.name} records matched ${pct(source.records_matched, source.records)}`}
-                 parts={[
-                   { name: "matched", value: source.records_matched, color: "var(--series-1)" },
-                   { name: "unmatched", value: source.records - source.records_matched, color: "var(--series-3)" },
-                 ]} />
-        </div>
-      </div>
-      <div className="tiers" aria-label="Matches by tier">
-        <span className="tiers-total">{formatCount(source.matches)} matches</span>
-        {Object.entries(source.by_tier).length ? (
-          Object.entries(source.by_tier).map(([k, v]) => <span key={k} className="tag">{k} <b>{formatCount(v)}</b></span>)
-        ) : (
-          <span className="tag">no matches</span>
-        )}
-      </div>
-      <Bridge source={source} />
+    <div className="card needs" data-testid="needs-you">
+      <div className="eyebrow">Needs you</div>
+      <ul className="needs-list">
+        {rows.map((r) => (
+          <li key={r.href}>
+            <Link href={r.href} className={r.count > 0 ? "needs-row has" : "needs-row"}>
+              <span className="needs-count">{formatCount(r.count)}</span>
+              <span className="needs-what">
+                {r.what}
+                <span className="needs-detail">{r.detail}</span>
+              </span>
+              <kbd aria-hidden="true">{r.key}</kbd>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {t.pending_count > 0 ? (
+        <p className="needs-foot">
+          {formatCount(t.pending_count)} transactions still pending ({formatMoney(t.pending_cents, t.currency)}).
+        </p>
+      ) : null}
     </div>
   );
 }
 
-function Reason({ reason, detail }: { reason: string; detail: string }) {
+function TopVendors({ t }: { t: TodayFacts }) {
   return (
-    <div className="reason">
-      <span className="tag">{label(reason)}</span>
-      <span className="reason-detail">{detail}</span>
+    <div className="card">
+      <div className="eyebrow">Top spend this week</div>
+      {t.top_vendors.length === 0 ? (
+        <p className="muted">No spending this week.</p>
+      ) : (
+        <table className="bridge vendors">
+          <tbody>
+            {t.top_vendors.map((v, i) => (
+              <tr key={v.vendor}>
+                <td className="op">{String(i + 1).padStart(2, "0")}</td>
+                <td>{v.vendor}{v.count > 1 ? <span className="muted"> × {v.count}</span> : null}</td>
+                <td className="num">{formatMoney(v.amount_cents, t.currency)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </div>
   );
 }
 
-function UnmatchedBankTable() {
-  const paged = usePaged<UnmatchedBank>((cursor) => api.unmatchedBank(cursor));
+function SinceLastVisit({ t }: { t: TodayFacts }) {
+  const s = t.since;
+  const intro = s.first_visit ? "Your first visit: here are the last seven days." : `Since ${when(s.window_start)}`;
   return (
-    <section className="block">
-      <BlockHead index="02" title="Bank transactions with no book record" count={paged.total} />
-      {paged.error ? <ErrorBox error={paged.error} /> : null}
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Date</th><th>Counterparty</th><th className="num">Amount</th><th>Source</th><th>Why</th></tr>
-          </thead>
-          <tbody>
-            {paged.items.map((u) => (
-              <tr key={`${u.source}-${u.bank_id}`}>
-                <td className="date">{u.date}</td>
-                <td>{u.counterparty}<div className="cell-sub">{u.bank_id}</div></td>
-                <td className="num amount">{formatMoney(u.amount, u.currency)}</td>
-                <td><span className="tag">{u.source}</span></td>
-                <td><Reason reason={u.reason} detail={u.detail} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {paged.hasMore ? <button className="more" onClick={paged.loadMore} disabled={paged.loading}>Load more</button> : null}
-    </section>
-  );
-}
-
-function UnmatchedRecordTable() {
-  const paged = usePaged<UnmatchedRecord>((cursor) => api.unmatchedRecords(cursor));
-  return (
-    <section className="block">
-      <BlockHead index="03" title="Book records with no bank transaction" count={paged.total} />
-      {paged.error ? <ErrorBox error={paged.error} /> : null}
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Date</th><th>Vendor</th><th className="num">Amount</th><th>Record</th><th>Why</th></tr>
-          </thead>
-          <tbody>
-            {paged.items.map((u) => (
-              <tr key={`${u.source}-${u.record_id}`}>
-                <td className="date">{u.date}</td>
-                <td>{u.vendor}<div className="cell-sub">{u.source}</div></td>
-                <td className="num amount">{formatMoney(u.amount, u.currency)}</td>
-                <td className="mono">{u.record_id}<div className="cell-sub">row {u.row}</div></td>
-                <td><Reason reason={u.reason} detail={u.detail} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {paged.hasMore ? <button className="more" onClick={paged.loadMore} disabled={paged.loading}>Load more</button> : null}
-    </section>
-  );
-}
-
-export default function ReconciliationPage() {
-  const [summary] = useApi(() => api.reconciliation());
-  if (summary.state === "loading") return <Loading what="the reconciliation" />;
-  if (summary.state === "error") return <ErrorBox error={summary.error} />;
-  const s = summary.data.data;
-  const excluded = Object.entries(s.bank.excluded_by_status);
-  const excludedTotal = excluded.reduce((n, [, v]) => n + v, 0);
-  const decisions = Object.values(s.decisions).reduce((a, b) => a + b, 0);
-  return (
-    <>
-      <PageHead eyebrow={<>{s.period.start} → {s.period.end} · {s.timezone}</>} title="Reconciliation">
-        <div className="lede-row">
-          <p className="lede">
-            Bank transactions matched against {s.sources.map((x) => x.name).join(", ")}.
+    <div className="block" data-testid="since">
+      <BlockHead index="01" title={s.first_visit ? "The last seven days" : "Since your last visit"} count={s.count}
+                 aside={s.count > 0 ? <button type="button" onClick={() => markSeen(t.watermark)}>Mark all as seen</button> : null} />
+      {s.count === 0 ? (
+        <div className="empty">
+          <strong>You&apos;re up to date.</strong> Nothing new since {when(s.window_start)}.
+        </div>
+      ) : (
+        <>
+          <p className="since-summary">
+            {intro} · <b>{formatCount(s.count)}</b> new · in <b>{formatMoney(s.inflow_cents, t.currency)}</b> · out{" "}
+            <b>{formatMoney(-s.outflow_cents, t.currency)}</b>
           </p>
-          {s.balanced ? <Badge tone="good">totals balance</Badge> : <Badge tone="bad">totals do not balance</Badge>}
-        </div>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Date</th><th>Counterparty</th><th>Category</th><th>Status</th><th className="num">Amount</th></tr>
+              </thead>
+              <tbody>
+                {s.transactions.map((x) => (
+                  <tr key={x.id}>
+                    <td className="date">{x.date}</td>
+                    <td>{x.counterparty}<div className="cell-sub">{x.id}</div></td>
+                    <td><span className="tag">{x.category}</span></td>
+                    <td>{x.status === "settled" ? <span className="muted">settled</span> : <Badge tone="warn">{x.status}</Badge>}</td>
+                    <td className="num amount">{formatMoney(x.amount_cents, t.currency)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {s.count > s.transactions.length ? (
+            <p className="eyebrow table-more">Showing the {s.transactions.length} most recent of {formatCount(s.count)}</p>
+          ) : null}
+          {s.alerts.length ? (
+            <div className="list since-alerts">
+              {s.alerts.map((a) => (
+                <Link key={a.id} href="/alerts" className="item alert-row">
+                  <Badge tone={TONE[a.severity as keyof typeof TONE] ?? "neutral"}>{a.severity}</Badge>
+                  <span className="tag">{label(a.type)}</span>
+                  <span className="alert-title">{a.title}</span>
+                  <span className="alert-date">{a.date}</span>
+                </Link>
+              ))}
+            </div>
+          ) : null}
+        </>
+      )}
+    </div>
+  );
+}
+
+function TodayView({ since }: { since: string }) {
+  const router = useRouter();
+  const [today] = useApi(() => api.today(since || null), since);
+  useKeys({ r: () => router.push("/review"), a: () => router.push("/alerts"), c: () => router.push("/reconciliation") });
+  const ready = today.state === "ready" ? today.data.data : null;
+
+  useEffect(() => {
+    if (ready) recordVisit(since, ready.watermark);
+  }, [ready, since]);
+
+  if (today.state === "loading") return <Loading what="today" />;
+  if (today.state === "error") return <ErrorBox error={today.error} />;
+  const t = today.data.data;
+  const runway = runwayText(t);
+  return (
+    <>
+      <PageHead eyebrow={<>Data through {t.as_of} · cash as of {when(t.cash_as_of)}</>} title="Today">
+        <p className="lede">
+          {greeting(new Date().getHours())}. Here is where {t.business_name} stands.
+        </p>
       </PageHead>
-
-      <div className="kpis">
-        <Stat label="Bank transactions" value={formatCount(s.bank.in_period)}
-              hint={excluded.length ? `${excludedTotal} not reconciled: ${excluded.map(([k, v]) => `${v} ${k.replaceAll("_", " ")}`).join(", ")}` : undefined} />
-        <Stat label="Reconciled" dot={COLORS.reconciled} value={formatCount(s.bank.reconciled)}
-              hint={`${pct(s.bank.reconciled, s.bank.in_period)} · in every source that covers them`} />
-        <Stat label="Partly reconciled" dot={COLORS.partial} value={formatCount(s.bank.partial)} hint="matched in some sources" />
-        <Stat label="Unreconciled" dot={COLORS.unreconciled} value={formatCount(s.bank.unreconciled)} hint="no source matched" />
-        <Stat label="Decisions" value={formatCount(decisions)} hint="accepted or rejected by you" />
+      <div className="kpis kpis-4">
+        <Stat label="Cash on hand" value={formatMoney(t.cash_total_cents, t.currency)}
+              hint={`across ${t.accounts.length} checking and savings account${t.accounts.length === 1 ? "" : "s"}`} />
+        <Stat label="Runway" value={runway.value} hint={runway.hint} />
+        <Stat label="This week" value={formatMoney(t.this_week.net_cents, t.currency)} hint={weekHint(t)} />
+        <Stat label="New since last visit" value={formatCount(t.since.count)}
+              hint={t.since.alert_count ? `${t.since.alert_count} new alert${t.since.alert_count === 1 ? "" : "s"}` : "no new alerts"} />
       </div>
-      <div className="distribution">
-        <Meter label={`${pct(s.bank.reconciled, s.bank.in_period)} of bank transactions reconciled`}
-               parts={[
-                 { name: "reconciled", value: s.bank.reconciled, color: COLORS.reconciled },
-                 { name: "partial", value: s.bank.partial, color: COLORS.partial },
-                 { name: "unreconciled", value: s.bank.unreconciled, color: COLORS.unreconciled },
-                 { name: "excluded", value: excludedTotal, color: COLORS.excluded },
-               ]} />
-        <div className="legend">
-          <span><i className="swatch" style={{ background: COLORS.reconciled }} />Reconciled <b>{pct(s.bank.reconciled, s.bank.in_period)}</b></span>
-          <span><i className="swatch" style={{ background: COLORS.partial }} />Partly <b>{pct(s.bank.partial, s.bank.in_period)}</b></span>
-          <span><i className="swatch" style={{ background: COLORS.unreconciled }} />Unreconciled <b>{pct(s.bank.unreconciled, s.bank.in_period)}</b></span>
-          <span><i className="swatch" style={{ background: COLORS.excluded }} />Pending or failed <b>{pct(excludedTotal, s.bank.in_period)}</b></span>
-        </div>
+      <div className="block today-grid">
+        <NeedsYou t={t} />
+        <TopVendors t={t} />
       </div>
-
-      <div className="block">
-        <BlockHead index="01" title="Sources" count={s.sources.length}
-                   aside={<>Each bridge walks book totals to the bank total it should equal.</>} />
-        <div className="cards">
-          {s.sources.map((src, i) => <SourceCard key={src.name} source={src} index={i} />)}
-        </div>
-      </div>
-      <UnmatchedBankTable />
-      <UnmatchedRecordTable />
-      <p className="eyebrow block">Report digest <span className="mono">{s.report_digest.slice(0, 16)}</span></p>
+      <SinceLastVisit t={t} />
     </>
   );
+}
+
+export default function TodayPage() {
+  // Read from storage on the client only; the server renders the loading state.
+  const since = useSyncExternalStore(subscribe, currentSince, () => null);
+  if (since === null) return <Loading what="today" />;
+  return <TodayView since={since} />;
 }

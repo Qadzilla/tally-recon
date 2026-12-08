@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Today page, now the dashboard's home: cash, runway, this week against a typical week,
+  what needs a decision, top spend, and what is new since your last visit. Backed by a
+  new `GET /v1/today` endpoint whose figures are all computed in code.
+- Keyboard review: `j`/`k` to move, `a`/`r` to accept or reject, `n` to write a note,
+  `Esc` to leave it. Key auto-repeat never decides a run of matches.
+
+### Changed
+
+- Dashboard redesign: light theme, Geist Sans and Geist Mono, ruled tables, meters.
+- The reconciliation page moved from `/` to `/reconciliation`.
+
 ## [0.1.0] - 2026-12-07
 
 First release.

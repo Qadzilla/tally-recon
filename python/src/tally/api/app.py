@@ -11,6 +11,7 @@ variables (see docs/deploy.md).
 
 from __future__ import annotations
 
+import datetime as dt
 import os
 import tempfile
 import threading
@@ -46,6 +47,7 @@ from tally.api.schemas import (
 from tally.demo import create_demo
 from tally.insights.alerts import Alert, detect_alerts
 from tally.insights.metrics import compute_brief
+from tally.insights.today import TodayFacts, compute_today
 from tally.reconcile.decisions import Decision, DecisionError, Verdict, latest
 from tally.reconcile.model import Match, MatchStatus, ReconReport, UnmatchedBank, UnmatchedRecord
 from tally.service import WorkspaceReader
@@ -273,6 +275,16 @@ def create_app(  # noqa: PLR0915 - the routes are closures over one reader
                                status=t.status, category=data.categories[t.id].category)
                 for t in chosen]  # fmt: skip
         return page(rows, cursor, limit, reader.snapshot_sha256(), filters)
+
+    @v1.get("/today")
+    def today(
+        since: Annotated[
+            dt.datetime | None,
+            Query(description="`watermark` from the previous visit; omit on a first visit"),
+        ] = None,
+    ) -> Envelope[TodayFacts]:
+        """Cash, this week, what needs a decision and what is new since the last visit."""
+        return Envelope[TodayFacts](data=compute_today(reader.data(), since))
 
     @v1.get("/brief")
     def brief() -> Envelope[BriefOut]:

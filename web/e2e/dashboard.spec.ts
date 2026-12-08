@@ -6,12 +6,32 @@ import { expect, test } from "@playwright/test";
 // Screenshots for the README and docs are written by this run, so they always show the
 // current dashboard on the demo data.
 const SHOTS = join(__dirname, "..", "..", "docs", "screenshots");
+const API = process.env.TALLY_E2E_API!;
 mkdirSync(SHOTS, { recursive: true });
 
 test.describe.configure({ mode: "serial" });
 
-test("reconciliation landing page shows balanced sources and unmatched items", async ({ page }) => {
+test("today shows what needs you and what is new, and remembers what you have seen", async ({ page }) => {
   await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Today", level: 1 })).toBeVisible();
+  const reviewTotal = (await (await page.request.get(`${API}/v1/review`)).json()).total as number;
+  const needs = page.getByTestId("needs-you");
+  await expect(needs).toContainText(`${reviewTotal}matches to review`);
+  const since = page.getByTestId("since");
+  // A fresh browser has no watermark yet, so this is a first visit.
+  await expect(since.getByRole("heading", { name: /The last seven days \(\d+\)/ })).toBeVisible();
+  await expect(since.locator("tbody tr").first()).toBeVisible();
+  await page.screenshot({ path: join(SHOTS, "today.png"), animations: "disabled" });
+  await since.getByRole("button", { name: "Mark all as seen" }).click();
+  await expect(since.getByText("You're up to date.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByTestId("since").getByText("You're up to date.")).toBeVisible();
+  await page.locator("body").press("r");
+  await expect(page).toHaveURL(/\/review$/);
+});
+
+test("reconciliation page shows balanced sources and unmatched items", async ({ page }) => {
+  await page.goto("/reconciliation");
   await expect(page.getByRole("heading", { name: "Reconciliation", level: 1 })).toBeVisible();
   await expect(page.getByText("totals balance")).toBeVisible();
   for (const source of ["gl", "bills", "receipts"]) {
@@ -40,6 +60,24 @@ test("review queue: accepting a match removes it and re-runs the reconciliation"
   await expect(page.getByRole("status").filter({ hasText: `Accepted ${matchId}` })).toBeVisible();
   await expect(total).toHaveText(`${start - 1} waiting for review`);
   await expect(page.locator(`[data-match-id="${matchId}"]`)).toHaveCount(0);
+});
+
+test("review queue works from the keyboard", async ({ page }) => {
+  await page.goto("/review");
+  const items = page.getByTestId("review-item");
+  await expect(items.nth(1)).toBeVisible();
+  const second = await items.nth(1).getAttribute("data-match-id");
+  await page.keyboard.press("j");
+  await expect(page.locator(`[data-match-id="${second}"]`)).toHaveClass(/selected/);
+  await page.keyboard.press("n");
+  await expect(page.getByLabel(`Note for ${second}`)).toBeFocused();
+  await page.keyboard.type("matched by keyboard");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("a");
+  await expect(page.getByRole("status").filter({ hasText: `Accepted ${second}` })).toBeVisible();
+  await expect(page.locator(`[data-match-id="${second}"]`)).toHaveCount(0);
+  const decisions = (await (await page.request.get(`${API}/v1/decisions`)).json()).data as { match_id: string; note: string }[];
+  expect(decisions.find((d) => d.match_id === second)?.note).toBe("matched by keyboard");
 });
 
 test("alerts can be filtered by severity", async ({ page }) => {

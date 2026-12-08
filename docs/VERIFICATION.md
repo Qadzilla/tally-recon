@@ -96,7 +96,8 @@ the demo API image.
 | --- | --- |
 | MCP server tools are read-only, over stdio | `tests/mcp_server/test_mcp.py::test_tools_are_listed_and_annotated_read_only`, `::test_stdio_server_process` (hashes every workspace file before and after) |
 | HTTP API: `/v1`, cursor pagination, OpenAPI schema | `tests/api/test_api.py::test_cursor_pagination_walks_every_item_once`, `::test_cursor_errors`, `::test_stale_cursor_after_a_new_run`, `::test_openapi_file_is_current` |
-| Dashboard pages; types generated from the OpenAPI schema | `cd web && pnpm e2e` (all five pages), `cd web && pnpm check:api` |
+| Dashboard pages; types generated from the OpenAPI schema | `cd web && pnpm e2e` (all six pages, and the review queue by keyboard), `cd web && pnpm check:api` |
+| Today: "since your last visit" uses a watermark, so nothing is shown twice or skipped | `tests/insights/test_today.py::test_watermark_round_trip_shows_nothing_new`, `::test_since_is_strictly_after_the_watermark`, `::test_only_alerts_citing_a_new_transaction_are_new`, `tests/api/test_api.py::test_today_watermark_round_trip` |
 
 ### Safety
 

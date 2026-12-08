@@ -259,3 +259,20 @@ def test_openapi_file_is_current() -> None:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert module.TARGET.read_text() == module.render(), "run scripts/export_openapi.py"
+
+
+def test_today_watermark_round_trip(client: TestClient) -> None:
+    first = ok(client, "/v1/today")["data"]
+    assert first["since"]["first_visit"] is True
+    assert first["since"]["count"] > 0
+    assert first["needs_review"] == ok(client, "/v1/review")["total"]
+    assert first["cash_total_cents"] == ok(client, "/v1/brief")["data"]["facts"]["cash_total_cents"]
+    again = ok(client, "/v1/today", since=first["watermark"])["data"]
+    assert again["since"]["first_visit"] is False
+    assert again["since"]["count"] == 0
+    assert again["since"]["alert_count"] == 0
+
+
+def test_today_rejects_a_malformed_since(client: TestClient) -> None:
+    response = client.get("/v1/today", params={"since": "yesterday-ish"})
+    assert response.status_code == 422

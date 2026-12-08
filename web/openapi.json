@@ -1267,6 +1267,96 @@
         }
       }
     },
+    "/v1/today": {
+      "get": {
+        "summary": "Today",
+        "description": "Cash, this week, what needs a decision and what is new since the last visit.",
+        "operationId": "today_v1_today_get",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`watermark` from the previous visit; omit on a first visit",
+              "title": "Since"
+            },
+            "description": "`watermark` from the previous visit; omit on a first visit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_TodayFacts_"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
     "/v1/brief": {
       "get": {
         "summary": "Brief",
@@ -2266,6 +2356,35 @@
         ],
         "title": "Envelope[ReconSummary]"
       },
+      "Envelope_TodayFacts_": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version",
+            "default": "1.0"
+          },
+          "data": {
+            "$ref": "#/components/schemas/TodayFacts"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[TodayFacts]"
+      },
       "Envelope_VerifyOut_": {
         "properties": {
           "schema_version": {
@@ -2532,6 +2651,52 @@
           "accepted"
         ],
         "title": "MatchStatus"
+      },
+      "NewTransaction": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "initiated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Initiated At"
+          },
+          "counterparty": {
+            "type": "string",
+            "title": "Counterparty"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "title": "Amount Cents"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "initiated_at",
+          "counterparty",
+          "amount_cents",
+          "status",
+          "category"
+        ],
+        "title": "NewTransaction"
       },
       "Page_Alert_": {
         "properties": {
@@ -2950,6 +3115,67 @@
         ],
         "title": "Shape"
       },
+      "SinceLastVisit": {
+        "properties": {
+          "first_visit": {
+            "type": "boolean",
+            "title": "First Visit",
+            "description": "True when no watermark was sent"
+          },
+          "window_start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Window Start",
+            "description": "New items were initiated after this"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "inflow_cents": {
+            "type": "integer",
+            "title": "Inflow Cents"
+          },
+          "outflow_cents": {
+            "type": "integer",
+            "title": "Outflow Cents",
+            "description": "Negative or zero"
+          },
+          "transactions": {
+            "items": {
+              "$ref": "#/components/schemas/NewTransaction"
+            },
+            "type": "array",
+            "title": "Transactions",
+            "description": "The most recent new items"
+          },
+          "alert_count": {
+            "type": "integer",
+            "title": "Alert Count"
+          },
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/AlertSummary"
+            },
+            "type": "array",
+            "title": "Alerts",
+            "description": "Alerts citing a new transaction"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "first_visit",
+          "window_start",
+          "count",
+          "inflow_cents",
+          "outflow_cents",
+          "transactions",
+          "alert_count",
+          "alerts"
+        ],
+        "title": "SinceLastVisit"
+      },
       "SourceSummary": {
         "properties": {
           "name": {
@@ -3044,6 +3270,139 @@
         ],
         "title": "Tier",
         "description": "How a match was found, strongest first."
+      },
+      "TodayFacts": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version",
+            "default": "1.0"
+          },
+          "business_name": {
+            "type": "string",
+            "title": "Business Name"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of",
+            "description": "Date of the latest bank transaction"
+          },
+          "cash_as_of": {
+            "type": "string",
+            "title": "Cash As Of",
+            "description": "When the snapshot was fetched"
+          },
+          "watermark": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Watermark",
+            "description": "Send back as `since` on the next visit"
+          },
+          "cash_total_cents": {
+            "type": "integer",
+            "title": "Cash Total Cents"
+          },
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/AccountCash"
+            },
+            "type": "array",
+            "title": "Accounts"
+          },
+          "runway": {
+            "$ref": "#/components/schemas/Runway"
+          },
+          "net_burn_cents": {
+            "type": "integer",
+            "title": "Net Burn Cents"
+          },
+          "this_week": {
+            "$ref": "#/components/schemas/Flow"
+          },
+          "previous_week": {
+            "$ref": "#/components/schemas/Flow"
+          },
+          "average_week": {
+            "$ref": "#/components/schemas/Flow"
+          },
+          "top_vendors": {
+            "items": {
+              "$ref": "#/components/schemas/VendorSpend"
+            },
+            "type": "array",
+            "title": "Top Vendors"
+          },
+          "pending_count": {
+            "type": "integer",
+            "title": "Pending Count"
+          },
+          "pending_cents": {
+            "type": "integer",
+            "title": "Pending Cents"
+          },
+          "needs_review": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needs Review",
+            "description": "Null when no reconciliation has run"
+          },
+          "review_by_source": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Review By Source"
+          },
+          "unreconciled": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unreconciled"
+          },
+          "since": {
+            "$ref": "#/components/schemas/SinceLastVisit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "business_name",
+          "currency",
+          "as_of",
+          "cash_as_of",
+          "watermark",
+          "cash_total_cents",
+          "accounts",
+          "runway",
+          "net_burn_cents",
+          "this_week",
+          "previous_week",
+          "average_week",
+          "top_vendors",
+          "pending_count",
+          "pending_cents",
+          "needs_review",
+          "review_by_source",
+          "unreconciled",
+          "since"
+        ],
+        "title": "TodayFacts"
       },
       "ToolCallOut": {
         "properties": {
