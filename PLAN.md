@@ -127,6 +127,17 @@ matcher's alias dictionary.
 Test plan: same seed gives byte-identical files; ground truth references only IDs that
 exist; every planted problem is present in the files; difficulty changes rates.
 
+Review notes:
+- The first draft copied the bank description into every GL memo, which would let a
+  matcher score vendor variants by reading the memo. Now only about half the GL rows
+  carry it (as a bank-feed import would); the rest have the note or nothing.
+- The bundled sandbox snapshot is rebuilt from the cassettes by
+  `scripts/build_snapshot.py`; a test rebuilds it and compares bytes, so the shipped
+  file cannot drift from the fixtures.
+- Planted anomalies use fictional vendor names that a test checks are absent from the
+  sandbox data.
+- Generation for one seed at all three difficulties runs in about 1.3 seconds.
+
 ## Phase 5: Reconciliation engine
 
 Goal: deterministic, explainable matching.
