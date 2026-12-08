@@ -12,10 +12,13 @@ export default function BriefPage() {
   const meta = brief.data.data.summary_meta as { source?: string; provider?: string; fallback_reason?: string | null };
   return (
     <>
-      <p className="muted">
-        Summary written by: {meta.source === "template" ? "the offline template" : `${meta.provider ?? "a model"}`}
-        {meta.fallback_reason ? ` (fell back: ${meta.fallback_reason})` : ""}. Every figure is computed in code and checked.
-      </p>
+      <div className="brief-meta">
+        <span className="chip"><span className="dot dot-accent" />Brief</span>
+        <span>
+          Summary written by: {meta.source === "template" ? "the offline template" : `${meta.provider ?? "a model"}`}
+          {meta.fallback_reason ? ` (fell back: ${meta.fallback_reason})` : ""}. Every figure is computed in code and checked.
+        </span>
+      </div>
       <article className="brief" data-testid="brief">{renderMarkdown(brief.data.data.markdown)}</article>
     </>
   );

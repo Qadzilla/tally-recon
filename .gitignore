@@ -14,9 +14,10 @@ dist/
 build/
 *.egg-info/
 
-# Tally local state
+# Tally local state, and bank statement exports (real data never belongs here)
 .tally/
 *.tally-workspace/
+stmt*.csv
 
 # Secrets
 .env

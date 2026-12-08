@@ -1,6 +1,9 @@
+import { GeistMono } from "geist/font/mono";
+import { GeistSans } from "geist/font/sans";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
+import { Footer } from "@/components/footer";
 import { Nav } from "@/components/nav";
 
 import "./globals.css";
@@ -12,13 +15,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body>
         <Nav />
         <main className="main">{children}</main>
-        <footer className="footer">
-          Built on the public Rho API. This dashboard shows sandbox and synthetic data only.
-        </footer>
+        <Footer />
       </body>
     </html>
   );

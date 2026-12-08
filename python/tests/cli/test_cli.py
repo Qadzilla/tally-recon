@@ -286,3 +286,40 @@ def test_serve_builds_the_api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     assert (host, port) == ("127.0.0.1", 8123)
     assert api.title == "Tally API"
     assert (tmp_path / ".tally" / "reports" / "latest.json").exists()
+
+
+STATEMENT = """Posted Date,Reference Number,Payee,Address,Amount
+10/04/2026,24492150000000000001,"CAF\xc9 LUMI\xc8RE BROOKLYN NY","BROOKLYN NY",-23.10
+10/20/2026,24492150000000000002,"PAYMENT - THANK YOU","",400.00
+"""
+
+
+def test_import_reads_exports_and_reports_what_it_added(tmp_path: Path) -> None:
+    statement = tmp_path / "card.csv"
+    statement.write_bytes(STATEMENT.encode("cp1252"))  # not UTF-8, as some tools save
+    ws = tmp_path / "money"
+    doc = ok_json(ws, "import", str(statement), "--account", "BofA card")
+    (first,) = doc["imports"]
+    assert (first["layout"], first["account_type"], first["added"]) == (
+        "bofa_card",
+        "credit_card",
+        2,
+    )
+    again = tally(ws, "import", str(statement), "--account", "BofA card")
+    assert again.exit_code == 0, again.output
+    assert "0 new, 2 already there" in again.output
+    # Decoded as cp1252, cleaned of the city, and spending only: the card payment is not.
+    answer = ok_json(ws, "ask", "top vendors")["answer"]
+    assert "Café Lumière ($23.10)" in answer
+    assert "Payment" not in answer
+
+
+def test_import_explains_what_it_cannot_read(tmp_path: Path) -> None:
+    bad = tmp_path / "notes.csv"
+    bad.write_text("hello,world\n")
+    result = tally(tmp_path / "money", "import", str(bad), "--account", "X")
+    assert result.exit_code == 2
+    assert "no header row" in result.output
+    missing = tally(tmp_path / "empty", "serve")
+    assert missing.exit_code == 2
+    assert "tally import" in missing.output

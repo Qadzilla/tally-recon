@@ -1,9 +1,11 @@
+import { act, createRef } from "react";
+
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { Match } from "@/lib/api";
 
-import { ReviewCard } from "./review-card";
+import { ReviewCard, type ReviewCardHandle } from "./review-card";
 
 const MATCH: Match = {
   id: "m_5d98837fff7c5edd",
@@ -48,5 +50,34 @@ describe("ReviewCard", () => {
     render(<ReviewCard match={MATCH} readOnly busy={false} onDecide={() => {}} />);
     expect((screen.getByText("Accept") as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByText("Reject") as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("decides from the keyboard handle with the typed note", () => {
+    const onDecide = vi.fn();
+    const ref = createRef<ReviewCardHandle>();
+    render(<ReviewCard ref={ref} match={MATCH} readOnly={false} busy={false} onDecide={onDecide} />);
+    act(() => ref.current!.focusNote());
+    const note = screen.getByLabelText(`Note for ${MATCH.id}`);
+    expect(document.activeElement).toBe(note);
+    fireEvent.change(note, { target: { value: "by keyboard" } });
+    fireEvent.keyDown(note, { key: "Escape" });
+    expect(document.activeElement).not.toBe(note);
+    act(() => ref.current!.decide("reject"));
+    expect(onDecide.mock.calls).toEqual([["reject", "by keyboard"]]);
+  });
+
+  it("ignores keyboard decisions when read-only or busy", () => {
+    const onDecide = vi.fn();
+    const ref = createRef<ReviewCardHandle>();
+    const { rerender } = render(<ReviewCard ref={ref} match={MATCH} readOnly busy={false} onDecide={onDecide} />);
+    act(() => ref.current!.decide("accept"));
+    rerender(<ReviewCard ref={ref} match={MATCH} readOnly={false} busy onDecide={onDecide} />);
+    act(() => ref.current!.decide("accept"));
+    expect(onDecide).not.toHaveBeenCalled();
+  });
+
+  it("marks the selected card", () => {
+    render(<ReviewCard match={MATCH} readOnly={false} busy={false} onDecide={() => {}} selected />);
+    expect(screen.getByTestId("review-item").getAttribute("aria-current")).toBe("true");
   });
 });

@@ -12,6 +12,7 @@ process.env.TALLY_E2E_DIR ??= mkdtempSync(join(tmpdir(), "tally-e2e-"));
 const workspace = process.env.TALLY_E2E_DIR;
 const api = `http://127.0.0.1:${API_PORT}`;
 const web = `http://127.0.0.1:${WEB_PORT}`;
+process.env.TALLY_E2E_API = api; // the tests read decisions back from the API
 
 export default defineConfig({
   testDir: "./e2e",

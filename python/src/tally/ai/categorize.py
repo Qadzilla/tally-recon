@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, ValidationInfo, field_validator
 
 from tally.ai.prompt import load_prompt
 from tally.ai.provider import LLMProvider, LLMRequest, ProviderError
@@ -46,8 +46,22 @@ TYPE_CATEGORIES = (
     "Money in", "Transfers", "Refunds and returns", "Bank fees", "Interest and rewards",
     "Adjustments", "Reimbursements",
 )  # fmt: skip
+# Spending categories for a personal account (a workspace's `profile: personal`).
+PERSONAL_SPEND_CATEGORIES = (
+    "Groceries", "Dining", "Transport", "Shopping", "Housing", "Utilities", "Health",
+    "Entertainment", "Travel", "Insurance", "Personal care", "Education",
+    "Gifts and donations", "Other",
+)  # fmt: skip
 UNCATEGORIZED = "Uncategorized"
 CATEGORIES = (*SPEND_CATEGORIES, *TYPE_CATEGORIES, UNCATEGORIZED)
+PROFILE_RULES = {"business": "category_rules.yaml", "personal": "personal_category_rules.yaml"}
+PROFILE_CATEGORIES = {"business": SPEND_CATEGORIES, "personal": PERSONAL_SPEND_CATEGORIES}
+
+
+def all_categories(spend: Sequence[str]) -> tuple[str, ...]:
+    """Spending categories, then the categories that come from the transaction type."""
+    return (*spend, *TYPE_CATEGORIES, UNCATEGORIZED)
+
 
 TYPE_RULES: dict[str, str] = {
     **dict.fromkeys(NON_SPEND_TYPES - {"rewards_accrual"}, "Transfers"),
@@ -59,6 +73,10 @@ TYPE_RULES: dict[str, str] = {
                     "Interest and rewards"),
     **dict.fromkeys(("adjustment_debit", "adjustment_credit"), "Adjustments"),
     "expense_repayment": "Reimbursements",
+    # Types given by `tally import` to bank-statement rows (they never come from Rho).
+    "deposit": "Money in",
+    "zelle_in": "Money in",
+    "bank_fee": "Bank fees",
 }  # fmt: skip
 
 Source = Literal["type", "rule", "cache", "llm", "none"]
@@ -79,11 +97,10 @@ class CategoryRule(BaseModel):
 
     @field_validator("category")
     @classmethod
-    def _known(cls, value: str) -> str:
-        if value not in SPEND_CATEGORIES:
-            raise ValueError(
-                f"unknown category {value!r}; use one of {', '.join(SPEND_CATEGORIES)}"
-            )
+    def _known(cls, value: str, info: ValidationInfo) -> str:
+        allowed = (info.context or {}).get("categories", SPEND_CATEGORIES)
+        if value not in allowed:
+            raise ValueError(f"unknown category {value!r}; use one of {', '.join(allowed)}")
         return value
 
     @field_validator("keywords")
@@ -106,24 +123,34 @@ class CategoryRules(BaseModel):
         return None
 
 
-def parse_rules(text: str, origin: str) -> CategoryRules:
+def parse_rules(text: str, origin: str,
+                categories: Sequence[str] = SPEND_CATEGORIES) -> CategoryRules:  # fmt: skip
     try:
-        return CategoryRules.model_validate(yaml.safe_load(text) or {})
+        return CategoryRules.model_validate(yaml.safe_load(text) or {},
+                                            context={"categories": tuple(categories)})  # fmt: skip
     except (yaml.YAMLError, ValidationError) as exc:
         raise CategoryRuleError(f"{origin}: {exc}") from None
 
 
-def default_rules() -> CategoryRules:
-    path = resources.files("tally.data") / "category_rules.yaml"
-    return parse_rules(path.read_text(encoding="utf-8"), "bundled category_rules.yaml")
+def default_rules(profile: str = "business") -> CategoryRules:
+    name = PROFILE_RULES[profile]
+    path = resources.files("tally.data") / name
+    return parse_rules(path.read_text(encoding="utf-8"), f"bundled {name}",
+                       PROFILE_CATEGORIES[profile])  # fmt: skip
 
 
-def load_rules(workspace_rules: Path | None = None) -> CategoryRules:
-    """Workspace rules (if the file exists) followed by the bundled defaults."""
-    rules = default_rules()
+def load_rules(workspace_rules: Path | None = None, *, profile: str = "business",
+               categories: Sequence[str] | None = None) -> CategoryRules:  # fmt: skip
+    """Workspace rules (if the file exists) followed by the bundled defaults for the profile.
+
+    ``categories`` is the workspace's spending categories (the profile's plus any of the
+    user's own); workspace rules may name any of them.
+    """
+    rules = default_rules(profile)
     if workspace_rules is None or not workspace_rules.exists():
         return rules
-    own = parse_rules(workspace_rules.read_text(encoding="utf-8"), str(workspace_rules))
+    allowed = categories if categories is not None else PROFILE_CATEGORIES[profile]
+    own = parse_rules(workspace_rules.read_text(encoding="utf-8"), str(workspace_rules), allowed)
     return CategoryRules(rules=[*own.rules, *rules.rules])
 
 
@@ -170,7 +197,9 @@ def vendor_key(t: BankTransaction) -> str:
     return normalize_vendor(t.counterparty) or t.counterparty.strip().lower()
 
 
-def parse_answer(text: str, asked: Sequence[str]) -> tuple[dict[str, str], list[str]]:
+def parse_answer(
+    text: str, asked: Sequence[str], categories: Sequence[str] = SPEND_CATEGORIES
+) -> tuple[dict[str, str], list[str]]:
     """Valid vendor->category pairs from a model reply, and what was wrong with the rest."""
     m = _JSON_OBJECT.search(text)
     if not m:
@@ -185,7 +214,7 @@ def parse_answer(text: str, asked: Sequence[str]) -> tuple[dict[str, str], list[
     for vendor, category in data.items():
         if vendor not in wanted:
             errors.append(f'"{vendor}" was not one of the vendors asked about')
-        elif category not in SPEND_CATEGORIES:
+        elif category not in categories:
             errors.append(f'"{category}" for "{vendor}" is not one of the allowed categories')
         else:
             good[vendor] = category
@@ -202,8 +231,10 @@ class Categorizer:
         rules: CategoryRules | None = None,
         provider: LLMProvider | None = None,
         cache: CategoryCache | None = None,
+        categories: Sequence[str] = SPEND_CATEGORIES,
     ) -> None:
         self.rules = rules or default_rules()
+        self.categories = tuple(categories)
         self.provider = provider
         self.cache = cache or CategoryCache(None)
         self.prompt = load_prompt("categorize")
@@ -264,7 +295,7 @@ class Categorizer:
              "type": pending[k][0].transaction_type, "transactions": len(pending[k])}
             for name, k in names.items()
         ]  # fmt: skip
-        user = self.prompt.render(categories=", ".join(SPEND_CATEGORIES),
+        user = self.prompt.render(categories=", ".join(self.categories),
                                   vendors_json=json.dumps(vendors, indent=1))  # fmt: skip
         messages: list[dict[str, Any]] = [{"role": "user", "content": user}]
         good: dict[str, str] = {}
@@ -278,7 +309,7 @@ class Categorizer:
                 break
             model = response.model
             asked = [n for n in names if n not in good]
-            found, errors = parse_answer(response.text, asked)
+            found, errors = parse_answer(response.text, asked, self.categories)
             good.update(found)
             if not errors:
                 break

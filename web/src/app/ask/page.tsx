@@ -2,7 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 
-import { ErrorBox } from "@/components/status";
+import { ErrorBox, PageHead } from "@/components/status";
 import { api, type AnswerOut, type ApiError } from "@/lib/api";
 import { withCitations } from "@/lib/citations";
 import { toApiError } from "@/lib/use-api";
@@ -42,12 +42,13 @@ export default function AskPage() {
   }
 
   return (
-    <>
-      <h1>Ask your bank data</h1>
-      <p className="lede">
-        Answers cite the transactions they come from. Questions the data cannot answer (forecasts, advice, other
-        systems) are refused.
-      </p>
+    <div className="ask-layout">
+      <PageHead eyebrow="Ask" title="Ask your bank data">
+        <p className="lede">
+          Answers cite the transactions they come from. Questions the data cannot answer (forecasts, advice, other
+          systems) are refused.
+        </p>
+      </PageHead>
       <form className="ask-form" onSubmit={onSubmit}>
         <input aria-label="Question" placeholder="How much did we spend on Notion in October 2026?" value={question}
                onChange={(e) => setQuestion(e.target.value)} maxLength={500} />
@@ -59,7 +60,7 @@ export default function AskPage() {
         ))}
       </div>
       {error ? <ErrorBox error={error} /> : null}
-      {busy ? <p className="muted" role="status">Thinking…</p> : null}
+      {busy ? <p className="loading" role="status">Thinking…</p> : null}
       {answer && !busy ? (
         <section className={answer.refused ? "answer refused" : "answer"} data-testid="answer">
           <p className="answer-text">{withCitations(answer.answer)}</p>
@@ -70,6 +71,6 @@ export default function AskPage() {
           </div>
         </section>
       ) : null}
-    </>
+    </div>
   );
 }

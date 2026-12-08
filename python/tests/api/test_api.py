@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import shutil
 from pathlib import Path
 from typing import Any
@@ -56,7 +57,8 @@ def error(response: Any, status: int, code: str) -> str:
 def test_health(client: TestClient) -> None:
     data = ok(client, "/v1/health")["data"]
     assert data == {"status": "ok", "version": data["version"], "workspace": True,
-                    "report": True, "read_only": False, "ai_provider": "offline"}  # fmt: skip
+                    "report": True, "read_only": False, "ai_provider": "offline",
+                    "data_source": "sample", "profile": "business"}  # fmt: skip
 
 
 def test_reconciliation_summary_balances(client: TestClient) -> None:
@@ -259,3 +261,190 @@ def test_openapi_file_is_current() -> None:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert module.TARGET.read_text() == module.render(), "run scripts/export_openapi.py"
+
+
+def test_today_watermark_round_trip(client: TestClient) -> None:
+    first = ok(client, "/v1/today")["data"]
+    assert first["since"]["first_visit"] is True
+    assert first["since"]["count"] > 0
+    assert first["needs_review"] == ok(client, "/v1/review")["total"]
+    assert first["cash_total_cents"] == ok(client, "/v1/brief")["data"]["facts"]["cash_total_cents"]
+    again = ok(client, "/v1/today", since=first["watermark"])["data"]
+    assert again["since"]["first_visit"] is False
+    assert again["since"]["count"] == 0
+    assert again["since"]["alert_count"] == 0
+
+
+def test_today_rejects_a_malformed_since(client: TestClient) -> None:
+    response = client.get("/v1/today", params={"since": "yesterday-ish"})
+    assert response.status_code == 422
+
+
+def test_subscriptions(client: TestClient) -> None:
+    data = ok(client, "/v1/subscriptions")["data"]
+    subs = data["subscriptions"]
+    assert data["active_count"] == len(subs) > 0
+    usd = [s for s in subs if s["currency"] == data["currency"]]
+    assert data["monthly_cents"] == sum(s["monthly_cents"] for s in usd)
+    assert data["annual_cents"] == 12 * data["monthly_cents"]
+    assert all(s["next_expected"] > data["as_of"] for s in subs)
+    assert [s["monthly_cents"] for s in subs] == sorted((s["monthly_cents"] for s in subs),
+                                                        reverse=True)  # fmt: skip
+    # Daily ad spend is recurring but not a subscription.
+    assert "Google Ads" not in {s["vendor"] for s in subs}
+
+
+def test_budgets_read_and_set(client: TestClient, writable: TestClient) -> None:
+    data = ok(client, "/v1/budgets")["data"]
+    assert data["month"] == data["months"][0]
+    assert data["budgets"], "the demo workspace ships with budgets"
+    assert data["limit_cents"] == sum(b["limit_cents"] for b in data["budgets"])
+    earlier = ok(client, "/v1/budgets", month=data["months"][1])["data"]
+    assert earlier["complete"] is True
+
+    category = data["unbudgeted"][0]["category"]
+    response = writable.post("/v1/budgets", json={"category": category, "monthly_cents": 123400})
+    assert response.status_code == 200, response.text
+    row = next(b for b in response.json()["data"]["budgets"] if b["category"] == category)
+    assert row["limit_cents"] == 123400
+    response = writable.post("/v1/budgets", json={"category": category, "monthly_cents": None})
+    assert category in {b["category"] for b in response.json()["data"]["unbudgeted"]}
+    events = writable.get("/v1/audit/verify").json()["data"]
+    assert events["ok"] is True, events
+
+    error(writable.post("/v1/budgets", json={"category": "Money in", "monthly_cents": 100}),
+          422, "invalid_budget")  # fmt: skip
+    assert writable.post("/v1/budgets", json={"category": "Travel", "monthly_cents": 0}
+                         ).status_code == 422  # fmt: skip
+    error(client.get("/v1/budgets", params={"month": "1999-01"}), 422, "invalid_budget")
+    assert client.get("/v1/budgets", params={"month": "June"}).status_code == 422
+
+
+def test_read_only_refuses_budget_changes(demo_root: Path) -> None:
+    client = TestClient(create_app(demo_root, provider=OfflineProvider(), read_only=True))
+    error(client.post("/v1/budgets", json={"category": "Travel", "monthly_cents": 100}),
+          403, "read_only")  # fmt: skip
+
+
+# -- settings and statement import -------------------------------------------------------
+
+STATEMENT = """Date,Description,Amount
+2026-10-02,PARK SLOPE VET CLINIC,-120.00
+2026-10-03,CHECKCARD 1001 TRADER JOE S #552,-54.20
+2026-10-04,NORTHWIND LABS DES:PAYROLL,2500.00
+2026-10-05,MYSTERY SHOP 1,-9.99
+"""
+
+
+def _personal(tmp_path: Path) -> TestClient:
+    client = TestClient(create_app(tmp_path, provider=OfflineProvider()))
+    body = {"account_name": "Checking", "filename": "x.csv", "text": STATEMENT}
+    response = client.post("/v1/import", json=body)
+    assert response.status_code == 200, response.text
+    return client
+
+
+def test_import_route_creates_a_personal_workspace(tmp_path: Path) -> None:
+    client = TestClient(create_app(tmp_path, provider=OfflineProvider()))
+    health = ok(client, "/v1/health")["data"]
+    assert (health["workspace"], health["data_source"]) == (False, "none")
+    error(client.get("/v1/settings"), 404, "workspace_not_ready")
+    body = {"account_name": "Checking", "account_type": "checking", "text": STATEMENT}
+    data = client.post("/v1/import", json=body).json()["data"]
+    assert (data["layout"], data["added"], data["unchanged"]) == ("generic", 4, 0)
+    assert client.post("/v1/import", json=body).json()["data"]["added"] == 0
+    health = ok(client, "/v1/health")["data"]
+    assert (health["data_source"], health["profile"], health["report"]) == (
+        "bank_export",
+        "personal",
+        False,
+    )
+    error(client.post("/v1/import", json={**body, "text": "nope"}), 422, "invalid_statement")
+    assert client.post("/v1/import", json={**body, "account_type": "brokerage"}).status_code == 422
+
+
+def test_settings_view_on_a_personal_workspace(tmp_path: Path) -> None:
+    s = ok(_personal(tmp_path), "/v1/settings")["data"]
+    assert (s["profile"], s["currency"], s["data"]["kind"]) == ("personal", "USD", "bank_export")
+    assert s["data"]["workspace"] == str(tmp_path)
+    assert [a["transactions"] for a in s["data"]["accounts"]] == [4]
+    vendors = {v["bank_name"]: v for v in s["vendors"]}
+    assert vendors["Trader Joe's"]["category"] == "Groceries"
+    assert vendors["Trader Joe's"]["category_source"] == "rule"
+    assert vendors["Northwind Labs"]["category_source"] == "type"
+    assert vendors["Mystery Shop 1"]["category"] == "Uncategorized"
+    assert s["uncategorized"] == 1
+    assert [v["spent_cents"] for v in s["vendors"]][:2] == [12000, 5420]
+
+
+def test_settings_changes(tmp_path: Path) -> None:
+    client = _personal(tmp_path)
+
+    def post(path: str, **body: Any) -> dict[str, Any]:
+        response = client.post(f"/v1/settings/{path}", json=body)
+        assert response.status_code == 200, response.text
+        data: dict[str, Any] = response.json()["data"]
+        return data
+
+    s = post("categories", name=" Pets ", action="add")
+    assert s["categories"] == ["Pets"]
+    assert s["spend_categories"][-2:] == ["Pets", "Other"]
+    s = post("rules", keyword="Park Slope Vet Clinic", category="Pets")
+    assert s["rules"] == [{"keyword": "park slope vet clinic", "category": "Pets"}]
+    vet = next(v for v in s["vendors"] if v["bank_name"] == "Park Slope Vet Clinic")
+    assert (vet["category"], vet["rule"]) == ("Pets", "park slope vet clinic")
+    s = post("nicknames", bank_name="Park Slope Vet Clinic", nickname="The vet")
+    vet = next(v for v in s["vendors"] if v["bank_name"] == "Park Slope Vet Clinic")
+    assert (vet["nickname"], vet["category"]) == ("The vet", "Pets")
+    tx = ok(client, "/v1/transactions", limit=10)["data"]
+    assert {t["category"] for t in tx if t["counterparty"] == "The vet"} == {"Pets"}
+
+    # A category a rule uses cannot be removed; nor can names Tally keeps for itself.
+    error(client.post("/v1/settings/categories", json={"name": "Pets", "action": "remove"}),
+          422, "invalid_settings")  # fmt: skip
+    for name in ("Transfers", "Groceries"):
+        error(client.post("/v1/settings/categories", json={"name": name, "action": "add"}),
+              422, "invalid_settings")  # fmt: skip
+    long = client.post("/v1/settings/categories", json={"name": "x" * 49, "action": "add"})
+    assert long.status_code == 422
+    error(client.post("/v1/settings/categories", json={"name": "Boats", "action": "remove"}),
+          422, "invalid_settings")  # fmt: skip
+    error(client.post("/v1/settings/rules", json={"keyword": "x", "category": "Boats"}),
+          422, "invalid_rule")  # fmt: skip
+
+    s = post("rules", keyword="park slope vet clinic", category=None)
+    assert s["rules"] == []
+    s = post("categories", name="pets", action="remove")
+    assert s["categories"] == []
+    s = post("nicknames", bank_name="Park Slope Vet Clinic", nickname=None)
+    assert s["nicknames"] == 0
+    s = post("profile", profile="business")
+    assert s["profile"] == "business"
+    assert "Groceries" not in s["spend_categories"]
+    events = [
+        json.loads(line)["event"]
+        for line in (tmp_path / ".tally" / "audit.jsonl").read_text().splitlines()
+    ]
+    # Created by the import, then: add Pets, nickname, remove Pets, clear nickname, profile.
+    assert events.count("settings_changed") == 6
+    assert events.count("category_rules_changed") == 2
+
+
+def test_the_demo_refuses_imports_and_read_only_refuses_settings(
+    demo_root: Path, writable: TestClient
+) -> None:
+    body = {"account_name": "Checking", "text": STATEMENT}
+    error(writable.post("/v1/import", json=body), 422, "invalid_statement")
+    s = ok(writable, "/v1/settings")["data"]
+    assert (s["profile"], s["data"]["kind"], s["read_only"]) == ("business", "sample", False)
+    ro = TestClient(create_app(demo_root, provider=OfflineProvider(), read_only=True))
+    s = ok(ro, "/v1/settings")["data"]
+    assert (s["read_only"], s["data"]["workspace"]) == (True, None)
+    for path, payload in (
+        ("/v1/import", body),
+        ("/v1/settings/profile", {"profile": "personal"}),
+        ("/v1/settings/categories", {"name": "Pets", "action": "add"}),
+        ("/v1/settings/nicknames", {"bank_name": "A", "nickname": "B"}),
+        ("/v1/settings/rules", {"keyword": "a", "category": "Travel"}),
+    ):
+        error(ro.post(path, json=payload), 403, "read_only")
