@@ -117,6 +117,8 @@ BASE_RATE_PERMILLE = {
     "batched_entry": 5,
 }
 MIN_PER_TYPE = 2
+# Planted anomalies fall in the last 60 days of the period: alerts are about recent activity.
+RECENT_DAYS = 60
 
 
 @dataclass
@@ -237,7 +239,7 @@ class _Generator:
         self.touched.update(ids)
 
     def _late_day(self) -> date:
-        return self.end - timedelta(days=60) + timedelta(days=self.rng.randint(0, 59))
+        return self.end - timedelta(days=RECENT_DAYS) + timedelta(days=self.rng.randint(0, 59))
 
     def plant_anomalies(self) -> None:
         """Inject or modify bank transactions so each detector has known positives."""
@@ -267,13 +269,22 @@ class _Generator:
         by_vendor: dict[str, list[BankTransaction]],
         raw_by_id: dict[str, dict[str, Any]],
     ) -> None:
-        """A charge several times a vendor's usual (median) amount."""
+        """A charge several times the vendor's recent typical (median) amount.
+
+        "Recent" is the 60 days before the spike (or the last six charges for a sparse
+        vendor), so a vendor whose spend grows over the year is compared with its current
+        level, not last year's.
+        """
         for vendor in self.rng.sample(steady, k=min(self.diff.anomaly_count, len(steady))):
             history = by_vendor[vendor]
-            amounts = sorted(abs(t.amount.amount) for t in history)
-            median = amounts[len(amounts) // 2]
-            multiple = self.rng.randint(*self.diff.spike_multiple_pct)
             day = self._late_day()
+            before = [t for t in history if t.date < day]
+            recent = [t for t in before if t.date >= day - timedelta(days=RECENT_DAYS)]
+            if len(recent) < 4:  # sparse vendor: its last six charges
+                recent = before[-6:] or history
+            amounts = sorted(abs(t.amount.amount) for t in recent)
+            median = amounts[(len(amounts) - 1) // 2]
+            multiple = self.rng.randint(*self.diff.spike_multiple_pct)
             new = self._clone(
                 raw_by_id[history[-1].id],
                 amount={"amount": -(median * multiple // 100), "currency": "USD"},
@@ -304,8 +315,13 @@ class _Generator:
     def _duplicates(
         self, cards: list[BankTransaction], raw_by_id: dict[str, dict[str, Any]]
     ) -> None:
-        """The same vendor and amount charged again within a few days."""
-        candidates = [t for t in cards if t.id not in self.touched and abs(t.amount.amount) >= 2000]
+        """The same vendor and amount charged again within a few days, recently."""
+        recent = self.end - timedelta(days=RECENT_DAYS)
+        candidates = [
+            t
+            for t in cards
+            if t.id not in self.touched and abs(t.amount.amount) >= 2000 and t.date >= recent
+        ]
         for orig in self.rng.sample(candidates, k=self.diff.anomaly_count):
             day = orig.date + timedelta(days=self.diff.duplicate_gap_days)
             new = self._clone(
@@ -344,8 +360,16 @@ class _Generator:
     def _round_numbers(
         self, outgoing: list[BankTransaction], raw_by_id: dict[str, dict[str, Any]]
     ) -> None:
-        """An exact round-thousands payment to an existing payee."""
-        for orig in self.rng.sample(outgoing, k=min(self.diff.anomaly_count, len(outgoing))):
+        """An exact round-thousands payment to a payee not normally paid round amounts."""
+        payees: dict[str, list[BankTransaction]] = defaultdict(list)
+        for t in outgoing:
+            payees[t.counterparty].append(t)
+        eligible = [
+            ts[-1]
+            for _, ts in sorted(payees.items())
+            if not all(abs(t.amount.amount) % 100000 == 0 for t in ts)
+        ]
+        for orig in self.rng.sample(eligible, k=min(self.diff.anomaly_count, len(eligible))):
             day = self._late_day()
             amount = -self.rng.choice((500000, 1000000, 2500000, 5000000))
             new = self._clone(
@@ -361,12 +385,17 @@ class _Generator:
     def _price_changes(
         self, by_vendor: dict[str, list[BankTransaction]], raw_by_id: dict[str, dict[str, Any]]
     ) -> None:
-        """The latest charge of a steady one-per-month subscription changes price."""
+        """The latest charge of a steady one-per-month subscription changes price.
+
+        Only subscriptions still active (charged in the last 60 days) are eligible.
+        """
+        recent = self.end - timedelta(days=RECENT_DAYS)
         monthly = []
         for vendor, ts in sorted(by_vendor.items()):
             amounts = {t.amount.amount for t in ts}
             months = {(t.date.year, t.date.month) for t in ts}
-            if len(ts) >= 4 and len(amounts) == 1 and len(months) == len(ts):
+            active = ts[-1].date >= recent
+            if len(ts) >= 4 and len(amounts) == 1 and len(months) == len(ts) and active:
                 monthly.append(vendor)
         for vendor in self.rng.sample(monthly, k=min(self.diff.anomaly_count, len(monthly))):
             last = by_vendor[vendor][-1]

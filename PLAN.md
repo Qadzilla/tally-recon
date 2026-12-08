@@ -219,6 +219,27 @@ movements, new vendors, reconciliation status, open review items, top alerts.
 Test plan: each detector on hand-built inputs (positive, negative, edge); benchmark
 section for alerts against planted anomalies, with a baseline run on unmodified data.
 
+Review notes:
+- The first spike rule compared each charge with the vendor's all-time median. The
+  sandbox's usage-based vendors grow 10-20x over the year, so the unmodified data
+  produced 196 spike alerts in 90 days. The rule now uses the median of the previous 60
+  days (or the last 6 charges for sparse vendors); the baseline is 15 alerts in total.
+- The synthetic generator planted some anomalies months before the 90-day alert window
+  and some round payments to payees that are always paid round amounts (rent). The
+  generator now plants every anomaly in the last 60 days, round payments only to payees
+  not normally paid round amounts, and spikes relative to recent spend. Detector
+  thresholds were not changed to fit the generator; hard spikes (2.5-3.5x) below the 3x
+  threshold are expected misses.
+- Alert precision is reported strictly and adjusted against a baseline run on the
+  unmodified sandbox data, because the sandbox has its own real irregularities.
+- The golden reconciliation report was regenerated because the synthetic data changed
+  (more March anomalies); the engine did not change.
+- Brief averages round toward zero so a negative average is never overstated.
+- Two test expectations were wrong (a May jump was correctly flagged; round test amounts
+  also triggered the round-number detector). Fixed the tests; added a test for the
+  first-payment wording.
+- Coverage: insights 100%.
+
 ## Phase 9: AI layer
 
 Design: `LLMProvider` protocol; `OfflineProvider` (deterministic templates);

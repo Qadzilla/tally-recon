@@ -1,68 +1,68 @@
 Reconciliation 2026-03-01 to 2026-03-31 (America/New_York)
 
-Bank transactions in period: 170  (not reconciled: 1 awaiting_approval, 2 failed)
-  reconciled in every covering source: 155
+Bank transactions in period: 171  (not reconciled: 1 awaiting_approval, 2 failed)
+  reconciled in every covering source: 156
   partly reconciled: 12
   unreconciled: 0
   not covered by any source: 0
 
 == bills (bill) ==
-Bank covered 11: matched 10, unmatched 1  (outside coverage: 156)
-Records 10: matched 10, unmatched 0
-Matches by tier: exact 9, fuzzy 1
-Matches by status: auto_accepted 9, needs_review 1
+Bank covered 12: matched 11, unmatched 1  (outside coverage: 156)
+Records 11: matched 11, unmatched 0
+Matches by tier: exact 10, fuzzy 1
+Matches by status: auto_accepted 10, needs_review 1
 Totals (USD), each line added to the one above:
-  records                         -$445,682.60
+  records                         -$470,678.37
   remove unmatched records               $0.00
-  add match differences                -$30.96
+  add match differences                -$35.19
   add unmatched bank                -$3,391.00
-  = bank covered                  -$449,104.56  balanced
+  = bank covered                  -$474,104.56  balanced
 Needs review: 1 match(es); run `tally review list`
 Unmatched bank transactions (1):
   2026-03-23      -$3,391.00  Crescent Property Group       no_candidate: no record with a similar amount within 31 days  [019d1987-7140-7000-8000-000000000028]
 
 == gl (gl) ==
-Bank covered 167: matched 164, unmatched 3  (outside coverage: 0)
-Records 169: matched 164, unmatched 5
-Matches by tier: exact 149, fuzzy 4, group 4, strong 4
-Matches by status: auto_accepted 153, needs_review 8
+Bank covered 168: matched 165, unmatched 3  (outside coverage: 0)
+Records 172: matched 167, unmatched 5
+Matches by tier: exact 151, fuzzy 3, group 4, strong 5
+Matches by status: auto_accepted 156, needs_review 7
 Totals (USD), each line added to the one above:
-  records                       $11,639,923.25
-  remove unmatched records           $7,675.81
-  add match differences                 $14.36
-  add unmatched bank                -$2,315.00
-  = bank covered                $11,645,298.42  balanced
-Needs review: 8 match(es); run `tally review list`
+  records                       $11,627,630.05
+  remove unmatched records          -$6,053.47
+  add match differences                 $96.27
+  add unmatched bank                -$1,648.00
+  = bank covered                $11,620,024.85  balanced
+Needs review: 7 match(es); run `tally review list`
 Unmatched bank transactions (3):
-  2026-03-05      -$1,400.00  Greenhouse                    no_candidate: no record with a similar amount within 31 days  [019f2000-0000-7000-8000-000000001789]
-  2026-03-16        -$298.00  Google Cloud Vertex AI        near_miss: closest is gl:JE-00060: amount differs by -$93.00, 6 day(s) apart, vendor similarity 100; it is matched in m_65e173d94378eb00  [019f2000-0000-7000-8000-000000001695]
-  2026-03-27        -$617.00  Meta Ads                      near_miss: closest is gl:JE-00146: amount differs by $28.00, 1 day(s) apart, vendor similarity 100; it is matched in m_3a67d6b6890f696e  [019f2000-0000-7000-8000-000000001747]
+  2026-03-12        -$400.00  Loom                          near_miss: closest is gl:JE-X0003: amount differs by $82.50, 5 day(s) apart, vendor similarity 60  [019f2000-0000-7000-8000-000000001782]
+  2026-03-16        -$537.00  Amazon                        near_miss: closest is gl:JE-00130: amount differs by $139.00, 4 day(s) apart, vendor similarity 100; it is matched in m_7280dfe6ad082f50  [019f2000-0000-7000-8000-000000001793]
+  2026-03-26        -$711.00  Delta Air Lines               near_miss: closest is gl:JE-00067: same amount, 15 day(s) apart, vendor similarity 40; it is matched in m_2b08bf2d314aa4ae  [019f2000-0000-7000-8000-000000001754]
 Unmatched records (5):
-  2026-03-14        -$562.50  Summit Legal LLP              possible_duplicate: repeats gl:JE-00088 (same amount and vendor), which is matched  [gl:JE-D0001, row 94]
-  2026-03-16        -$425.00  Anthropic                     possible_duplicate: repeats gl:JE-00092 (same amount and vendor), which is matched  [gl:JE-D0002, row 103]
-  2026-03-17      -$2,196.20  Marriott                      no_candidate: no bank transaction with a similar amount within 31 days  [gl:JE-X0002, row 110]
-  2026-03-23      -$2,360.26  Orchid Biosciences            near_miss: closest is 019f2000-0000-7000-8000-000000001796: amount differs by -$139.74, 19 day(s) apart, vendor similarity 60; it is matched in m_ce51c4e9900f8917  [gl:JE-X0001, row 140]
-  2026-03-31      -$2,131.85  Marcus Hill                   no_candidate: no bank transaction with a similar amount within 31 days  [gl:JE-X0003, row 168]
+  2026-03-10      -$1,390.18  Amazon Web Services           near_miss: closest is 019f2000-0000-7000-8000-000000001784: amount differs by -$259.82, 6 day(s) apart, vendor similarity 60; it is matched in m_5989e94e82ba4501  [gl:JE-X0002, row 63]
+  2026-03-17        -$482.50  Monday.com                    near_miss: closest is 019f2000-0000-7000-8000-000000001793: amount differs by -$54.50, 1 day(s) apart, vendor similarity 60  [gl:JE-X0003, row 104]
+  2026-03-24      $10,210.00  Pinecrest Hospitality         possible_duplicate: repeats gl:JE-00138 (same amount and vendor), which is matched  [gl:JE-D0001, row 143]
+  2026-03-25        -$152.00  Modal Labs                    possible_duplicate: repeats gl:JE-00142 (same amount and vendor), which is matched  [gl:JE-D0002, row 148]
+  2026-03-31      -$2,131.85  Marcus Hill                   no_candidate: no bank transaction with a similar amount within 31 days  [gl:JE-X0001, row 172]
 
 == receipts (receipt) ==
-Bank covered 138: matched 130, unmatched 8  (outside coverage: 29)
+Bank covered 138: matched 130, unmatched 8  (outside coverage: 30)
 Records 130: matched 130, unmatched 0
 Matches by tier: exact 130
 Matches by status: auto_accepted 130
 Totals (USD), each line added to the one above:
-  records                         -$106,957.20
+  records                         -$103,702.77
   remove unmatched records               $0.00
   add match differences                  $0.00
-  add unmatched bank                -$5,356.00
-  = bank covered                  -$112,313.20  balanced
+  add unmatched bank                -$8,884.00
+  = bank covered                  -$112,586.77  balanced
 Unmatched bank transactions (8):
-  2026-03-04        -$246.00  Anthropic                     near_miss: closest is receipts:R-00099: same amount, 16 day(s) apart, vendor similarity 100; it is matched in m_4c0d70750d3ef99e  [019f2000-0000-7000-8000-000000001680]
-  2026-03-04        -$353.00  Meta Ads                      near_miss: closest is receipts:R-00010: amount differs by $113.00, 1 day(s) apart, vendor similarity 100; it is matched in m_8d31dcfa1be23277  [019f2000-0000-7000-8000-000000001734]
-  2026-03-06        -$329.00  Modal Labs                    near_miss: closest is receipts:R-00046: amount differs by -$73.00, 3 day(s) apart, vendor similarity 100; it is matched in m_5dc5542d1171bcd5  [019f2000-0000-7000-8000-000000001703]
-  2026-03-06      -$1,080.00  Notion                        no_candidate: no record with a similar amount within 31 days  [019f2000-0000-7000-8000-000000001781]
-  2026-03-06      -$2,260.00  Intercom                      no_candidate: no record with a similar amount within 31 days  [019f2000-0000-7000-8000-000000001797]
-  2026-03-09        -$183.00  Anthropic                     near_miss: closest is receipts:R-00061: amount differs by $42.00, 4 day(s) apart, vendor similarity 100; it is matched in m_97832026dde7ce6b  [019f2000-0000-7000-8000-000000001683]
-  2026-03-17        -$753.00  Meta Ads                      near_miss: closest is receipts:R-00089: amount differs by -$48.00, 1 day(s) apart, vendor similarity 100; it is matched in m_98be8925e346a838  [019f2000-0000-7000-8000-000000001741]
-  2026-03-25        -$152.00  Modal Labs                    near_miss: closest is receipts:R-00115: amount differs by -$12.00, 1 day(s) apart, vendor similarity 100; it is matched in m_1c3486ce53aa554b  [019f2000-0000-7000-8000-000000001709]
+  2026-03-04      -$5,550.00  Salesforce                    no_candidate: no record with a similar amount within 31 days  [019f2000-0000-7000-8000-000000001777]
+  2026-03-04      -$1,650.00  Vercel                        no_candidate: no record with a similar amount within 31 days  [019f2000-0000-7000-8000-000000001784]
+  2026-03-06        -$450.00  Semrush                       no_candidate: no record with a similar amount within 31 days  [019f2000-0000-7000-8000-000000001751]
+  2026-03-09        -$151.00  Google Cloud Vertex AI        near_miss: closest is receipts:R-00128: same amount, 21 day(s) apart, vendor similarity 100; it is matched in m_8c3204ebd3b2cf78  [019f2000-0000-7000-8000-000000001693]
+  2026-03-09        -$256.00  Modal Labs                    near_miss: closest is receipts:R-00054: amount differs by $87.00, 2 day(s) apart, vendor similarity 100; it is matched in m_99a795f30d07ca60  [019f2000-0000-7000-8000-000000001704]
+  2026-03-09        -$472.00  Marriott                      near_miss: closest is receipts:R-00036: amount differs by $117.00, 3 day(s) apart, vendor similarity 100; it is matched in m_a1892c795b60f745  [019f2000-0000-7000-8000-000000001760]
+  2026-03-20        -$215.00  Anthropic                     near_miss: closest is receipts:R-00097: amount differs by $31.00, 0 day(s) apart, vendor similarity 100; it is matched in m_8d024b006940f678  [019f2000-0000-7000-8000-000000001686]
+  2026-03-24        -$140.00  Modal Labs                    near_miss: closest is receipts:R-00115: amount differs by $12.00, 1 day(s) apart, vendor similarity 100; it is matched in m_befe8f7f0a6768fc  [019f2000-0000-7000-8000-000000001708]
 
-Report digest: 5d691f16da8355e5f201ef91f4ce632204efc0d5d24c21de8fb16986b462aad6
+Report digest: 079f801999d6c3a9e9dd3271f18d93fa8114236a79c7a51e1f4758d353b83109

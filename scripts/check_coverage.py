@@ -14,6 +14,7 @@ from pathlib import Path
 
 FLOORS = {
     "tally/reconcile": 90,
+    "tally/insights": 90,
     "tally/rho": 90,
     "tally/models": 90,
     "tally/ingest": 90,
