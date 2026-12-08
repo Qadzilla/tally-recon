@@ -15,6 +15,11 @@ export type AnswerOut = Schemas["AnswerOut"];
 export type DecisionResult = Schemas["DecisionResult"];
 export type UnmatchedBank = Schemas["UnmatchedBank"];
 export type UnmatchedRecord = Schemas["UnmatchedRecord"];
+export type SettingsOut = Schemas["SettingsOut"];
+export type Vendor = Schemas["VendorOut"];
+export type Account = Schemas["AccountOut"];
+export type ImportOut = Schemas["ImportOut"];
+export type AccountType = "checking" | "savings" | "credit_card";
 
 export interface Page<T> {
   schema_version: string;
@@ -113,6 +118,22 @@ export const api = {
   budgets: (month?: string | null) => get<Envelope<BudgetsFacts>>("/v1/budgets", { month }),
   setBudget: (category: string, monthlyCents: number | null) =>
     post<Envelope<BudgetsFacts>>("/v1/budgets", { category, monthly_cents: monthlyCents }),
+  settings: () => get<Envelope<SettingsOut>>("/v1/settings"),
+  setProfile: (profile: "business" | "personal") =>
+    post<Envelope<SettingsOut>>("/v1/settings/profile", { profile }),
+  setCategory: (name: string, action: "add" | "remove") =>
+    post<Envelope<SettingsOut>>("/v1/settings/categories", { name, action }),
+  setNickname: (bankName: string, nickname: string | null) =>
+    post<Envelope<SettingsOut>>("/v1/settings/nicknames", { bank_name: bankName, nickname }),
+  setRule: (keyword: string, category: string | null) =>
+    post<Envelope<SettingsOut>>("/v1/settings/rules", { keyword, category }),
+  importStatement: (accountName: string, accountType: AccountType | null, filename: string, text: string) =>
+    post<Envelope<ImportOut>>("/v1/import", {
+      account_name: accountName,
+      account_type: accountType,
+      filename,
+      text,
+    }),
   brief: () => get<Envelope<BriefOut>>("/v1/brief"),
   ask: (question: string) => post<Envelope<AnswerOut>>("/v1/ask", { question }),
 };

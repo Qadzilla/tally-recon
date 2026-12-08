@@ -23,13 +23,12 @@ import typer
 
 from tally import __version__
 from tally.ai.brief import render_brief
-from tally.ai.categorize import Categorizer, CategoryCache, CategoryRuleError, load_rules
+from tally.ai.categorize import CategoryRuleError
 from tally.ai.provider import LLMProvider, ProviderError, make_provider
 from tally.ai.qa import ask
 from tally.ai.qa_eval import render_markdown as render_eval_markdown
 from tally.ai.qa_eval import run_eval
 from tally.ai.qa_eval import to_json as eval_to_json
-from tally.ai.tools import QAData
 from tally.audit import AuditError, sha256_file
 from tally.bench.alerts import AlertBench
 from tally.bench.runner import SMALL, run_bench
@@ -39,6 +38,7 @@ from tally.cli import render
 from tally.demo import create_demo
 from tally.ingest.csvio import IngestError
 from tally.ingest.mapping import MappingError
+from tally.ingest.statement import import_statement
 from tally.insights.alerts import Severity, detect_alerts
 from tally.insights.metrics import compute_brief
 from tally.reconcile.decisions import DecisionError, Verdict
@@ -48,6 +48,7 @@ from tally.reconcile.report import to_json as report_to_json
 from tally.reconcile.trust import TrustRuleError
 from tally.rho.client import RhoClient, RhoEnvironment, RhoError
 from tally.rho.redact import redact
+from tally.service import workspace_data
 from tally.snapshot import SnapshotError, fetch_snapshot, load_bundled_sandbox, save_snapshot
 from tally.synth.generator import DIFFICULTIES, generate, write_output
 from tally.workspace import Workspace, WorkspaceConfig, WorkspaceError, summarize_decisions
@@ -195,6 +196,54 @@ def fetch(
         return
     _echo(f"Fetched {facts['transactions']} transactions and {facts['accounts']} accounts "
           f"from the Rho {environment.value} into {path}.")  # fmt: skip
+
+
+@app.command("import")
+@friendly
+def import_command(  # noqa: PLR0917 - typer options
+    ctx: typer.Context,
+    files: Annotated[list[Path], typer.Argument(help="Statement CSV files from your bank.")],
+    account: Annotated[str, typer.Option(help='A name for the account, e.g. "BofA checking".')],
+    account_type: Annotated[
+        str | None,
+        typer.Option("--type", help="checking, savings or credit_card (default: from the file)."),
+    ] = None,
+    owner: Annotated[str, typer.Option(help="Whose accounts these are, shown on Today.")] = (
+        "My accounts"
+    ),
+    timezone: Annotated[str, typer.Option(help="Time zone for a new workspace.")] = (
+        "America/New_York"
+    ),
+    json_out: JsonOpt = False,
+) -> None:
+    """Add transactions from bank statement exports (CSV) to the workspace.
+
+    Reads Bank of America checking, savings and credit card exports, and any CSV with
+    date, description and amount columns. Importing the same rows again adds nothing.
+    Keep the workspace outside any git repository: `tally --dir ~/Tally import ...`.
+    """
+    ws = _ws(ctx)
+    results = []
+    for path in files:
+        raw = path.read_bytes()
+        try:
+            text = raw.decode("utf-8-sig")
+        except UnicodeDecodeError:  # spreadsheet tools on Windows save as cp1252
+            text = raw.decode("cp1252", errors="replace")
+        results.append(import_statement(ws, text, account_name=account, account_type=account_type,
+                                        owner=owner, timezone=timezone))  # fmt: skip
+    if json_out:
+        _emit({"command": "import", "workspace": str(ws.dir), "imports": [
+            {**r.__dict__, "first_date": str(r.first_date), "last_date": str(r.last_date)}
+            for r in results]})  # fmt: skip
+        return
+    for path, r in zip(files, results, strict=True):
+        span = f"{r.first_date} to {r.last_date}" if r.first_date else "no dates"
+        _echo(f"{path.name}: {r.rows} rows ({span}) into {r.account_name} [{r.layout}]: "
+              f"{r.added} new, {r.unchanged} already there.")  # fmt: skip
+        for problem in r.skipped:
+            _echo(f"  skipped {problem}")
+    _echo(f"Workspace: {ws.dir}. Next: `tally --dir {ws.root} serve`, then open the dashboard.")
 
 
 @app.command()
@@ -451,12 +500,7 @@ def ask_command(
     """Answer a question from the bank data, citing transaction IDs, or refuse."""
     ws = _ws(ctx)
     provider = _provider(ai)
-    categorizer = Categorizer(
-        rules=load_rules(ws.dir / "category_rules.yaml"),
-        provider=provider,
-        cache=CategoryCache(ws.cache_dir / "categories.json"),
-    )
-    data = QAData(ws.snapshot(), _tz(ws), report=_latest_report(ws), categorizer=categorizer)
+    data = workspace_data(ws, _latest_report(ws), provider=provider)
     answer = ask(data, question, provider)
     if json_out:
         _emit({"command": "ask", **answer.to_dict()})

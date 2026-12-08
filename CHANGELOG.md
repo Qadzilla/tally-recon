@@ -20,11 +20,24 @@ All notable changes to this project are documented here. The format follows
   `.tally/budgets.yaml`, spend so far, an even-pace marker, a month-end projection, and
   past months. `POST /v1/budgets` sets or removes a limit (local workspace only, recorded
   in the audit log, refused when the server is read-only). The demo ships with six.
+- Bank statement import: `tally import` and `POST /v1/import` read Bank of America
+  checking, savings and credit card CSV exports, and any CSV with date, description and
+  amount columns, into a workspace of their own. Re-importing adds nothing; card payments
+  and transfers between your accounts are not counted as spending.
+- Settings page and `/v1/settings`: data source and accounts, statement import, a
+  business or personal profile, categories of your own, vendor rules and vendor names.
+  Every page, the brief and Ask use the workspace's categories.
+- The header shows whether the data is sample data, your bank exports or your Rho
+  account.
 
 ### Changed
 
 - Dashboard redesign: light theme, Geist Sans and Geist Mono, ruled tables, meters.
 - The reconciliation page moved from `/` to `/reconciliation`.
+- Ask (offline) refuses a question about a category the workspace does not have, and
+  lists the ones it has, instead of answering for all spending.
+- The secret scan also fails on workspace files, snapshots other than the bundled one,
+  and bank statement exports.
 
 ## [0.1.0] - 2026-12-07
 

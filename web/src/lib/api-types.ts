@@ -276,6 +276,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Settings
+         * @description Profile, categories, vendor rules and nicknames, and where the data comes from.
+         */
+        get: operations["settings_v1_settings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/settings/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Profile
+         * @description Use the business or the personal set of built-in categories and vendor rules.
+         */
+        post: operations["set_profile_v1_settings_profile_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/settings/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Category
+         * @description Add or remove a spending category of your own.
+         */
+        post: operations["set_category_v1_settings_categories_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/settings/nicknames": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Nickname
+         * @description Show a vendor under a name of your choosing (null goes back to the bank's).
+         */
+        post: operations["set_nickname_v1_settings_nicknames_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/settings/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Rule
+         * @description File every vendor whose name contains a keyword under a category (null removes).
+         */
+        post: operations["set_rule_v1_settings_rules_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import File
+         * @description Add a bank statement export (CSV) to this workspace's data.
+         */
+        post: operations["import_file_v1_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/brief": {
         parameters: {
             query?: never;
@@ -350,6 +470,30 @@ export interface components {
             account_type: string;
             /** Balance Cents */
             balance_cents: number;
+        };
+        /** AccountOut */
+        AccountOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Type */
+            type: string;
+            /** Balance Cents */
+            balance_cents: number;
+            /**
+             * Balance Known
+             * @description False for a card account imported from a CSV
+             */
+            balance_known: boolean;
+            /** Balance As Of */
+            balance_as_of: string | null;
+            /** Transactions */
+            transactions: number;
+            /** First Date */
+            first_date: string | null;
+            /** Last Date */
+            last_date: string | null;
         };
         /** Alert */
         Alert: {
@@ -664,6 +808,16 @@ export interface components {
             /** Top Vendors */
             top_vendors: components["schemas"]["VendorSpend"][];
         };
+        /** CategoryRequest */
+        CategoryRequest: {
+            /** Name */
+            name: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "add" | "remove";
+        };
         /**
          * CurrencyTotals
          * @description Totals for one source and currency. ``balanced`` checks the identity
@@ -692,6 +846,25 @@ export interface components {
             matched_difference: number;
             /** Balanced */
             balanced: boolean;
+        };
+        /** DataSourceOut */
+        DataSourceOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "sample" | "bank_export" | "rho";
+            /** Label */
+            label: string;
+            /**
+             * Workspace
+             * @description The workspace folder; hidden when read-only
+             */
+            workspace: string | null;
+            /** Updated At */
+            updated_at: string;
+            /** Accounts */
+            accounts: components["schemas"]["AccountOut"][];
         };
         /** Decision */
         Decision: {
@@ -788,6 +961,17 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** Envelope[ImportOut] */
+        Envelope_ImportOut_: {
+            /**
+             * Schema Version
+             * @default 1.0
+             */
+            schema_version: string;
+            data: components["schemas"]["ImportOut"];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** Envelope[ReconSummary] */
         Envelope_ReconSummary_: {
             /**
@@ -796,6 +980,17 @@ export interface components {
              */
             schema_version: string;
             data: components["schemas"]["ReconSummary"];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** Envelope[SettingsOut] */
+        Envelope_SettingsOut_: {
+            /**
+             * Schema Version
+             * @default 1.0
+             */
+            schema_version: string;
+            data: components["schemas"]["SettingsOut"];
             /** Next Cursor */
             next_cursor?: string | null;
         };
@@ -880,6 +1075,51 @@ export interface components {
             read_only: boolean;
             /** Ai Provider */
             ai_provider: string;
+            /**
+             * Data Source
+             * @description sample, bank_export, rho or none
+             */
+            data_source: string;
+            /**
+             * Profile
+             * @description business or personal
+             */
+            profile: string;
+        };
+        /** ImportOut */
+        ImportOut: {
+            /** Layout */
+            layout: string;
+            /** Account Name */
+            account_name: string;
+            /** Account Type */
+            account_type: string;
+            /** Rows */
+            rows: number;
+            /** Added */
+            added: number;
+            /** Unchanged */
+            unchanged: number;
+            /** First Date */
+            first_date: string | null;
+            /** Last Date */
+            last_date: string | null;
+            /** Skipped */
+            skipped: string[];
+        };
+        /** ImportRequest */
+        ImportRequest: {
+            /** Account Name */
+            account_name: string;
+            /** Account Type */
+            account_type?: ("checking" | "savings" | "credit_card") | null;
+            /**
+             * Filename
+             * @default
+             */
+            filename: string;
+            /** Text */
+            text: string;
         };
         /** Match */
         Match: {
@@ -992,6 +1232,16 @@ export interface components {
             status: string;
             /** Category */
             category: string;
+        };
+        /** NicknameRequest */
+        NicknameRequest: {
+            /** Bank Name */
+            bank_name: string;
+            /**
+             * Nickname
+             * @description Null removes it
+             */
+            nickname?: string | null;
         };
         /** OneOffCharge */
         OneOffCharge: {
@@ -1152,6 +1402,14 @@ export interface components {
              */
             change_bps: number;
         };
+        /** ProfileRequest */
+        ProfileRequest: {
+            /**
+             * Profile
+             * @enum {string}
+             */
+            profile: "business" | "personal";
+        };
         /** ReconStatus */
         ReconStatus: {
             /** Report Digest */
@@ -1199,6 +1457,23 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** RuleOut */
+        RuleOut: {
+            /** Keyword */
+            keyword: string;
+            /** Category */
+            category: string;
+        };
+        /** RuleRequest */
+        RuleRequest: {
+            /** Keyword */
+            keyword: string;
+            /**
+             * Category
+             * @description Null removes the keyword
+             */
+            category?: string | null;
+        };
         /** Runway */
         Runway: {
             /**
@@ -1208,6 +1483,48 @@ export interface components {
             months_tenths: number | null;
             /** Method */
             method: string;
+        };
+        /** SettingsOut */
+        SettingsOut: {
+            /** Profile */
+            profile: string;
+            /** Currency */
+            currency: string;
+            /**
+             * Categories
+             * @description Your own spending categories
+             */
+            categories: string[];
+            /**
+             * Spend Categories
+             * @description Every spending category, in order
+             */
+            spend_categories: string[];
+            /**
+             * Built In
+             * @description The profile's own spending categories
+             */
+            built_in: string[];
+            /**
+             * Rules
+             * @description Your vendor rules, checked first
+             */
+            rules: components["schemas"]["RuleOut"][];
+            /**
+             * Vendors
+             * @description Largest spend first
+             */
+            vendors: components["schemas"]["VendorOut"][];
+            /**
+             * Uncategorized
+             * @description Vendors with no category
+             */
+            uncategorized: number;
+            /** Nicknames */
+            nicknames: number;
+            data: components["schemas"]["DataSourceOut"];
+            /** Read Only */
+            read_only: boolean;
         };
         /**
          * Severity
@@ -1573,6 +1890,42 @@ export interface components {
             amount_cents: number;
             /** Kind */
             kind: string;
+        };
+        /** VendorOut */
+        VendorOut: {
+            /**
+             * Bank Name
+             * @description The name as the bank gives it
+             */
+            bank_name: string;
+            /** Nickname */
+            nickname: string | null;
+            /** Category */
+            category: string;
+            /**
+             * Category Source
+             * @description type, rule, cache, llm or none
+             */
+            category_source: string;
+            /**
+             * Rule
+             * @description The keyword that matched, for a rule
+             */
+            rule: string | null;
+            /** Count */
+            count: number;
+            /**
+             * Spent Cents
+             * @description Outflows, positive
+             */
+            spent_cents: number;
+            /**
+             * Received Cents
+             * @description Inflows, positive
+             */
+            received_cents: number;
+            /** Last Date */
+            last_date: string;
         };
         /** VendorSpend */
         VendorSpend: {
@@ -2603,6 +2956,416 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Envelope_BudgetsFacts_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    settings_v1_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_SettingsOut_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    set_profile_v1_settings_profile_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_SettingsOut_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    set_category_v1_settings_categories_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_SettingsOut_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    set_nickname_v1_settings_nicknames_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NicknameRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_SettingsOut_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    set_rule_v1_settings_rules_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_SettingsOut_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    import_file_v1_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_ImportOut_"];
                 };
             };
             /** @description Bad Request */

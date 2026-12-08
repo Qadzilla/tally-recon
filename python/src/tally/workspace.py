@@ -137,8 +137,8 @@ class Workspace:
     def config(self) -> WorkspaceConfig:
         if not self.exists():
             raise WorkspaceError(
-                f"no workspace at {self.dir}; run `tally demo` for sample data or "
-                "`tally init` to start one"
+                f"no workspace at {self.dir}; run `tally import <statement.csv> --account NAME` "
+                "for your bank's exports, `tally demo` for sample data or `tally init` to start one"
             )
         try:
             data: Any = yaml.safe_load(self.config_path.read_text(encoding="utf-8")) or {}

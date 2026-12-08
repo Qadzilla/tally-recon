@@ -1593,6 +1593,470 @@
         }
       }
     },
+    "/v1/settings": {
+      "get": {
+        "summary": "Settings",
+        "description": "Profile, categories, vendor rules and nicknames, and where the data comes from.",
+        "operationId": "settings_v1_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_SettingsOut_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/settings/profile": {
+      "post": {
+        "summary": "Set Profile",
+        "description": "Use the business or the personal set of built-in categories and vendor rules.",
+        "operationId": "set_profile_v1_settings_profile_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_SettingsOut_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/settings/categories": {
+      "post": {
+        "summary": "Set Category",
+        "description": "Add or remove a spending category of your own.",
+        "operationId": "set_category_v1_settings_categories_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_SettingsOut_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/settings/nicknames": {
+      "post": {
+        "summary": "Set Nickname",
+        "description": "Show a vendor under a name of your choosing (null goes back to the bank's).",
+        "operationId": "set_nickname_v1_settings_nicknames_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NicknameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_SettingsOut_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/settings/rules": {
+      "post": {
+        "summary": "Set Rule",
+        "description": "File every vendor whose name contains a keyword under a category (null removes).",
+        "operationId": "set_rule_v1_settings_rules_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_SettingsOut_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/import": {
+      "post": {
+        "summary": "Import File",
+        "description": "Add a bank statement export (CSV) to this workspace's data.",
+        "operationId": "import_file_v1_import_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ImportOut_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/brief": {
       "get": {
         "summary": "Brief",
@@ -1841,6 +2305,82 @@
           "balance_cents"
         ],
         "title": "AccountCash"
+      },
+      "AccountOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "balance_cents": {
+            "type": "integer",
+            "title": "Balance Cents"
+          },
+          "balance_known": {
+            "type": "boolean",
+            "title": "Balance Known",
+            "description": "False for a card account imported from a CSV"
+          },
+          "balance_as_of": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balance As Of"
+          },
+          "transactions": {
+            "type": "integer",
+            "title": "Transactions"
+          },
+          "first_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Date"
+          },
+          "last_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "type",
+          "balance_cents",
+          "balance_known",
+          "balance_as_of",
+          "transactions",
+          "first_date",
+          "last_date"
+        ],
+        "title": "AccountOut"
       },
       "Alert": {
         "properties": {
@@ -2557,6 +3097,31 @@
         ],
         "title": "CategoryBudget"
       },
+      "CategoryRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 48,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "add",
+              "remove"
+            ],
+            "title": "Action"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "action"
+        ],
+        "title": "CategoryRequest"
+      },
       "CurrencyTotals": {
         "properties": {
           "currency": {
@@ -2611,6 +3176,56 @@
         ],
         "title": "CurrencyTotals",
         "description": "Totals for one source and currency. ``balanced`` checks the identity\n\nbank_covered = records_total - records_unmatched + matched_difference + bank_unmatched\n\nwhere matched_difference = bank_matched - records_matched. Each term is summed\nindependently from the underlying items, so a bookkeeping bug breaks the identity."
+      },
+      "DataSourceOut": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "sample",
+              "bank_export",
+              "rho"
+            ],
+            "title": "Kind"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "workspace": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspace",
+            "description": "The workspace folder; hidden when read-only"
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          },
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/AccountOut"
+            },
+            "type": "array",
+            "title": "Accounts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "label",
+          "workspace",
+          "updated_at",
+          "accounts"
+        ],
+        "title": "DataSourceOut"
       },
       "Decision": {
         "properties": {
@@ -2843,6 +3458,35 @@
         ],
         "title": "Envelope[Health]"
       },
+      "Envelope_ImportOut_": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version",
+            "default": "1.0"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ImportOut"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[ImportOut]"
+      },
       "Envelope_ReconSummary_": {
         "properties": {
           "schema_version": {
@@ -2871,6 +3515,35 @@
           "data"
         ],
         "title": "Envelope[ReconSummary]"
+      },
+      "Envelope_SettingsOut_": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version",
+            "default": "1.0"
+          },
+          "data": {
+            "$ref": "#/components/schemas/SettingsOut"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[SettingsOut]"
       },
       "Envelope_SubscriptionsFacts_": {
         "properties": {
@@ -3053,6 +3726,16 @@
           "ai_provider": {
             "type": "string",
             "title": "Ai Provider"
+          },
+          "data_source": {
+            "type": "string",
+            "title": "Data Source",
+            "description": "sample, bank_export, rho or none"
+          },
+          "profile": {
+            "type": "string",
+            "title": "Profile",
+            "description": "business or personal"
           }
         },
         "additionalProperties": false,
@@ -3062,9 +3745,126 @@
           "workspace",
           "report",
           "read_only",
-          "ai_provider"
+          "ai_provider",
+          "data_source",
+          "profile"
         ],
         "title": "Health"
+      },
+      "ImportOut": {
+        "properties": {
+          "layout": {
+            "type": "string",
+            "title": "Layout"
+          },
+          "account_name": {
+            "type": "string",
+            "title": "Account Name"
+          },
+          "account_type": {
+            "type": "string",
+            "title": "Account Type"
+          },
+          "rows": {
+            "type": "integer",
+            "title": "Rows"
+          },
+          "added": {
+            "type": "integer",
+            "title": "Added"
+          },
+          "unchanged": {
+            "type": "integer",
+            "title": "Unchanged"
+          },
+          "first_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Date"
+          },
+          "last_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Date"
+          },
+          "skipped": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Skipped"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "layout",
+          "account_name",
+          "account_type",
+          "rows",
+          "added",
+          "unchanged",
+          "first_date",
+          "last_date",
+          "skipped"
+        ],
+        "title": "ImportOut"
+      },
+      "ImportRequest": {
+        "properties": {
+          "account_name": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Account Name"
+          },
+          "account_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "checking",
+                  "savings",
+                  "credit_card"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Type"
+          },
+          "filename": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Filename",
+            "default": ""
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 5000000,
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "account_name",
+          "text"
+        ],
+        "title": "ImportRequest"
       },
       "Match": {
         "properties": {
@@ -3278,6 +4078,35 @@
           "category"
         ],
         "title": "NewTransaction"
+      },
+      "NicknameRequest": {
+        "properties": {
+          "bank_name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Bank Name"
+          },
+          "nickname": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 48
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nickname",
+            "description": "Null removes it"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bank_name"
+        ],
+        "title": "NicknameRequest"
       },
       "OneOffCharge": {
         "properties": {
@@ -3601,6 +4430,24 @@
         ],
         "title": "PriceChange"
       },
+      "ProfileRequest": {
+        "properties": {
+          "profile": {
+            "type": "string",
+            "enum": [
+              "business",
+              "personal"
+            ],
+            "title": "Profile"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "profile"
+        ],
+        "title": "ProfileRequest"
+      },
       "ReconStatus": {
         "properties": {
           "report_digest": {
@@ -3706,6 +4553,53 @@
         ],
         "title": "ReconSummary"
       },
+      "RuleOut": {
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "title": "Keyword"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "keyword",
+          "category"
+        ],
+        "title": "RuleOut"
+      },
+      "RuleRequest": {
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Keyword"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category",
+            "description": "Null removes the keyword"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "keyword"
+        ],
+        "title": "RuleRequest"
+      },
       "Runway": {
         "properties": {
           "months_tenths": {
@@ -3732,6 +4626,90 @@
           "method"
         ],
         "title": "Runway"
+      },
+      "SettingsOut": {
+        "properties": {
+          "profile": {
+            "type": "string",
+            "title": "Profile"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Categories",
+            "description": "Your own spending categories"
+          },
+          "spend_categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Spend Categories",
+            "description": "Every spending category, in order"
+          },
+          "built_in": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Built In",
+            "description": "The profile's own spending categories"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/RuleOut"
+            },
+            "type": "array",
+            "title": "Rules",
+            "description": "Your vendor rules, checked first"
+          },
+          "vendors": {
+            "items": {
+              "$ref": "#/components/schemas/VendorOut"
+            },
+            "type": "array",
+            "title": "Vendors",
+            "description": "Largest spend first"
+          },
+          "uncategorized": {
+            "type": "integer",
+            "title": "Uncategorized",
+            "description": "Vendors with no category"
+          },
+          "nicknames": {
+            "type": "integer",
+            "title": "Nicknames"
+          },
+          "data": {
+            "$ref": "#/components/schemas/DataSourceOut"
+          },
+          "read_only": {
+            "type": "boolean",
+            "title": "Read Only"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "profile",
+          "currency",
+          "categories",
+          "spend_categories",
+          "built_in",
+          "rules",
+          "vendors",
+          "uncategorized",
+          "nicknames",
+          "data",
+          "read_only"
+        ],
+        "title": "SettingsOut"
       },
       "Severity": {
         "type": "string",
@@ -4505,6 +5483,79 @@
           "kind"
         ],
         "title": "Upcoming"
+      },
+      "VendorOut": {
+        "properties": {
+          "bank_name": {
+            "type": "string",
+            "title": "Bank Name",
+            "description": "The name as the bank gives it"
+          },
+          "nickname": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nickname"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "category_source": {
+            "type": "string",
+            "title": "Category Source",
+            "description": "type, rule, cache, llm or none"
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule",
+            "description": "The keyword that matched, for a rule"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "spent_cents": {
+            "type": "integer",
+            "title": "Spent Cents",
+            "description": "Outflows, positive"
+          },
+          "received_cents": {
+            "type": "integer",
+            "title": "Received Cents",
+            "description": "Inflows, positive"
+          },
+          "last_date": {
+            "type": "string",
+            "title": "Last Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bank_name",
+          "nickname",
+          "category",
+          "category_source",
+          "rule",
+          "count",
+          "spent_cents",
+          "received_cents",
+          "last_date"
+        ],
+        "title": "VendorOut"
       },
       "VendorSpend": {
         "properties": {

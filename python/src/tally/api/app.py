@@ -2,8 +2,9 @@
 
 Every response is an envelope ``{schema_version, data, next_cursor}``; list endpoints
 add ``total``. Errors are ``{schema_version, error: {code, message}}``. The only writes
-are review decisions and budget limits, which change the local workspace (never Rho) and
-are refused when the server runs read-only, as the hosted demo does.
+are changes to the local workspace (never to Rho or any bank): review decisions, budget
+limits, settings and imported bank statements. Each is audited, and all are refused
+when the server runs read-only, as the hosted demo does.
 
 Run with ``tally serve``. For hosting, ``app_from_env`` builds the app from environment
 variables (see docs/deploy.md).
@@ -15,13 +16,14 @@ import datetime as dt
 import os
 import tempfile
 import threading
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import APIRouter, FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pydantic import ValidationError
 
 from tally import __version__
 from tally.ai.brief import render_brief
@@ -34,18 +36,27 @@ from tally.api.schemas import (
     AskRequest,
     BriefOut,
     BudgetRequest,
+    CategoryRequest,
     DecisionRequest,
     DecisionResult,
     Envelope,
     ErrorEnvelope,
     Health,
+    ImportOut,
+    ImportRequest,
+    NicknameRequest,
     Page,
+    ProfileRequest,
     ReconSummary,
+    RuleRequest,
+    SettingsOut,
     SourceSummary,
     TransactionOut,
     VerifyOut,
 )
+from tally.api.settings_view import data_kind, settings_view
 from tally.demo import create_demo
+from tally.ingest.statement import StatementError, import_statement
 from tally.insights.alerts import Alert, detect_alerts
 from tally.insights.budgets import (
     BUDGETS_FILE,
@@ -61,6 +72,15 @@ from tally.insights.today import TodayFacts, compute_today
 from tally.reconcile.decisions import Decision, DecisionError, Verdict, latest
 from tally.reconcile.model import Match, MatchStatus, ReconReport, UnmatchedBank, UnmatchedRecord
 from tally.service import WorkspaceReader
+from tally.settings import (
+    Settings,
+    SettingsError,
+    add_rule,
+    load_own_rules,
+    remove_rule,
+    save_rules,
+    save_settings,
+)
 from tally.snapshot import SnapshotError
 from tally.workspace import StaleReportError, WorkspaceError, summarize_decisions
 
@@ -167,10 +187,17 @@ def create_app(  # noqa: PLR0915 - the routes are closures over one reader
 
     @v1.get("/health")
     def health() -> Envelope[Health]:
-        has_report = reader.ws.exists() and (reader.ws.reports_dir / "latest.json").exists()
-        return Envelope[Health](data=Health(version=__version__, workspace=reader.ws.exists(),
+        exists = reader.ws.exists()
+        has_report = exists and (reader.ws.reports_dir / "latest.json").exists()
+        source, profile = "none", "business"
+        if exists:
+            profile = reader.settings().profile
+            if reader.ws.resolve(reader.ws.config().snapshot).exists():
+                source = data_kind(reader.data().snapshot)
+        return Envelope[Health](data=Health(version=__version__, workspace=exists,
                                             report=has_report, read_only=read_only,
-                                            ai_provider=llm().name))  # fmt: skip
+                                            ai_provider=llm().name, data_source=source,
+                                            profile=profile))  # fmt: skip
 
     @v1.get("/reconciliation")
     def reconciliation() -> Envelope[ReconSummary]:
@@ -305,7 +332,7 @@ def create_app(  # noqa: PLR0915 - the routes are closures over one reader
         data = reader.data()
         currency = main_currency(data)
         try:
-            limits = load_budgets(reader.ws.dir / BUDGETS_FILE, currency)
+            limits = load_budgets(reader.ws.dir / BUDGETS_FILE, currency, data.spend_categories)
             return compute_budgets(data, limits, currency, month)
         except BudgetError as exc:
             raise ApiError(422, "invalid_budget", str(exc)) from None
@@ -325,13 +352,123 @@ def create_app(  # noqa: PLR0915 - the routes are closures over one reader
         """Set or remove one category's monthly limit (in the workspace, never in Rho)."""
         if read_only:
             raise ApiError(403, "read_only", "this server is read-only; budgets cannot be changed")
-        currency = main_currency(reader.data())
+        data = reader.data()
+        currency = main_currency(data)
         with write_lock:
             try:
-                set_budget(reader.ws, body.category, body.monthly_cents, currency)
+                set_budget(reader.ws, body.category, body.monthly_cents, currency,
+                           data.spend_categories)  # fmt: skip
             except BudgetError as exc:
                 raise ApiError(422, "invalid_budget", str(exc)) from None
         return Envelope[BudgetsFacts](data=budgets_for(None))
+
+    # -- settings -----------------------------------------------------------------------
+
+    def writable(what: str) -> None:
+        if read_only:
+            raise ApiError(403, "read_only", f"this server is read-only; {what} cannot be changed")
+
+    def current_settings() -> Envelope[SettingsOut]:
+        view = settings_view(reader.ws, reader.data(), reader.settings(), read_only=read_only)
+        return Envelope[SettingsOut](data=view)
+
+    def change_settings(
+        change: str, update: Callable[[Settings], Settings]
+    ) -> Envelope[SettingsOut]:
+        writable("settings")
+        with write_lock:
+            try:
+                save_settings(reader.ws, update(reader.settings()), change=change)
+            except SettingsError as exc:
+                raise ApiError(422, "invalid_settings", str(exc)) from None
+            except ValidationError as exc:
+                problems = "; ".join(e["msg"].removeprefix("Value error, ") for e in exc.errors())
+                raise ApiError(422, "invalid_settings", problems) from None
+        return current_settings()
+
+    @v1.get("/settings")
+    def settings() -> Envelope[SettingsOut]:
+        """Profile, categories, vendor rules and nicknames, and where the data comes from."""
+        return current_settings()
+
+    @v1.post("/settings/profile")
+    def set_profile(body: ProfileRequest) -> Envelope[SettingsOut]:
+        """Use the business or the personal set of built-in categories and vendor rules."""
+        profile = body.profile
+        return change_settings(f"profile {profile}",
+                               lambda s: s.model_copy(update={"profile": profile}))  # fmt: skip
+
+    @v1.post("/settings/categories")
+    def set_category(body: CategoryRequest) -> Envelope[SettingsOut]:
+        """Add or remove a spending category of your own."""
+        name = " ".join(body.name.split())
+
+        def update(s: Settings) -> Settings:
+            own = [c for c in s.categories if c.lower() != name.lower()]
+            if body.action == "add":
+                if name.lower() in {c.lower() for c in s.spend_categories}:
+                    raise SettingsError(f"{name!r} is already a category")
+                own.append(name)
+            elif len(own) == len(s.categories):
+                raise SettingsError(f"{name!r} is not one of your own categories")
+            return Settings.model_validate({**s.model_dump(), "categories": own})
+
+        return change_settings(f"category {body.action} {name}", update)
+
+    @v1.post("/settings/nicknames")
+    def set_nickname(body: NicknameRequest) -> Envelope[SettingsOut]:
+        """Show a vendor under a name of your choosing (null goes back to the bank's)."""
+        bank = " ".join(body.bank_name.split())
+
+        def update(s: Settings) -> Settings:
+            names = {k: v for k, v in s.nicknames.items() if k.lower() != bank.lower()}
+            if body.nickname and " ".join(body.nickname.split()) != bank:
+                names[bank] = body.nickname
+            return Settings.model_validate({**s.model_dump(), "nicknames": names})
+
+        return change_settings(f"nickname {bank}", update)
+
+    @v1.post("/settings/rules")
+    def set_rule(body: RuleRequest) -> Envelope[SettingsOut]:
+        """File every vendor whose name contains a keyword under a category (null removes)."""
+        writable("rules")
+        with write_lock:
+            s = reader.settings()
+            try:
+                own = load_own_rules(reader.ws, s)
+                if body.category is None:
+                    rules = remove_rule(own, body.keyword)
+                else:
+                    if body.category not in s.spend_categories:
+                        raise SettingsError(f"{body.category!r} is not a spending category")
+                    rules = add_rule(own, body.category, body.keyword)
+                save_rules(reader.ws, rules, s, change=f"rule {body.keyword} -> {body.category}")
+            except SettingsError as exc:
+                raise ApiError(422, "invalid_rule", str(exc)) from None
+        return current_settings()
+
+    @v1.post("/import")
+    def import_file(body: ImportRequest) -> Envelope[ImportOut]:
+        """Add a bank statement export (CSV) to this workspace's data."""
+        writable("data")
+        with write_lock:
+            try:
+                r = import_statement(reader.ws, body.text, account_name=body.account_name,
+                                     account_type=body.account_type)  # fmt: skip
+            except StatementError as exc:
+                raise ApiError(422, "invalid_statement", str(exc)) from None
+        out = ImportOut(
+            layout=r.layout,
+            account_name=r.account_name,
+            account_type=r.account_type,
+            rows=r.rows,
+            added=r.added,
+            unchanged=r.unchanged,
+            first_date=str(r.first_date) if r.first_date else None,
+            last_date=str(r.last_date) if r.last_date else None,
+            skipped=r.skipped,
+        )
+        return Envelope[ImportOut](data=out)
 
     @v1.get("/brief")
     def brief() -> Envelope[BriefOut]:

@@ -56,14 +56,15 @@ A workspace is a directory with a `.tally/` folder. It is the only state.
 | File | Written by | Contents |
 | --- | --- | --- |
 | `tally.yaml` | `tally init`, `tally demo` | Time zone, period, sources (path, adapter, mapping), matching options |
-| `snapshot.json.gz` | `tally fetch`, `tally demo` | Business, accounts and transactions as read from Rho |
+| `snapshot.json.gz` | `tally fetch`, `tally demo`, `tally import`, `POST /v1/import` | Business, accounts and transactions as read from Rho, or from bank statement exports (one source per workspace) |
+| `settings.yaml` | Settings page (`POST /v1/settings/...`), `tally import` | Profile (business or personal), your own categories, vendor names |
 | `trust_rules.yaml` | the user | Which differences may be auto-accepted (ADR 0003) |
 | `decisions.json` | `tally review accept/reject`, `POST /v1/review/...` | Reviewer decisions, re-applied on every run |
-| `audit.jsonl` | every run, decision and budget change | Append-only, SHA-256 hash chain (ADR 0004) |
+| `audit.jsonl` | every run, decision, import, and budget or settings change | Append-only, SHA-256 hash chain (ADR 0004) |
 | `reports/latest.json`, `latest.txt` | `tally reconcile` | The versioned reconciliation report, and its text form |
 | `cache/categories.json` | `tally ask` | Category per vendor from the model, so each vendor is asked once |
 | `budgets.yaml` | the user, `POST /v1/budgets`, `tally demo` | Monthly spending limits by category |
-| `category_rules.yaml` | the user (optional) | Extra categorization rules, applied before the model |
+| `category_rules.yaml` | the user, Settings page (`POST /v1/settings/rules`) | Your categorization rules, applied before the built-in ones and the model |
 | `demo_ground_truth.json` | `tally demo` | What was planted in the demo data (used by tests and the benchmark, never by the engine) |
 
 ## Packages
@@ -77,7 +78,10 @@ A workspace is a directory with a `.tally/` folder. It is the only state.
   bundled sandbox snapshot used by the demo and the benchmark.
 - `ingest/`: CSV reading (encodings, BOM, delimiters), amount and date parsing, adapters
   for general ledger, bills, receipts and a YAML-mapped generic CSV. Bad rows become
-  row-level errors, never guesses.
+  row-level errors, never guesses. `statement.py` reads bank statement exports into a
+  snapshot (ADR 0011).
+- `settings.py`: the workspace's profile, own categories, vendor names and own rules;
+  checks that a category in use is never removed (ADR 0011).
 - `reconcile/`: the engine (passes, tiers, tie-breaks; ADR 0002), scoring, vendor
   normalization, trust rules (ADR 0003), the decision store and the report with its
   balancing totals and text and JSON renderers.
@@ -92,7 +96,8 @@ A workspace is a directory with a `.tally/` folder. It is the only state.
   offline answerer, the model tool loop and the evaluation harness.
 - `synth/`, `bench/`: the synthetic data generator with ground truth, and the benchmark.
 - `service.py`: a cached, read-only view of a workspace shared by the MCP server and the
-  API (reloads when the snapshot or report file changes).
+  API (reloads when the snapshot, report, settings or rules change). Vendor names are
+  applied to what readers see; categories are worked out from the bank's own names.
 - `cli/`, `mcp/`, `api/`: the surfaces.
 - `devtools/money_guard.py`: the static check that keeps floats away from money.
 

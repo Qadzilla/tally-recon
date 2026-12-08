@@ -171,3 +171,55 @@ test("ask answers with citations and refuses advice", async ({ page }) => {
   await expect(answer).toContainText("I can't answer that from the data");
   await expect(answer).toHaveClass(/refused/);
 });
+
+test("settings: categories, a vendor rule and a nickname, then undone", async ({ page }) => {
+  await page.goto("/settings");
+  await expect(page.getByRole("heading", { name: "Settings", level: 1 })).toBeVisible();
+  await expect(page.getByTestId("data-chip")).toHaveText("Sample data");
+  await expect(page.getByTestId("footer-source")).toHaveText(/Showing sandbox and synthetic data/);
+  const data = page.getByTestId("data-source");
+  await expect(data).toContainText("Sample data (Rho sandbox and synthetic books)");
+  // The demo's data comes from Rho's sandbox, so statements go in a folder of their own.
+  await expect(page.getByTestId("import-form")).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: /^Business/ })).toHaveAttribute("aria-checked", "true");
+  // The picture starts at the profile, and never shows this machine's folder names.
+  await page.getByTestId("profile").evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 72));
+  await page.screenshot({ path: join(SHOTS, "settings.png"), animations: "disabled", mask: [data.locator("code")] });
+
+  // A category of your own...
+  await page.getByLabel("New category").fill("Team events");
+  await page.getByRole("button", { name: "Add category" }).click();
+  await expect(page.getByRole("button", { name: "Remove Team events" })).toBeVisible();
+
+  // ...a vendor filed under it, which adds a rule on the bank's name for the vendor...
+  const vendors = page.getByTestId("vendors");
+  const row = vendors.getByTestId("vendor-row").filter({ has: page.locator("select") }).first();
+  const select = row.locator("select");
+  const name = ((await select.getAttribute("aria-label")) ?? "").replace(/^Category for /, "");
+  await select.selectOption("Team events");
+  await expect(row).toContainText("your rule");
+  const rules = page.getByTestId("rules");
+  await expect(rules.getByRole("cell", { name: "Team events" })).toBeVisible();
+  await expect(page.getByTestId("categories")).toContainText("Team events");
+
+  // ...which keeps the category from being removed while the rule uses it.
+  await page.getByRole("button", { name: "Remove Team events" }).click();
+  await expect(page.getByTestId("not-saved")).toContainText("change or delete it first");
+
+  // A nickname changes only how the vendor is shown.
+  await row.getByRole("button", { name: `Rename ${name}` }).click();
+  await page.getByLabel(`Name for ${name}`).fill("Our favourite vendor");
+  await page.keyboard.press("Enter");
+  await expect(vendors.getByText("Our favourite vendor")).toBeVisible();
+  await expect(vendors.getByText(`bank: ${name}`)).toBeVisible();
+
+  // Undo all of it, so the demo is as it was.
+  await vendors.getByRole("button", { name: "Rename Our favourite vendor" }).click();
+  await page.getByRole("button", { name: "Use bank name" }).click();
+  await rules.getByRole("button", { name: "Delete" }).click();
+  await expect(rules.getByText("No rules of your own yet.")).toBeVisible();
+  await page.getByRole("button", { name: "Remove Team events" }).click();
+  await expect(page.getByRole("button", { name: "Remove Team events" })).toHaveCount(0);
+  const after = (await (await page.request.get(`${API}/v1/settings`)).json()).data;
+  expect([after.categories, after.rules, after.nicknames]).toEqual([[], [], 0]);
+});

@@ -44,10 +44,12 @@ function weekHint(t: TodayFacts): string {
 
 function NeedsYou({ t }: { t: TodayFacts }) {
   const review = Object.entries(t.review_by_source).filter(([, n]) => n > 0);
+  // Without books to reconcile against (a bank export alone), there is nothing to review
+  // or reconcile: those counts are null and their rows are left out.
   const rows = [
     {
       href: "/review",
-      count: t.needs_review ?? 0,
+      count: t.needs_review,
       what: "matches to review",
       detail: review.length ? review.map(([s, n]) => `${s} ${n}`).join(" · ") : "nothing waiting",
       key: "r",
@@ -61,7 +63,7 @@ function NeedsYou({ t }: { t: TodayFacts }) {
     },
     {
       href: "/reconciliation",
-      count: t.unreconciled ?? 0,
+      count: t.unreconciled,
       what: "unreconciled bank transactions",
       detail: "no source matched them",
       key: "c",
@@ -71,7 +73,7 @@ function NeedsYou({ t }: { t: TodayFacts }) {
     <div className="card needs" data-testid="needs-you">
       <div className="eyebrow">Needs you</div>
       <ul className="needs-list">
-        {rows.map((r) => (
+        {rows.flatMap((r) => (r.count === null ? [] : [{ ...r, count: r.count }])).map((r) => (
           <li key={r.href}>
             <Link href={r.href} className={r.count > 0 ? "needs-row has" : "needs-row"}>
               <span className="needs-count">{formatCount(r.count)}</span>
@@ -175,8 +177,11 @@ function SinceLastVisit({ t }: { t: TodayFacts }) {
 function TodayView({ since }: { since: string }) {
   const router = useRouter();
   const [today] = useApi(() => api.today(since || null), since);
-  useKeys({ r: () => router.push("/review"), a: () => router.push("/alerts"), c: () => router.push("/reconciliation") });
   const ready = today.state === "ready" ? today.data.data : null;
+  const books = ready?.needs_review !== null;
+  useKeys(books
+    ? { r: () => router.push("/review"), a: () => router.push("/alerts"), c: () => router.push("/reconciliation") }
+    : { a: () => router.push("/alerts") });
 
   useEffect(() => {
     if (ready) recordVisit(since, ready.watermark);
@@ -190,7 +195,7 @@ function TodayView({ since }: { since: string }) {
     <>
       <PageHead eyebrow={<>Data through {t.as_of} · cash as of {when(t.cash_as_of)}</>} title="Today">
         <p className="lede">
-          {greeting(new Date().getHours())}. Here is where {t.business_name} stands.
+          {greeting(new Date().getHours())}. Here is where {books ? t.business_name : "your money"} stands.
         </p>
       </PageHead>
       <div className="kpis kpis-4">

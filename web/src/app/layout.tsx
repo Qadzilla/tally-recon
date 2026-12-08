@@ -3,6 +3,7 @@ import { GeistSans } from "geist/font/sans";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
+import { Footer } from "@/components/footer";
 import { Nav } from "@/components/nav";
 
 import "./globals.css";
@@ -18,10 +19,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <Nav />
         <main className="main">{children}</main>
-        <footer className="footer">
-          <span>Built on the public Rho API. This dashboard shows sandbox and synthetic data only.</span>
-          <span className="mono">read-only by design</span>
-        </footer>
+        <Footer />
       </body>
     </html>
   );

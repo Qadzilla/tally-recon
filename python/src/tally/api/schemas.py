@@ -50,6 +50,8 @@ class Health(_Model):
     report: bool
     read_only: bool
     ai_provider: str
+    data_source: str = Field(description="sample, bank_export, rho or none")
+    profile: str = Field(description="business or personal")
 
 
 class SourceSummary(_Model):
@@ -136,3 +138,95 @@ class VerifyOut(_Model):
 class DecisionResult(_Model):
     decision: Decision
     summary: ReconSummary
+
+
+# -- settings ---------------------------------------------------------------------------
+
+
+class AccountOut(_Model):
+    id: str
+    name: str
+    type: str
+    balance_cents: int
+    balance_known: bool = Field(description="False for a card account imported from a CSV")
+    balance_as_of: str | None
+    transactions: int
+    first_date: str | None
+    last_date: str | None
+
+
+class DataSourceOut(_Model):
+    kind: Literal["sample", "bank_export", "rho"]
+    label: str
+    workspace: str | None = Field(description="The workspace folder; hidden when read-only")
+    updated_at: str
+    accounts: list[AccountOut]
+
+
+class VendorOut(_Model):
+    bank_name: str = Field(description="The name as the bank gives it")
+    nickname: str | None
+    category: str
+    category_source: str = Field(description="type, rule, cache, llm or none")
+    rule: str | None = Field(description="The keyword that matched, for a rule")
+    count: int
+    spent_cents: int = Field(description="Outflows, positive")
+    received_cents: int = Field(description="Inflows, positive")
+    last_date: str
+
+
+class RuleOut(_Model):
+    keyword: str
+    category: str
+
+
+class SettingsOut(_Model):
+    profile: str
+    currency: str
+    categories: list[str] = Field(description="Your own spending categories")
+    spend_categories: list[str] = Field(description="Every spending category, in order")
+    built_in: list[str] = Field(description="The profile's own spending categories")
+    rules: list[RuleOut] = Field(description="Your vendor rules, checked first")
+    vendors: list[VendorOut] = Field(description="Largest spend first")
+    uncategorized: int = Field(description="Vendors with no category")
+    nicknames: int
+    data: DataSourceOut
+    read_only: bool
+
+
+class ProfileRequest(_Model):
+    profile: Literal["business", "personal"]
+
+
+class CategoryRequest(_Model):
+    name: str = Field(min_length=1, max_length=48)
+    action: Literal["add", "remove"]
+
+
+class NicknameRequest(_Model):
+    bank_name: str = Field(min_length=1, max_length=200)
+    nickname: str | None = Field(default=None, max_length=48, description="Null removes it")
+
+
+class RuleRequest(_Model):
+    keyword: str = Field(min_length=1, max_length=80)
+    category: str | None = Field(default=None, description="Null removes the keyword")
+
+
+class ImportRequest(_Model):
+    account_name: str = Field(min_length=1, max_length=60)
+    account_type: Literal["checking", "savings", "credit_card"] | None = None
+    filename: str = Field(default="", max_length=200)
+    text: str = Field(max_length=5_000_000)
+
+
+class ImportOut(_Model):
+    layout: str
+    account_name: str
+    account_type: str
+    rows: int
+    added: int
+    unchanged: int
+    first_date: str | None
+    last_date: str | None
+    skipped: list[str]

@@ -90,3 +90,23 @@ def test_badge_rounds_down_and_picks_a_color(tmp_path: Path) -> None:
 def test_badge_usage_error(capsys: pytest.CaptureFixture[str]) -> None:
     assert _script("coverage_badge").main([]) == 2
     assert "Usage" in capsys.readouterr().err
+
+
+def test_secret_scan_refuses_real_bank_data(tmp_path: Path) -> None:
+    scan = _script("scan_secrets")
+    assert scan.real_data(".tally/settings.yaml") is not None
+    assert scan.real_data("notes/.tally/snapshot.json.gz") is not None
+    assert scan.real_data("exports/snapshot.json.gz") is not None
+    assert scan.real_data(scan.BUNDLED_SNAPSHOT) is None
+    checking = "Description,,Summary Amt.\nBeginning balance as of 10/01/2026,,1.00\n\n"
+    checking += "Date,Description,Amount,Running Bal.\n"
+    card = "Posted Date,Reference Number,Payee,Address,Amount\n"
+    assert scan.real_data("stmt.csv", checking) is not None
+    assert scan.real_data("October.csv", card) is not None
+    assert scan.real_data("fixtures/csv/bank_export.csv", "Txn Date;Payee;Money In\n") is None
+    assert scan.real_data("docs/example.md", card) is None
+    exported = tmp_path / "stmt.csv"
+    exported.write_text(checking)
+    assert scan.main([str(exported)]) == 1
+    fixture = REPO_ROOT / "fixtures" / "csv" / "bank_export.csv"
+    assert scan.main([str(fixture)]) == 0

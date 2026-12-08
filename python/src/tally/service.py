@@ -2,8 +2,8 @@
 
 Loading the snapshot and categorizing every transaction takes a moment, so the loaded
 data is kept and reloaded only when a file it was built from changes on disk: the
-workspace config (timezone, snapshot path), the category rules, the snapshot or the
-latest report.
+workspace config (timezone, snapshot path), the settings, the category rules, the
+snapshot or the latest report.
 Nothing here writes to the workspace.
 """
 
@@ -13,11 +13,42 @@ from dataclasses import dataclass
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from tally.ai.categorize import Categorizer, load_rules
+from tally.ai.categorize import Categorizer, CategoryCache, CategoryRules, default_rules
+from tally.ai.provider import LLMProvider
 from tally.ai.tools import QAData
 from tally.audit import sha256_file
 from tally.reconcile.model import ReconReport
+from tally.settings import (
+    RULES_FILE,
+    SETTINGS_FILE,
+    Settings,
+    apply_nicknames,
+    load_own_rules,
+    load_settings,
+)
 from tally.workspace import Workspace, WorkspaceError
+
+
+def workspace_data(ws: Workspace, report: ReconReport | None, *,
+                   provider: LLMProvider | None = None) -> QAData:  # fmt: skip
+    """The workspace's data as every reader sees it: settings, nicknames and own rules applied."""
+    settings = load_settings(ws)
+    own = load_own_rules(ws, settings)
+    rules = CategoryRules.model_construct(
+        rules=[*own.rules, *default_rules(settings.profile).rules]
+    )
+    categorizer = Categorizer(
+        rules=rules,
+        provider=provider,
+        cache=CategoryCache(ws.cache_dir / "categories.json") if provider is not None else None,
+        categories=settings.spend_categories,
+    )
+    config = ws.config()
+    raw = ws.snapshot()
+    shown = apply_nicknames(raw, settings)
+    return QAData(shown, ZoneInfo(config.timezone), report=report, categorizer=categorizer,
+                  spend_categories=settings.spend_categories,
+                  categorize_from=raw if shown is not raw else None)  # fmt: skip
 
 
 @dataclass
@@ -52,7 +83,8 @@ class WorkspaceReader:
     def _key(self) -> tuple[tuple[int, int], ...]:
         files = (
             self.ws.config_path,
-            self.ws.dir / "category_rules.yaml",
+            self.ws.dir / RULES_FILE,
+            self.ws.dir / SETTINGS_FILE,
             self.ws.resolve(self.ws.config().snapshot),
             self.ws.reports_dir / "latest.json",
         )
@@ -62,14 +94,15 @@ class WorkspaceReader:
         key = self._key()
         if self._loaded is None or self._loaded.key != key:
             config = self.ws.config()
-            categorizer = Categorizer(rules=load_rules(self.ws.dir / "category_rules.yaml"))
-            data = QAData(self.ws.snapshot(), ZoneInfo(config.timezone), report=self.report(),
-                          categorizer=categorizer)  # fmt: skip
+            data = workspace_data(self.ws, self.report())
             self._loaded = _Loaded(key, data, sha256_file(self.ws.resolve(config.snapshot)))
         return self._loaded
 
     def data(self) -> QAData:
         return self._load().data
+
+    def settings(self) -> Settings:
+        return load_settings(self.ws)
 
     def snapshot_sha256(self) -> str:
         return self._load().snapshot_sha256

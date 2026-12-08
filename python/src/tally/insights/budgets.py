@@ -24,6 +24,7 @@ from __future__ import annotations
 import calendar
 import datetime as dt
 from collections import defaultdict
+from collections.abc import Sequence
 from decimal import Decimal
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -100,7 +101,8 @@ def _format_major(cents: int, currency: str) -> str:
     return str(Decimal(cents).scaleb(-minor_units(currency)))
 
 
-def load_budgets(path: Path, currency: str) -> dict[str, int]:
+def load_budgets(path: Path, currency: str,
+                 categories: Sequence[str] = SPEND_CATEGORIES) -> dict[str, int]:  # fmt: skip
     """Limits in minor units by category; empty when the file does not exist."""
     if not path.exists():
         return {}
@@ -112,38 +114,54 @@ def load_budgets(path: Path, currency: str) -> dict[str, int]:
         raise BudgetError(f"{path}: expected `budgets:` mapping category to a monthly amount")
     limits = {}
     for category, value in (body.get("budgets") or {}).items():
-        limits[str(category)] = _parse_limit(str(category), value, currency, path)
+        limits[str(category)] = _parse_limit(str(category), value, currency, path, categories)
     return limits
 
 
-def _parse_limit(category: str, value: object, currency: str, where: Path | str) -> int:
-    if category not in SPEND_CATEGORIES:
+def _parse_limit(category: str, value: object, currency: str, where: Path | str,
+                 categories: Sequence[str]) -> int:  # fmt: skip
+    if category not in categories:
         raise BudgetError(f"{where}: {category!r} is not a spending category; use one of: "
-                          f"{', '.join(SPEND_CATEGORIES)}")  # fmt: skip
+                          f"{', '.join(categories)}")  # fmt: skip
     if isinstance(value, bool) or not isinstance(value, (int, float, str)):
         raise BudgetError(f"{where}: {category}: the limit must be an amount like 2500.00")
     try:
         cents = parse_minor_units(str(value), currency)
     except MoneyParseError as exc:
         raise BudgetError(f"{where}: {category}: {exc}") from None
-    validate_limit(category, cents)
+    validate_limit(category, cents, categories)
     return cents
 
 
-def validate_limit(category: str, cents: int) -> None:
-    if category not in SPEND_CATEGORIES:
+def validate_limit(category: str, cents: int,
+                   categories: Sequence[str] = SPEND_CATEGORIES) -> None:  # fmt: skip
+    if category not in categories:
         raise BudgetError(f"{category!r} is not a spending category")
     if not 0 < cents < MAX_LIMIT_CENTS:
         raise BudgetError(f"{category}: the monthly limit must be more than zero")
 
 
-def render_budgets(limits: dict[str, int], currency: str) -> str:
-    ordered = {c: _format_major(limits[c], currency) for c in SPEND_CATEGORIES if c in limits}
+def render_budgets(limits: dict[str, int], currency: str,
+                   categories: Sequence[str] = SPEND_CATEGORIES) -> str:  # fmt: skip
+    order = [*categories, *sorted(c for c in limits if c not in categories)]
+    ordered = {c: _format_major(limits[c], currency) for c in order if c in limits}
     return (
         f"# Monthly spending limits by category, in {currency}. Edit here or on the "
         "dashboard's Budgets page.\n"
         + yaml.safe_dump({"version": 1, "budgets": ordered}, sort_keys=False)
     )
+
+
+def budget_categories(path: Path) -> list[str]:
+    """Category names in the file, unvalidated."""
+    if not path.exists():
+        return []
+    try:
+        body: Any = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except yaml.YAMLError:
+        return []
+    budgets = body.get("budgets") if isinstance(body, dict) else None
+    return [str(k) for k in budgets] if isinstance(budgets, dict) else []
 
 
 # -- the numbers ----------------------------------------------------------------------
@@ -172,7 +190,7 @@ def spending(data: QAData, currency: str) -> list[BankTransaction]:
         and t.amount.amount < 0
         and t.amount.currency == currency
         and t.transaction_type not in NON_SPEND_TYPES
-        and data.categories[t.id].category in SPEND_CATEGORIES
+        and data.categories[t.id].category in data.spend_categories
     ]
 
 
@@ -230,7 +248,7 @@ def compute_budgets(data: QAData, limits: dict[str, int], currency: str,
     history_days = (start - max(history_start, data.first_date.replace(day=1))).days
 
     rows: list[CategoryBudget] = []
-    for category in SPEND_CATEGORIES:
+    for category in data.spend_categories:
         txns = this_month.get(category, [])
         limit = limits.get(category)
         if not txns and not history.get(category) and limit is None:
@@ -281,24 +299,27 @@ def compute_budgets(data: QAData, limits: dict[str, int], currency: str,
     )
 
 
-def set_budget(ws: Workspace, category: str, cents: int | None, currency: str) -> int | None:
+def set_budget(ws: Workspace, category: str, cents: int | None, currency: str,
+               categories: Sequence[str] = SPEND_CATEGORIES) -> int | None:  # fmt: skip
     """Set (or with None remove) a category's limit; returns the previous limit.
 
     Writes ``.tally/budgets.yaml`` and records the change in the audit log. Nothing
     outside the workspace changes.
     """
     path = ws.dir / BUDGETS_FILE
-    limits = load_budgets(path, currency)
+    # Read without validating categories, so a limit left on a category that was since
+    # removed can still be removed.
+    limits = load_budgets(path, currency, [*categories, *budget_categories(path)])
     if cents is None:
-        if category not in SPEND_CATEGORIES:
+        if category not in limits and category not in categories:
             raise BudgetError(f"{category!r} is not a spending category")
         previous = limits.pop(category, None)
     else:
-        validate_limit(category, cents)
+        validate_limit(category, cents, categories)
         previous = limits.get(category)
         limits[category] = cents
     tmp = path.with_suffix(".yaml.tmp")
-    tmp.write_text(render_budgets(limits, currency), encoding="utf-8")
+    tmp.write_text(render_budgets(limits, currency, categories), encoding="utf-8")
     tmp.replace(path)
     ws.audit.append("budget_set", {"category": category, "monthly_cents": cents,
                                    "previous_cents": previous, "currency": currency})  # fmt: skip
