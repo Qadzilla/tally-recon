@@ -59,9 +59,10 @@ A workspace is a directory with a `.tally/` folder. It is the only state.
 | `snapshot.json.gz` | `tally fetch`, `tally demo` | Business, accounts and transactions as read from Rho |
 | `trust_rules.yaml` | the user | Which differences may be auto-accepted (ADR 0003) |
 | `decisions.json` | `tally review accept/reject`, `POST /v1/review/...` | Reviewer decisions, re-applied on every run |
-| `audit.jsonl` | every run and decision | Append-only, SHA-256 hash chain (ADR 0004) |
+| `audit.jsonl` | every run, decision and budget change | Append-only, SHA-256 hash chain (ADR 0004) |
 | `reports/latest.json`, `latest.txt` | `tally reconcile` | The versioned reconciliation report, and its text form |
 | `cache/categories.json` | `tally ask` | Category per vendor from the model, so each vendor is asked once |
+| `budgets.yaml` | the user, `POST /v1/budgets`, `tally demo` | Monthly spending limits by category |
 | `category_rules.yaml` | the user (optional) | Extra categorization rules, applied before the model |
 | `demo_ground_truth.json` | `tally demo` | What was planted in the demo data (used by tests and the benchmark, never by the engine) |
 

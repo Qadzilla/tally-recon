@@ -6,6 +6,26 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Today page, now the dashboard's home: cash, runway, this week against a typical week,
+  what needs a decision, top spend, and what is new since your last visit. Backed by a
+  new `GET /v1/today` endpoint whose figures are all computed in code.
+- Keyboard review: `j`/`k` to move, `a`/`r` to accept or reject, `n` to write a note,
+  `Esc` to leave it. Key auto-repeat never decides a run of matches.
+- Subscriptions page and `GET /v1/subscriptions`: charges that follow a monthly billing
+  day, with the monthly and yearly cost, the next expected date, twelve months of
+  history, price changes, off-cycle charges, and subscriptions that stopped.
+- Budgets page and `GET /v1/budgets`: monthly limits by category from
+  `.tally/budgets.yaml`, spend so far, an even-pace marker, a month-end projection, and
+  past months. `POST /v1/budgets` sets or removes a limit (local workspace only, recorded
+  in the audit log, refused when the server is read-only). The demo ships with six.
+
+### Changed
+
+- Dashboard redesign: light theme, Geist Sans and Geist Mono, ruled tables, meters.
+- The reconciliation page moved from `/` to `/reconciliation`.
+
 ## [0.1.0] - 2026-12-07
 
 First release.

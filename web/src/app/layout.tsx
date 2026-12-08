@@ -1,3 +1,5 @@
+import { GeistMono } from "geist/font/mono";
+import { GeistSans } from "geist/font/sans";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
@@ -12,12 +14,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body>
         <Nav />
         <main className="main">{children}</main>
         <footer className="footer">
-          Built on the public Rho API. This dashboard shows sandbox and synthetic data only.
+          <span>Built on the public Rho API. This dashboard shows sandbox and synthetic data only.</span>
+          <span className="mono">read-only by design</span>
         </footer>
       </body>
     </html>

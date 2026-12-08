@@ -23,7 +23,9 @@ Read-only:
 - Nothing above the client has a way to write to the bank. The model only sees read-only
   tools over local data; it never sees the client.
 - The MCP server and the hosted API are read-only over the workspace too. The only write
-  in the HTTP API is a local review decision, disabled with `TALLY_READ_ONLY=1`.
+  in the HTTP API is a change to the local workspace (a review decision, or a budget
+  limit in `.tally/budgets.yaml`), both audited and both disabled with
+  `TALLY_READ_ONLY=1`.
 
 Secrets:
 
