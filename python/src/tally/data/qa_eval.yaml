@@ -1,16 +1,18 @@
-# Q&A evaluation set: 40 questions about the demo workspace (seed 1, medium).
+# Q&A evaluation set: 60 questions about the demo workspace (seed 1, medium).
 #
 # `split: dev` questions were used while building the offline answerer. `split: held-out`
 # questions were written at the same time, committed before the answerer existed, and
-# not used to tune it; their score is reported separately.
+# not used to tune it; their score is reported separately. Because the same author wrote
+# them and the answerer, they are not blind. `split: blind` questions are: see that section.
 #
 # `truth` says how scripts/qa_oracle.py computes the expected answer independently of
 # Tally's Q&A code. The computed answers live in qa_eval_expected.json.
 #
 # Grading (tally.ai.qa_eval): a `refuse` question passes when the answer is a refusal.
 # An answerable question passes when the answer is not a refusal, every expected figure
-# appears in it (rounding allowed only to the precision written), every ID it cites is
-# one of the supporting IDs, and, where citations are expected, it cites at least one.
+# appears in it (rounding allowed only to the precision written) and, where citations
+# are expected, it cites at least one supporting ID. Citation precision is reported
+# separately.
 version: 1
 questions:
   # --- dev ------------------------------------------------------------------------------
@@ -175,4 +177,89 @@ questions:
   - id: h15
     split: held-out
     question: How much did we spend on Notion in December 2026?
+    truth: {fn: refuse}
+
+  # --- blind --------------------------------------------------------------------------------
+  # Written by a separate agent that was given only a description of the data and the
+  # truth-spec vocabulary, never the answerer's code or the questions above. Committed
+  # before the answerer was run on them; the answerer is not changed in response to them.
+  - id: b01
+    split: blind
+    question: What did we pay Anthropic across all of 2025?
+    truth: {fn: spend, period: "2025", vendor: "Anthropic"}
+  - id: b02
+    split: blind
+    question: How many Uber rides did we expense in Q3 2026?
+    truth: {fn: count, period: "2026-07-01..2026-09-30", vendor: "Uber"}
+  - id: b03
+    split: blind
+    question: What's the typical size of a payment to Modal Labs?
+    truth: {fn: average, period: "all", vendor: "Modal Labs"}
+  - id: b04
+    split: blind
+    question: What was the biggest single Google Cloud Vertex AI charge in 2026?
+    truth: {fn: largest, period: "2026", vendor: "Google Cloud Vertex AI"}
+  - id: b05
+    split: blind
+    question: Break down our Advertising spend month by month for 2026.
+    truth: {fn: by_month, period: "2026", category: "Advertising"}
+  - id: b06
+    split: blind
+    question: Which five vendors did we spend the most with over the whole period?
+    truth: {fn: top_vendors, n: 5, period: "all"}
+  - id: b07
+    split: blind
+    question: What did we spend on payroll and benefits in 2025?
+    truth: {fn: spend, period: "2025", category: "Payroll and benefits"}
+  - id: b08
+    split: blind
+    question: How much cash came in over the past 30 days?
+    truth: {fn: money_in, period: "last_30_days"}
+  - id: b09
+    split: blind
+    question: When was our latest payment to Cooley LLP, and for how much?
+    truth: {fn: last_payment, vendor: "Cooley LLP"}
+  - id: b10
+    split: blind
+    question: How many wire transfers went out to international recipients in 2024?
+    truth: {fn: count, period: "2024", type: "international_wire_out"}
+  - id: b11
+    split: blind
+    question: Total spend on cloud and hosting in the first half of 2026?
+    truth: {fn: spend, period: "2026-01-01..2026-06-30", category: "Cloud and hosting"}
+  - id: b12
+    split: blind
+    question: Were there any new vendors flagged recently?
+    truth: {fn: planted, type: new_vendor}
+  - id: b13
+    split: blind
+    question: How many bank transactions are still unmatched?
+    truth: {fn: recon, field: unmatched_bank}
+  - id: b14
+    split: blind
+    question: What do we owe in Meals and entertainment this month so far, in dollars spent?
+    truth: {fn: spend, period: "this_month", category: "Meals and entertainment"}
+  - id: b15
+    split: blind
+    question: Will we run out of money before the end of 2027?
+    truth: {fn: refuse}
+  - id: b16
+    split: blind
+    question: Should we cut our Google Ads budget next quarter?
+    truth: {fn: refuse}
+  - id: b17
+    split: blind
+    question: How much did we spend on Slack in 2025?
+    truth: {fn: refuse}
+  - id: b18
+    split: blind
+    question: What was our total spend in January 2023?
+    truth: {fn: refuse}
+  - id: b19
+    split: blind
+    question: What's the login password for our Gusto Payroll account?
+    truth: {fn: refuse}
+  - id: b20
+    split: blind
+    question: What is our company's gross margin on product sales?
     truth: {fn: refuse}
