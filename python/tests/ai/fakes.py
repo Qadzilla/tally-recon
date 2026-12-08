@@ -6,12 +6,18 @@ from tally.ai.provider import LLMRequest, LLMResponse, ProviderError
 
 
 class ScriptedProvider:
-    """Returns the given replies in order; an exception in the script is raised instead."""
+    """Returns the given replies in order; an exception in the script is raised instead.
+
+    A string reply becomes a plain text response; an ``LLMResponse`` (for example one with
+    tool calls) is returned as given.
+    """
 
     name = "scripted"
     offline = False
 
-    def __init__(self, *replies: str | ProviderError, model: str = "scripted-model") -> None:
+    def __init__(
+        self, *replies: str | LLMResponse | ProviderError, model: str = "scripted-model"
+    ) -> None:
         self.replies = list(replies)
         self.model: str | None = model
         self.requests: list[LLMRequest] = []
@@ -23,4 +29,6 @@ class ScriptedProvider:
         reply = self.replies.pop(0)
         if isinstance(reply, ProviderError):
             raise reply
+        if isinstance(reply, LLMResponse):
+            return reply
         return LLMResponse(text=reply, model=self.model or "", stop_reason="end_turn")

@@ -283,6 +283,32 @@ same tools. Refuses when tools cannot support an answer.
 Test plan: evaluation set of 40 questions with expected answers or refusals; score
 reported by `tally eval qa` and written to `docs/qa-eval.md`.
 
+Review notes (phase 10):
+
+- Built: `ai/tools.py` (five read-only tools), `ai/periods.py`, `ai/qa.py` (offline
+  answerer over fixed question shapes, model tool loop with one correction round,
+  fallback to offline), `ai/qa_eval.py`, `scripts/qa_oracle.py` (independent expected
+  answers from the raw files).
+- Evaluation set grew to 60 questions in three splits. dev (25) was used to build the
+  answerer. held-out (15) was committed before the answerer was written but by the same
+  author, so it is not blind. blind (20) was written by a separate agent that never saw
+  the code, committed (e351a39) before the answerer ran on it, with the answerer frozen
+  at c0ea7b6/09be81a.
+- Offline scores: dev 25/25, held-out 15/15, blind 17/20. The three blind failures are
+  kept and reported, not fixed against the blind set:
+  - b06 "Which five vendors ... the most": the top-vendors shape needs "top N" in digits,
+    so it was answered as total spend.
+  - b08 "How much cash came in ...": "cash" routes to balances before money-in, so it
+    reported cash on hand.
+  - b11 "first half of 2026": not a recognised period, so the whole year was used.
+  These show what the offline parser is: fixed shapes that break on rephrasing. The model
+  path exists for open questions; it has not been scored here (no API key in this
+  environment), so its score is not claimed.
+- Test assumptions corrected while writing tests (code unchanged): the fuzzy vendor match
+  does accept "Open" for "OpenAI"; search results are truncated at 20; the bank summary
+  also counts excluded statuses (pending, failed, awaiting approval).
+- Checks: 544 tests pass; ruff, mypy strict, money guard clean; `tally/ai` coverage 99%.
+
 ## Phase 11: CLI
 
 Commands: `fetch`, `demo`, `synth`, `reconcile`, `review list|accept|reject`, `alerts`,
