@@ -253,6 +253,26 @@ Test plan: adversarial outputs (wrong amount, invented ID, wrong date, extra num
 rounded amount, percent) must fail; good outputs pass; retry then fallback path with a
 fake provider; Claude provider tested with a mocked HTTP transport.
 
+Review notes (phase 9):
+
+- Built: `ai/provider.py` (protocol, offline provider, `make_provider`), `ai/claude.py`,
+  `ai/validators.py`, `ai/phrase.py`, `ai/brief.py`, `ai/categorize.py`, prompt files
+  `brief`, `categorize`, `qa` (version 1). ADRs 0005 and 0006.
+- Default model is `claude-opus-5-5` (overridable with `TALLY_MODEL`); server-side
+  refusal fallback enabled on models that support it.
+- Found by tests and fixed in code: the template printed a high-severity alert count
+  that was not in the facts (counts now live in the payload); vendor normalization
+  strips "LLP" so the `llp` rule never fired (rules now also see the raw name).
+- Test corrected: `$11,048,885` is a correct dollar rounding of `$11,048,884.80`; the
+  adversarial case now uses `$11,048,886`, and the correct rounding is a passing case.
+- The SDK (2.18) sends the API key as `authorization: Bearer`, not `x-api-key`; the
+  test checks that the key appears only in one of those headers.
+- Known limits: numbers written as words are not checked; the validator checks figures,
+  not whether a sentence's reasoning is sound. Offline categorization leaves 18 sandbox
+  transactions uncategorized; no rules were added for them.
+- Checks: 446 tests pass; ruff, mypy strict, money guard clean; `tally/ai` coverage 98%
+  with a new 90% floor.
+
 ## Phase 10: Q&A
 
 Design: tools over local data (search, aggregate, reconciliation status, alerts,

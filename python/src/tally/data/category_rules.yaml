@@ -1,0 +1,35 @@
+# Default vendor rules for spend categorization. Tally applies these after the
+# transaction-type rules and before asking a language model. A workspace can add its
+# own rules in .tally/category_rules.yaml; those are checked first.
+#
+# Each rule matches when any keyword appears as a whole word (or phrase) in the
+# normalized vendor name or the bank description. Keywords are lowercase.
+version: 1
+rules:
+  - category: Advertising
+    keywords: [google ads, meta ads, facebook ads, linkedin ads, tiktok ads, semrush, adwords]
+  - category: AI and APIs
+    keywords: [anthropic, openai, vertex ai, modal labs, cohere, replicate, hugging face, twilio]
+  - category: Cloud and hosting
+    keywords: [amazon web services, aws, google cloud, gcp, azure, vercel, netlify, heroku,
+               digitalocean, cloudflare, datadog, sentry]
+  - category: Software
+    keywords: [github, figma, notion, linear, slack, zoom, loom, asana, monday.com, adobe,
+               microsoft 365, salesforce, hubspot, intercom, zendesk, calendly, cursor,
+               greenhouse, linkedin recruiter, atlassian, dropbox, docusign]
+  - category: Payroll and benefits
+    keywords: [payroll, gusto, justworks, rippling, deel, adp, benefits, carta]
+  - category: Rent and office
+    keywords: [wework, regus, property, rent, office supply, office supplies]
+  - category: Travel
+    keywords: [airlines, air lines, airways, delta, united airlines, american airlines,
+               marriott, hilton, hyatt, airbnb, uber, lyft, car service, parking, resort,
+               hotel, expedia, tours]
+  - category: Meals and entertainment
+    keywords: [grille, grill, restaurant, nobu, doordash, grubhub, cafe, coffee]
+  - category: Professional services
+    keywords: [llp, legal, law, bookkeeping, accounting, cpa, consulting]
+  - category: Insurance
+    keywords: [insurance]
+  - category: Office and supplies
+    keywords: [amazon, staples, office depot]

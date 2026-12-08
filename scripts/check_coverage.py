@@ -18,6 +18,7 @@ FLOORS = {
     "tally/rho": 90,
     "tally/models": 90,
     "tally/ingest": 90,
+    "tally/ai": 90,
 }
 OVERALL_FLOOR = 85
 
