@@ -21,9 +21,12 @@ A rule file looks like this::
         category: Travel
         max_difference_bps: 200
 
-For each match and field, the most specific applicable rule wins: a vendor-scoped rule,
-then a category-scoped rule, then the field's default rule. Two rules for the same field
-and the same scope are an error, so the order of rules in the file never matters.
+For each match and field, the most specific applicable rules win: vendor-scoped rules,
+then a category-scoped rule, then the field's default rule. More than one vendor rule can
+apply to a match, for example one for the name in the books and one for the bank
+counterparty; then every one of them must allow the difference, and if they trust
+different sides the match goes to review. Two rules for the same field and the same
+scope are an error. So the order of rules in the file never matters.
 """
 
 from __future__ import annotations
@@ -137,25 +140,31 @@ class TrustRules(BaseModel):
             seen[key] = i
         return self
 
-    def rule_for(self, field: FieldName, vendors: Sequence[str], category: str | None) -> TrustRule:
-        """Most specific rule for ``field``; falls back to the built-in default."""
+    def rules_for(
+        self, field: FieldName, vendors: Sequence[str], category: str | None
+    ) -> tuple[TrustRule, ...]:
+        """The most specific rules for ``field`` that apply, sorted by scope key.
+
+        One rule, except when several vendor rules match different names on the two
+        sides. Falls back to the built-in default when the file has no rule for ``field``.
+        """
         keys = {normalize_vendor(v) for v in vendors if v}
         cat = (category or "").strip().lower()
-        best: TrustRule | None = None
+        applicable = []
         for rule in self.rules:
             if rule.field is not field:
                 continue
             level, key = rule.scope
-            applies = (
+            if (
                 level == DEFAULT_LEVEL
                 or (level == VENDOR_LEVEL and key in keys)
                 or (level == CATEGORY_LEVEL and key == cat)
-            )
-            if applies and (best is None or level > best.scope[0]):
-                best = rule
-        if best is None:
-            best = next(r for r in DEFAULT_RULES if r.field is field)
-        return best
+            ):
+                applicable.append(rule)
+        if not applicable:
+            return (next(r for r in DEFAULT_RULES if r.field is field),)
+        top = max(r.scope[0] for r in applicable)
+        return tuple(sorted((r for r in applicable if r.scope[0] == top), key=lambda r: r.scope))
 
 
 def load_trust_rules(path: Path | None) -> TrustRules:
@@ -195,21 +204,25 @@ class TrustClassifier:
     ) -> Match:
         vendors = [*(r.vendor for r in recs), *(b.counterparty for b in banks)]
         category = next((r.category for r in recs if r.category), None)
-        amount_rule = self.rules.rule_for(FieldName.AMOUNT, vendors, category)
-        date_rule = self.rules.rule_for(FieldName.DATE, vendors, category)
-        vendor_rule = self.rules.rule_for(FieldName.VENDOR, vendors, category)
-        reasons = self._amount(match, amount_rule)
-        reasons += self._date(match, date_rule)
-        reasons += self._vendor(match, vendor_rule)
+        amount_rules = self.rules.rules_for(FieldName.AMOUNT, vendors, category)
+        date_rules = self.rules.rules_for(FieldName.DATE, vendors, category)
+        vendor_rules = self.rules.rules_for(FieldName.VENDOR, vendors, category)
+        reasons = [r for rule in amount_rules for r in self._amount(match, rule)]
+        reasons += [r for rule in date_rules for r in self._date(match, rule)]
+        reasons += [r for rule in vendor_rules for r in self._vendor(match, rule)]
+        for rules in (amount_rules, date_rules, vendor_rules):
+            if len({r.trust for r in rules}) > 1:
+                names = " and ".join(r.describe() for r in rules)
+                reasons.append(f"the {names} trust different sides")
         if self.rules.review_groups and match.shape is not Shape.ONE_TO_ONE:
             reasons.append("split and batch matches are always reviewed (review_groups)")
         resolved = self._resolved(
             match,
             banks,
             recs,
-            amount_rule=amount_rule,
-            date_rule=date_rule,
-            vendor_rule=vendor_rule,
+            amount_rule=amount_rules[0],
+            date_rule=date_rules[0],
+            vendor_rule=vendor_rules[0],
         )
         if match.status is MatchStatus.ACCEPTED:
             return match.model_copy(update={"resolved": resolved})

@@ -81,11 +81,56 @@ def test_specificity_vendor_over_category_over_default() -> None:
             TrustRule(field=FieldName.AMOUNT, vendor="Delta Air Lines", max_difference_cents=500),
         )
     )
-    assert rules.rule_for(FieldName.AMOUNT, ["DELTA AIR LINES INC"], "travel").vendor
-    assert rules.rule_for(FieldName.AMOUNT, ["United"], "Travel").category == "Travel"
-    assert rules.rule_for(FieldName.AMOUNT, ["United"], None).scope == (0, "")
+    (vendor,) = rules.rules_for(FieldName.AMOUNT, ["DELTA AIR LINES INC"], "travel")
+    assert vendor.vendor
+    (category,) = rules.rules_for(FieldName.AMOUNT, ["United"], "Travel")
+    assert category.category == "Travel"
+    (default,) = rules.rules_for(FieldName.AMOUNT, ["United"], None)
+    assert default.scope == (0, "")
     # A field with no rule at all falls back to the built-in default.
-    assert rules.rule_for(FieldName.DATE, [], None).max_days == 3
+    (builtin,) = rules.rules_for(FieldName.DATE, [], None)
+    assert builtin.max_days == 3
+
+
+def _two_vendor_rules(*, bank_cents: int, books_cents: int, books_side: Side) -> TrustRules:
+    return TrustRules(rules=(
+        TrustRule(field=FieldName.AMOUNT, vendor="Acme Supplies", max_difference_cents=books_cents,
+                  trust=books_side),
+        TrustRule(field=FieldName.AMOUNT, vendor="Northwind Traders",
+                  max_difference_cents=bank_cents),
+    ))  # fmt: skip
+
+
+def test_every_matching_vendor_rule_must_allow_the_difference() -> None:
+    """The books say Acme, the bank says Northwind, and each has a vendor rule. The
+    stricter one decides, in either order (the first-listed rule used to win)."""
+    banks = [bank("b1", -10000, 5, "Northwind Traders", description="PAYMENT INV-1")]
+    recs = [rec("r1", -9800, 5, "Acme Supplies", reference="INV-1")]
+    for books_cents, bank_cents in ((500, 100), (100, 500)):
+        rules = _two_vendor_rules(bank_cents=bank_cents, books_cents=books_cents,
+                                  books_side=Side.BANK)  # fmt: skip
+        flipped = TrustRules(rules=tuple(reversed(rules.rules)))
+        for r in (rules, flipped):
+            (m,) = classify(r, banks, recs)
+            assert m.status is MatchStatus.REVIEW
+            assert any("allows $1.00" in reason for reason in m.review_reasons)
+    lenient = _two_vendor_rules(bank_cents=500, books_cents=500, books_side=Side.BANK)
+    (m,) = classify(lenient, banks, recs)
+    assert m.status is MatchStatus.AUTO
+
+
+def test_vendor_rules_that_trust_different_sides_send_to_review() -> None:
+    banks = [bank("b1", -10000, 5, "Northwind Traders", description="PAYMENT INV-1")]
+    recs = [rec("r1", -9800, 5, "Acme Supplies", reference="INV-1")]
+    rules = _two_vendor_rules(bank_cents=500, books_cents=500, books_side=Side.BOOKS)
+    for r in (rules, TrustRules(rules=tuple(reversed(rules.rules)))):
+        (m,) = classify(r, banks, recs)
+        assert m.status is MatchStatus.REVIEW
+        assert m.review_reasons == [
+            "the amount rule for vendor 'Acme Supplies' and amount rule for vendor "
+            "'Northwind Traders' trust different sides"
+        ]
+        assert m.resolved["amount_from"] == "books"
 
 
 def test_amount_difference_needs_review_by_default() -> None:
@@ -154,6 +199,9 @@ RULE_POOL = [
     TrustRule(field=FieldName.DATE, max_days=1),
     TrustRule(field=FieldName.DATE, vendor="Northwind", max_days=5),
     TrustRule(field=FieldName.VENDOR, min_similarity=95),
+    # A second vendor rule for a pair whose two sides name different vendors.
+    TrustRule(field=FieldName.AMOUNT, vendor="Globex", max_difference_cents=50, trust=Side.BOOKS),
+    TrustRule(field=FieldName.AMOUNT, vendor="Initech", max_difference_cents=400),
 ]
 
 
@@ -163,8 +211,10 @@ def test_rule_order_never_matters(picks: list[int], seed: int) -> None:
     chosen = [RULE_POOL[i] for i in picks]
     shuffled = chosen[:]
     random.Random(seed).shuffle(shuffled)
-    banks = [bank("b1", -10000, 5), bank("b2", -800, 6, "Northwind"), bank("b3", -300, 9)]
-    recs = [rec("r1", -9800, 5), rec("r2", -800, 10, "NORTHWIND"), rec("r3", -300, 7, "Acme")]
+    banks = [bank("b1", -10000, 5), bank("b2", -800, 6, "Northwind"), bank("b3", -300, 9),
+             bank("b4", -5000, 12, "Initech", description="INV-4")]  # fmt: skip
+    recs = [rec("r1", -9800, 5), rec("r2", -800, 10, "NORTHWIND"), rec("r3", -300, 7, "Acme"),
+            rec("r4", -4900, 12, "Globex", reference="INV-4")]  # fmt: skip
     a = classify(TrustRules(rules=tuple(chosen)), banks, recs)
     b = classify(TrustRules(rules=tuple(shuffled)), banks, recs)
     assert a == b
