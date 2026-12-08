@@ -232,6 +232,11 @@ class Workspace:
 
     def run(self, *, period: Period | None = None) -> ReconReport:
         """Reconcile, save the report, and record the run in the audit log."""
+        if not self.config().sources:
+            raise WorkspaceError(
+                f"{self.config_path} lists no sources; add your books under `sources:` "
+                "(the comments in that file show how)"
+            )
         decisions = self.decisions.load()
         effective = [d.model_dump(mode="json") for d in latest(decisions).values()]
         sources = self.load_sources()
@@ -256,6 +261,7 @@ class Workspace:
         return report
 
     def latest_report(self) -> ReconReport:
+        self.config()  # a clear error when there is no workspace at all
         path = self.reports_dir / "latest.json"
         if not path.exists():
             raise WorkspaceError("no reconciliation report yet; run `tally reconcile`")
