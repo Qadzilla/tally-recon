@@ -21,4 +21,7 @@ Rules:
 
 # user
 
-{question}
+The bank data covers {data_start} to {data_end}. "Last month" and similar phrases
+are relative to {data_end}.
+
+Question: {question}
