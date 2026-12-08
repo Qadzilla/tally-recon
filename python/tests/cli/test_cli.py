@@ -200,7 +200,8 @@ def test_init_then_guidance(tmp_path: Path) -> None:
 
 
 def test_commands_need_a_workspace(tmp_path: Path) -> None:
-    for args in (("reconcile",), ("review", "list"), ("alerts",), ("brief",), ("ask", "cash?")):
+    for args in (("reconcile",), ("review", "list"), ("alerts",), ("brief",), ("ask", "cash?"),
+                 ("mcp",)):  # fmt: skip
         result = tally(tmp_path, *args)
         assert result.exit_code == cli.EXIT_USAGE, args
         assert "no workspace" in result.stderr

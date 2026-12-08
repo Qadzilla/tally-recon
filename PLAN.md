@@ -339,6 +339,20 @@ Read-only tools: `reconciliation_summary`, `review_queue`, `alerts`, `brief`,
 `search_transactions`, `ask`. Integration test starts the server over stdio and calls
 each tool.
 
+Review notes (phase 12):
+
+- Built `tally/mcp/server.py` on the mcp 2.x `MCPServer` API (FastMCP was renamed in
+  2.0) and `tally mcp` / `python -m tally mcp`. Tools: `reconciliation_summary`,
+  `review_queue`, `unmatched`, `alerts`, `brief`, `search_transactions`, `aggregate`,
+  `ask`. All are annotated read-only, idempotent and closed-world.
+- Read-only is enforced by construction (no tool runs a reconciliation, records a
+  decision, writes a cache or calls Rho) and checked by tests that hash every workspace
+  file before and after a full session, in-process and over stdio.
+- The integration test starts `python -m tally mcp` as a subprocess and calls every tool
+  over stdio. Data reloads when the snapshot or report changes on disk.
+- The test package is `tests/mcp_server`, not `tests/mcp`, so import sorting never
+  mistakes the SDK for a local package.
+
 ## Phase 13: Local API
 
 FastAPI under `/v1`, envelope `{schema_version, data, next_cursor}`, opaque cursors,

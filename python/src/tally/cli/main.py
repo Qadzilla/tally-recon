@@ -502,3 +502,17 @@ def eval_qa(
     if write is not None:
         _write(write, markdown)
     _echo(eval_to_json(result) if json_out else markdown)
+
+
+# -- servers ---------------------------------------------------------------------------
+
+
+@app.command("mcp")
+@friendly
+def mcp_command(ctx: typer.Context) -> None:
+    """Run the read-only MCP server on stdio (for MCP clients such as Claude)."""
+    from tally.mcp.server import serve  # noqa: PLC0415 - load the MCP SDK only when used
+
+    ws = _ws(ctx)
+    ws.config()  # fail before starting the server if there is no workspace
+    serve(ws.root)
