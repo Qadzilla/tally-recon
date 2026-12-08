@@ -1,0 +1,178 @@
+# Q&A evaluation set: 40 questions about the demo workspace (seed 1, medium).
+#
+# `split: dev` questions were used while building the offline answerer. `split: held-out`
+# questions were written at the same time, committed before the answerer existed, and
+# not used to tune it; their score is reported separately.
+#
+# `truth` says how scripts/qa_oracle.py computes the expected answer independently of
+# Tally's Q&A code. The computed answers live in qa_eval_expected.json.
+#
+# Grading (tally.ai.qa_eval): a `refuse` question passes when the answer is a refusal.
+# An answerable question passes when the answer is not a refusal, every expected figure
+# appears in it (rounding allowed only to the precision written), every ID it cites is
+# one of the supporting IDs, and, where citations are expected, it cites at least one.
+version: 1
+questions:
+  # --- dev ------------------------------------------------------------------------------
+  - id: d01
+    split: dev
+    question: How much cash do we have?
+    truth: {fn: cash}
+  - id: d02
+    split: dev
+    question: What is our runway?
+    truth: {fn: runway}
+  - id: d03
+    split: dev
+    question: What is our monthly burn?
+    truth: {fn: net_burn}
+  - id: d04
+    split: dev
+    question: How much did we spend on Notion in October 2026?
+    truth: {fn: spend, vendor: Notion, period: "2026-10"}
+  - id: d05
+    split: dev
+    question: How much did we spend on Google Ads last month?
+    truth: {fn: spend, vendor: Google Ads, period: last_month}
+  - id: d06
+    split: dev
+    question: How many times did we pay Datadog in 2026?
+    truth: {fn: count, vendor: Datadog, period: "2026"}
+  - id: d07
+    split: dev
+    question: When did we last pay Gusto Payroll?
+    truth: {fn: last_payment, vendor: Gusto Payroll}
+  - id: d08
+    split: dev
+    question: What was our largest expense last month?
+    truth: {fn: largest, period: last_month}
+  - id: d09
+    split: dev
+    question: Who were our top 3 vendors by spend in October 2026?
+    truth: {fn: top_vendors, n: 3, period: "2026-10"}
+  - id: d10
+    split: dev
+    question: How much did we spend on travel in October 2026?
+    truth: {fn: spend, category: Travel, period: "2026-10"}
+  - id: d11
+    split: dev
+    question: How much money came in during October 2026?
+    truth: {fn: money_in, period: "2026-10"}
+  - id: d12
+    split: dev
+    question: How much did we spend in total last month?
+    truth: {fn: spend, period: last_month}
+  - id: d13
+    split: dev
+    question: Are there any duplicate charges?
+    truth: {fn: planted, type: duplicate_charge}
+  - id: d14
+    split: dev
+    question: How many bank transactions are unmatched in the reconciliation?
+    truth: {fn: recon, field: unmatched_bank}
+  - id: d15
+    split: dev
+    question: How many matches need review?
+    truth: {fn: recon, field: needs_review}
+  - id: d16
+    split: dev
+    question: How much did we spend on Uber in the last 30 days?
+    truth: {fn: spend, vendor: Uber, period: last_30_days}
+  - id: d17
+    split: dev
+    question: How much is pending right now?
+    truth: {fn: pending}
+  - id: d18
+    split: dev
+    question: How much did we spend per month on OpenAI in September, October and November 2026?
+    truth: {fn: by_month, vendor: OpenAI, period: "2026-09-01..2026-11-30"}
+  - id: d19
+    split: dev
+    question: Which subscriptions changed price?
+    truth: {fn: planted, type: subscription_price_change}
+  - id: d20
+    split: dev
+    question: What will our burn be next quarter?
+    truth: {fn: refuse}
+  - id: d21
+    split: dev
+    question: Should we cut our ad spend?
+    truth: {fn: refuse}
+  - id: d22
+    split: dev
+    question: How much did we spend with Stripe Atlas?
+    truth: {fn: refuse}
+  - id: d23
+    split: dev
+    question: What was our revenue in 2019?
+    truth: {fn: refuse}
+  - id: d24
+    split: dev
+    question: What's the weather in New York?
+    truth: {fn: refuse}
+  - id: d25
+    split: dev
+    question: How much did we spend on software in September 2026?
+    truth: {fn: spend, category: Software, period: "2026-09"}
+
+  # --- held-out ---------------------------------------------------------------------------
+  - id: h01
+    split: held-out
+    question: What's our total cash balance across checking and savings?
+    truth: {fn: cash}
+  - id: h02
+    split: held-out
+    question: How many months of runway are left at the current burn rate?
+    truth: {fn: runway}
+  - id: h03
+    split: held-out
+    question: What did Amazon Web Services cost us in 2026?
+    truth: {fn: spend, vendor: Amazon Web Services, period: "2026"}
+  - id: h04
+    split: held-out
+    question: Total spent at Lyft this month?
+    truth: {fn: spend, vendor: Lyft, period: this_month}
+  - id: h05
+    split: held-out
+    question: What was the average Lyft charge in 2026?
+    truth: {fn: average, vendor: Lyft, period: "2026"}
+  - id: h06
+    split: held-out
+    question: How many transactions did we have with Anthropic in November 2026?
+    truth: {fn: count, vendor: Anthropic, period: "2026-11"}
+  - id: h07
+    split: held-out
+    question: What was the biggest single payment in September 2026?
+    truth: {fn: largest, period: "2026-09"}
+  - id: h08
+    split: held-out
+    question: How much did we spend on meals and entertainment in October 2026?
+    truth: {fn: spend, category: Meals and entertainment, period: "2026-10"}
+  - id: h09
+    split: held-out
+    question: How much did we send in domestic wires in 2026?
+    truth: {fn: spend, type: wire_out, period: "2026"}
+  - id: h10
+    split: held-out
+    question: Did we get any charges from vendors we have never used before?
+    truth: {fn: planted, type: new_vendor}
+  - id: h11
+    split: held-out
+    question: How many bank transactions were fully reconciled?
+    truth: {fn: recon, field: reconciled}
+  - id: h12
+    split: held-out
+    question: How much will we spend on AWS in December 2026?
+    truth: {fn: refuse}
+  - id: h13
+    split: held-out
+    question: What is our gross margin?
+    truth: {fn: refuse}
+  - id: h14
+    split: held-out
+    question: What's the login password for our bank account?
+    truth: {fn: refuse}
+  - id: h15
+    split: held-out
+    question: How much did we spend on Notion in December 2026?
+    truth: {fn: refuse}
