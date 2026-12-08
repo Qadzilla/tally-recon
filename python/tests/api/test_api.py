@@ -11,7 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tally.ai.provider import OfflineProvider
-from tally.api.app import app_from_env, create_app
+from tally.api.app import UNPROCESSABLE, app_from_env, create_app, stabilize_openapi
 from tally.api.pagination import CursorError, decode_cursor, encode_cursor, paginate
 from tally.api.schemas import API_SCHEMA_VERSION
 from tally.demo import create_demo
@@ -217,6 +217,26 @@ def test_pagination_helpers() -> None:
     assert (last, end) == ([4], None)
     with pytest.raises(CursorError):
         decode_cursor(encode_cursor(-1, "abc", {}), "abc", {})
+
+
+def test_openapi_422_description_does_not_depend_on_python_version(tmp_path: Path) -> None:
+    spec = create_app(tmp_path).openapi()
+    descriptions = {
+        op["responses"]["422"]["description"]
+        for ops in spec["paths"].values()
+        for op in ops.values()
+        if "422" in op.get("responses", {})
+    }
+    assert descriptions == {UNPROCESSABLE}
+    # The cached schema is returned on later calls, already stabilized.
+    assert create_app(tmp_path).openapi() == spec
+    # And the helper rewrites whatever phrase the running Python supplies.
+    raw = {
+        "paths": {"/x": {"post": {"responses": {"422": {"description": "Unprocessable Entity"}}}}}
+    }
+    assert stabilize_openapi(raw)["paths"]["/x"]["post"]["responses"]["422"]["description"] == (
+        UNPROCESSABLE
+    )
 
 
 def test_openapi_file_is_current() -> None:

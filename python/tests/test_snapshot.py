@@ -38,7 +38,21 @@ def test_bundled_snapshot_is_rebuilt_exactly_from_the_cassettes(tmp_path: Path) 
     out = tmp_path / BUNDLED_SANDBOX
     save_snapshot(snap, out)
     bundled = resources.files("tally.data").joinpath(BUNDLED_SANDBOX).read_bytes()
-    assert out.read_bytes() == bundled
+    # Compare the content, not the compressed bytes: the deflate stream depends on the
+    # zlib build, which differs between platforms. The header is checked separately.
+    assert gzip.decompress(out.read_bytes()) == gzip.decompress(bundled)
+    assert out.read_bytes()[:10] == bundled[:10]
+
+
+def test_gzip_header_is_fixed_and_saving_is_deterministic(tmp_path: Path) -> None:
+    snap = load_bundled_sandbox()
+    first, second = tmp_path / "a.json.gz", tmp_path / "b.json.gz"
+    save_snapshot(snap, first)
+    save_snapshot(snap, second)
+    data = first.read_bytes()
+    assert data == second.read_bytes()
+    # magic, deflate, no flags (so no file name), mtime 0, no extra flags, OS 255.
+    assert data[:10] == b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"
 
 
 def test_bundled_snapshot_profile() -> None:

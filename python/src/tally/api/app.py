@@ -295,7 +295,31 @@ def create_app(  # noqa: PLR0915 - the routes are closures over one reader
         return Envelope[VerifyOut](data=VerifyOut(ok=result.ok, checks=result.lines))
 
     app.include_router(v1)
+    default_openapi = app.openapi
+
+    def openapi() -> dict[str, Any]:
+        if app.openapi_schema is None:
+            app.openapi_schema = stabilize_openapi(default_openapi())
+        return app.openapi_schema
+
+    app.openapi = openapi  # type: ignore[method-assign]  # FastAPI's documented override hook
     return app
+
+
+# FastAPI takes response descriptions from http.HTTPStatus, whose phrase for 422 changed
+# in Python 3.13 ("Unprocessable Entity" became "Unprocessable Content"). Pinning it keeps
+# the exported schema, and the dashboard types generated from it, the same on every
+# supported Python version.
+UNPROCESSABLE = "Unprocessable Content"
+
+
+def stabilize_openapi(schema: dict[str, Any]) -> dict[str, Any]:
+    for operations in schema.get("paths", {}).values():
+        for operation in operations.values():
+            response = operation.get("responses", {}).get("422")
+            if response is not None:
+                response["description"] = UNPROCESSABLE
+    return schema
 
 
 def _flag(env: Mapping[str, str], name: str) -> bool:

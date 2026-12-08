@@ -8,6 +8,7 @@ be re-validated against the models at any time.
 from __future__ import annotations
 
 import gzip
+import io
 import json
 from datetime import UTC, datetime
 from importlib import resources
@@ -59,12 +60,24 @@ def fetch_snapshot(client: RhoClient, *, source: str, now: datetime | None = Non
     )
 
 
+def _gzip(payload: bytes) -> bytes:
+    """Gzip with a fixed header: no file name, mtime 0, OS "unknown".
+
+    ``gzip.compress`` fills the header's OS byte differently across Python versions and
+    platforms; ``GzipFile`` with these arguments writes the same header everywhere, so
+    saving the same snapshot twice gives the same bytes.
+    """
+    buffer = io.BytesIO()
+    with gzip.GzipFile(filename="", mode="wb", fileobj=buffer, mtime=0) as gz:
+        gz.write(payload)
+    return buffer.getvalue()
+
+
 def save_snapshot(snapshot: Snapshot, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = snapshot.to_json().encode("utf-8")
     if path.suffix == ".gz":
-        # mtime=0 keeps the gzip bytes identical across runs.
-        path.write_bytes(gzip.compress(payload, mtime=0))
+        path.write_bytes(_gzip(payload))
     else:
         path.write_bytes(payload)
 
