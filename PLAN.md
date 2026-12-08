@@ -402,6 +402,22 @@ Hosted demo on sandbox fixtures in offline AI mode. Neither the Vercel nor the R
 CLI is authenticated on this machine, so this phase produces configuration and
 `docs/deploy.md`.
 
+Review notes (phase 15):
+
+- Checked the CLIs: Vercel prompted for a login and Railway reported an invalid saved login,
+  so nothing was deployed. Config: `Dockerfile` (multi-stage, uv-locked, non-root, demo +
+  read-only + offline AI baked in, listens on `$PORT`), `.dockerignore`, `railway.json`
+  (Dockerfile builder, `/v1/health` health check) and `web/vercel.json`.
+- Docker is not installed here. The image's install and `CMD` were replayed in an empty
+  directory with an empty environment: health 200, reconciliation 200, ask 200 and a
+  review decision 403 `read_only`. A `docker` CI job builds the real image and checks the
+  same things.
+- `.env.example` named variables the code never read (`TALLY_AI_PROVIDER`,
+  `TALLY_WORKSPACE`, `TALLY_RHO_ENV`, `TALLY_TIMEZONE`). Rewritten from a grep of the
+  environment variables the code reads, and it now says Tally does not load `.env` files.
+- `docs/deploy.md` says plainly that the demo is not deployed, and lists the hosted demo's
+  limits (no auth, no rate limiting, state rebuilt on start).
+
 ## Phase 16: Documentation
 
 README, architecture, ADRs, product write-up, benchmark (generated), API notes, deploy,

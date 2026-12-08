@@ -44,3 +44,28 @@ jobs:
         run: uv run python ../scripts/check_coverage.py coverage.xml
       - name: Dependency audit
         run: uv export --frozen --no-dev --no-emit-project --format requirements-txt > /tmp/req.txt && uv run pip-audit --strict --disable-pip -r /tmp/req.txt
+
+  docker:
+    name: Demo API image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Build
+        run: docker build -t tally-api .
+      - name: Start and check health
+        run: |
+          docker run -d --name tally-api -p 8000:8000 tally-api
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:8000/v1/health; then break; fi
+            sleep 2
+          done
+          echo
+          curl -sf http://127.0.0.1:8000/v1/health | grep -q '"read_only":true'
+          curl -sf http://127.0.0.1:8000/v1/health | grep -q '"ai_provider":"offline"'
+          status=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+            -H 'content-type: application/json' -d '{}' \
+            http://127.0.0.1:8000/v1/review/m_x/accept)
+          test "$status" = 403
+      - name: Logs
+        if: always()
+        run: docker logs tally-api || true

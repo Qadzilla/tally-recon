@@ -1,0 +1,16 @@
+**/.venv
+**/__pycache__
+**/.mypy_cache
+**/.ruff_cache
+**/.pytest_cache
+**/.hypothesis
+**/node_modules
+**/.next
+**/coverage.xml
+.git
+.tally
+.env
+.env.*
+web
+docs
+fixtures
