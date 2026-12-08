@@ -11,6 +11,7 @@ import pytest
 from tally.bench.runner import (
     SMALL,
     BenchResult,
+    _span,
     pct,
     render_markdown,
     run_bench,
@@ -42,6 +43,12 @@ def test_pct_formatting() -> None:
     assert pct(9958) == "99.5%"
     assert pct(10000) == "100.0%"
     assert pct(7) == "0.0%"
+    assert pct(6666) == "66.6%"  # truncated, as the report says
+
+
+def test_span_collapses_equal_values() -> None:
+    assert _span([2132, 2132]) == "2132"
+    assert _span([3850, 3965, 3900]) == "3850-3965"
 
 
 def _truth(links: list[tuple[list[str], list[str]]], problems: list[dict[str, Any]],

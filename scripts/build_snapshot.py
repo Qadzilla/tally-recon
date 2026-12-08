@@ -34,7 +34,8 @@ def main() -> int:
     with RhoClient(Token("sandbox"), transport=transport, requests_per_minute=100_000) as client:
         snap = fetch_snapshot(client, source="rho-sandbox (recorded fixtures)", now=RECORDED_AT)
     save_snapshot(snap, OUT)
-    print(f"wrote {OUT.relative_to(ROOT)}: {len(snap.transactions)} transactions, {len(snap.accounts)} accounts")
+    counts = f"{len(snap.transactions)} transactions, {len(snap.accounts)} accounts"
+    print(f"wrote {OUT.relative_to(ROOT)}: {counts}")
     return 0
 
 

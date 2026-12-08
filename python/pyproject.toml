@@ -67,6 +67,8 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "PLR0915", "ARG001", "S311"]
+# The repository's maintenance scripts are command-line tools: printing is their output.
+"../scripts/**" = ["T201"]
 
 [tool.mypy]
 strict = true

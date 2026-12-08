@@ -29,6 +29,7 @@ import re
 import sys
 import tempfile
 from collections import defaultdict
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -77,16 +78,14 @@ class Oracle:
     # -- selection ------------------------------------------------------------------
     def period(self, spec: dict[str, Any]) -> tuple[dt.date, dt.date]:
         p = spec.get("period", "all")
-        if p == "all":
-            return min(t["day"] for t in self.txns), self.as_of
-        if p == "last_month":
-            first = self.as_of.replace(day=1)
-            end = first - dt.timedelta(days=1)
-            return end.replace(day=1), end
-        if p == "this_month":
-            return self.as_of.replace(day=1), self.as_of
-        if p == "last_30_days":
-            return self.as_of - dt.timedelta(days=29), self.as_of
+        named: dict[str, Callable[[], tuple[dt.date, dt.date]]] = {
+            "all": lambda: (min(t["day"] for t in self.txns), self.as_of),
+            "last_month": self._last_month,
+            "this_month": lambda: (self.as_of.replace(day=1), self.as_of),
+            "last_30_days": lambda: (self.as_of - dt.timedelta(days=29), self.as_of),
+        }
+        if p in named:
+            return named[p]()
         if re.fullmatch(r"\d{4}", p):
             return dt.date(int(p), 1, 1), min(dt.date(int(p), 12, 31), self.as_of)
         if re.fullmatch(r"\d{4}-\d{2}", p):
@@ -95,6 +94,10 @@ class Oracle:
             return dt.date(y, m, 1), nxt - dt.timedelta(days=1)
         start, end = p.split("..")
         return dt.date.fromisoformat(start), dt.date.fromisoformat(end)
+
+    def _last_month(self) -> tuple[dt.date, dt.date]:
+        end = self.as_of.replace(day=1) - dt.timedelta(days=1)
+        return end.replace(day=1), end
 
     @staticmethod
     def vendor_ok(name: str, vendor: str | None) -> bool:

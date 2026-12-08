@@ -140,6 +140,12 @@ def pct(bps: int | None) -> str:
     return f"{bps // 100}.{(bps % 100) // 10}%"
 
 
+def _span(values: list[int]) -> str:
+    """``"5"`` when every value is 5, else ``"3-5"``."""
+    low, high = min(values), max(values)
+    return str(low) if low == high else f"{low}-{high}"
+
+
 def _row(cells: list[str]) -> str:
     return "| " + " | ".join(cells) + " |"
 
@@ -205,8 +211,8 @@ def render_markdown(result: BenchResult, sections: Sequence[Section] = ()) -> st
         "",
         "## Runtime",
         "",
-        f"Per run: {min(sizes)}-{max(sizes)} bank transactions in the period and "
-        f"{min(recs)}-{max(recs)} records across three sources.",
+        f"Per run: {_span(sizes)} bank transactions in the period and "
+        f"{_span(recs)} records across three sources.",
         "",
         _row(["Step", "Median ms", "Max ms"]),
         _row(["---"] * 3),
@@ -231,6 +237,7 @@ def render_markdown(result: BenchResult, sections: Sequence[Section] = ()) -> st
         "refunds, multi-currency); these numbers measure the planted problem types only.",
         "- Hard difficulty shifts some dates by 8 days, beyond the default 7-day window, "
         "so those are expected misses.",
+        "- Percentages are truncated to one decimal, never rounded up: 2/3 is shown as 66.6%.",
         "",
     ]
     return "\n".join(lines)

@@ -38,12 +38,16 @@ def main() -> int:
     record("accounts", lambda c: c.list_accounts())
     record("account_detail", lambda c: c.get_account("30000000-0000-4000-8000-000000000002"))
     record("transactions", lambda c: list(c.iter_transactions()))
-    record("transaction_detail", lambda c: c.get_transaction("019f2000-0000-7000-8000-000000003008"))
+    record(
+        "transaction_detail", lambda c: c.get_transaction("019f2000-0000-7000-8000-000000003008")
+    )
     record("statements", lambda c: list(c.iter_statements()))
     record("bills", lambda c: list(c.iter_bills()))
     record("counterparties", lambda c: list(c.iter_counterparties()))
     record("expenses", lambda c: list(c.iter_expenses()))
-    record("error_account_not_found", lambda c: c.get_account("00000000-0000-4000-8000-000000000999"))
+    record(
+        "error_account_not_found", lambda c: c.get_account("00000000-0000-4000-8000-000000000999")
+    )
     record("error_bad_page_size", lambda c: c.get_json("/transactions", {"page_size": 0}))
     return 0
 
