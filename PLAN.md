@@ -195,6 +195,20 @@ Design: `tally bench` runs seeds by split (tuning seeds 1-5, held-out evaluation
 problem type and runtime; writes `docs/benchmark.md`. Engine changes are evaluated on
 tuning seeds only.
 
+Review notes:
+- The first scoring draft subclassed the counter to carry a second numerator, which
+  was lost when results were summed. `Tally` now has separate `correct/predicted`
+  (precision) and `found/actual` (recall) fields, and F1 is computed from the counts.
+- Metric definitions were written before looking at results and were not changed
+  afterwards (for example, every unmatched record counts as a predicted
+  `missing_in_bank`, including near misses).
+- Tried a 10-day date window on tuning seeds (medium and hard): hard date-shift recall
+  rose from 84% to 100%, but medium `missing_in_bank` recall fell from 100% to 99.4%
+  because books-only entries began pairing with unrelated charges. Kept 7 days:
+  a missed match surfaces for review, a wrong match hides a problem.
+- `docs/benchmark.md` is written only by `tally bench --write` (Phase 11 wires the
+  command; Phase 8 adds the alert section).
+
 ## Phase 8: Alerts and brief metrics
 
 Design: detectors share `Detector.detect(context) -> list[Alert]`. Each alert has a
