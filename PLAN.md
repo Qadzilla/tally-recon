@@ -358,6 +358,19 @@ Review notes (phase 12):
 FastAPI under `/v1`, envelope `{schema_version, data, next_cursor}`, opaque cursors,
 OpenAPI schema exported to `web/openapi.json` for type generation.
 
+Review notes (phase 13):
+
+- Built `tally/api/` (app, schemas, pagination), `tally/service.py` (shared cached
+  reader, now also used by the MCP server), `tally serve`, `scripts/export_openapi.py`
+  and ADR 0007. Fourteen routes under `/v1`; the only writes are review decisions,
+  refused with 403 when read-only (the hosted demo).
+- `app_from_env` builds the hosted app from environment variables, including a demo
+  workspace created at startup, and chooses the AI provider from the same mapping.
+- Tests: every route, a full cursor walk with no repeats, filter-mismatch and stale
+  cursors, decisions persisting into later reports and the audit log, read-only mode,
+  CORS, and the committed OpenAPI file being current. A live `tally serve` run answered
+  `/v1/health`, `/v1/review` and `/v1/ask` over HTTP.
+
 ## Phase 14: Dashboard
 
 Next.js App Router, TypeScript strict. Pages: reconciliation (landing), review, alerts,

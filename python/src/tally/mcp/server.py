@@ -11,25 +11,22 @@ Anthropic key is set). Categories are computed in memory; the server keeps no ca
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
-from zoneinfo import ZoneInfo
 
 from mcp.server.mcpserver import MCPServer
 from mcp_types import ToolAnnotations
 
 from tally import __version__
 from tally.ai.brief import render_brief
-from tally.ai.categorize import Categorizer, load_rules
 from tally.ai.provider import LLMProvider, make_provider
 from tally.ai.qa import ask as ask_question
 from tally.ai.tools import QAData, ToolError, run_tool
 from tally.cli.render import report_summary
 from tally.insights.alerts import detect_alerts
 from tally.insights.metrics import compute_brief
-from tally.reconcile.model import MatchStatus, ReconReport
-from tally.workspace import Workspace, WorkspaceError
+from tally.reconcile.model import MatchStatus
+from tally.service import WorkspaceReader
 
 MCP_SCHEMA_VERSION = "1.0"
 DEFAULT_LIMIT = 20
@@ -42,45 +39,6 @@ INSTRUCTIONS = (
     "books and flags unusual spend. These tools are read-only. Amounts are integer cents. "
     "Cite the IDs the tools return when you state a figure."
 )
-
-
-@dataclass
-class _Cache:
-    key: tuple[float, float]
-    data: QAData
-
-
-class WorkspaceReader:
-    """Loads the workspace once and reloads when the snapshot or report changes on disk."""
-
-    def __init__(self, root: Path) -> None:
-        self.ws = Workspace(root)
-        self._cache: _Cache | None = None
-
-    def report(self) -> ReconReport | None:
-        try:
-            return self.ws.latest_report()
-        except WorkspaceError:
-            if not self.ws.exists():
-                raise
-            return None
-
-    def _key(self) -> tuple[float, float]:
-        snapshot = self.ws.resolve(self.ws.config().snapshot)
-        report = self.ws.reports_dir / "latest.json"
-        return (
-            snapshot.stat().st_mtime if snapshot.exists() else 0.0,
-            report.stat().st_mtime if report.exists() else 0.0,
-        )
-
-    def data(self) -> QAData:
-        key = self._key()
-        if self._cache is None or self._cache.key != key:
-            categorizer = Categorizer(rules=load_rules(self.ws.dir / "category_rules.yaml"))
-            data = QAData(self.ws.snapshot(), ZoneInfo(self.ws.config().timezone),
-                          report=self.report(), categorizer=categorizer)  # fmt: skip
-            self._cache = _Cache(key, data)
-        return self._cache.data
 
 
 def _limit(value: int) -> int:

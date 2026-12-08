@@ -516,3 +516,33 @@ def mcp_command(ctx: typer.Context) -> None:
     ws = _ws(ctx)
     ws.config()  # fail before starting the server if there is no workspace
     serve(ws.root)
+
+
+@app.command("serve")
+@friendly
+def serve_command(
+    ctx: typer.Context,
+    *,
+    host: Annotated[str, typer.Option(help="Interface to listen on.")] = "127.0.0.1",
+    port: Annotated[int, typer.Option(help="Port.")] = 8000,
+    read_only: Annotated[bool, typer.Option(help="Refuse review decisions.")] = False,
+    demo_data: Annotated[
+        bool, typer.Option("--demo", help="Create a demo workspace first if there is none.")
+    ] = False,
+    cors: Annotated[
+        str, typer.Option(help="Comma-separated origins allowed to call the API.")
+    ] = "http://localhost:3000,http://127.0.0.1:3000",
+) -> None:
+    """Run the local HTTP API (/v1) that the dashboard reads."""
+    import uvicorn  # noqa: PLC0415 - load the server stack only when used
+
+    from tally.api.app import create_app  # noqa: PLC0415 - as above
+
+    ws = _ws(ctx)
+    if demo_data and not ws.exists():
+        create_demo(ws.root).run()
+    ws.config()  # fail before starting the server if there is no workspace
+    origins = [o.strip() for o in cors.split(",") if o.strip()]
+    api = create_app(ws.root, read_only=read_only, cors_origins=origins)
+    typer.echo(f"Tally API on http://{host}:{port}/v1 (docs at /docs)", err=True)
+    uvicorn.run(api, host=host, port=port, log_level="warning")

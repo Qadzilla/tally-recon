@@ -268,3 +268,21 @@ def test_eval_qa_writes_the_report(tmp_path: Path) -> None:
     assert "| blind |" in text
     assert f"`tally eval qa --ai offline --write {out}`" in text
     assert "with the `offline` provider" in text
+
+
+def test_serve_builds_the_api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import uvicorn  # noqa: PLC0415 - patched only in this test
+
+    started: list[tuple[Any, str, int]] = []
+
+    def fake_run(app: Any, *, host: str, port: int, log_level: str) -> None:
+        assert log_level == "warning"
+        started.append((app, host, port))
+
+    monkeypatch.setattr(uvicorn, "run", fake_run)
+    result = tally(tmp_path, "serve", "--demo", "--port", "8123", "--read-only")
+    assert result.exit_code == 0, result.output
+    ((api, host, port),) = started
+    assert (host, port) == ("127.0.0.1", 8123)
+    assert api.title == "Tally API"
+    assert (tmp_path / ".tally" / "reports" / "latest.json").exists()
