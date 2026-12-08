@@ -224,17 +224,17 @@ def _find_vendor(data: QAData, question: str) -> tuple[str | None, str | None]:
             ):
                 best = vendor
     category_words = {w for ws in _CATEGORY_WORDS.values() for w in ws}
-    names = [
+    named = [
         " ".join(w for w in m.group(1).split() if w not in _NOT_NAMES)
         for m in _NAME_AFTER.finditer(question)
     ]
-    names = [n for n in names if n and n.lower() not in category_words]
+    named = [n for n in named if n and n.lower() not in category_words]
     if best:
         # "Stripe Atlas" is not "Stripe": a named phrase that extends the vendor's name
         # with more words is a different vendor.
-        longer = [n for n in names if n.lower().startswith(best.lower() + " ")]
+        longer = [n for n in named if n.lower().startswith(best.lower() + " ")]
         return (None, longer[0]) if longer else (best, None)
-    return (None, names[0]) if names else (None, None)
+    return (None, named[0]) if named else (None, None)
 
 
 def _find_category(q: str) -> str | None:
