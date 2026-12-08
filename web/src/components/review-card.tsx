@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { Match } from "@/lib/api";
 import { formatBps, formatMoney, label } from "@/lib/format";
 
-import { Badge } from "./status";
+import { Badge, Meter } from "./status";
 
 export interface ReviewCardProps {
   match: Match;
@@ -16,31 +16,43 @@ export interface ReviewCardProps {
 
 export function ReviewCard({ match, readOnly, busy, onDecide }: ReviewCardProps) {
   const [note, setNote] = useState("");
+  const confidence = Math.max(0, Math.min(10000, match.confidence_bps));
   return (
-    <article className="item" data-testid="review-item" data-match-id={match.id}>
-      <div className="item-head">
-        <strong>{formatMoney(match.bank_amount, match.currency)}</strong>
-        <Badge tone="neutral">{match.source}</Badge>
-        <Badge tone="neutral">{label(match.tier)}</Badge>
-        <span className="muted">{label(match.shape)}</span>
-        <span className="spacer" />
-        <span className="muted">confidence {formatBps(match.confidence_bps)}</span>
+    <article className="item review" data-testid="review-item" data-match-id={match.id}>
+      <div className="review-main">
+        <div className="item-head">
+          <strong className="review-amount">{formatMoney(match.bank_amount, match.currency)}</strong>
+          <span className="spacer" />
+          <Badge tone="neutral">{match.source}</Badge>
+          <Badge tone="neutral">{label(match.tier)}</Badge>
+          <span className="tag">{label(match.shape)}</span>
+        </div>
+        <ul className="reasons">
+          {(match.review_reasons ?? []).map((r) => <li key={r}>{r}</li>)}
+        </ul>
+        <ul className="why">
+          {match.explanation.map((e) => <li key={e}>{e}</li>)}
+        </ul>
+        <div className="ids">
+          match {match.id} · bank {match.bank_ids.join(", ")} · records {match.record_ids.join(", ")} · difference{" "}
+          {formatMoney(match.amount_difference, match.currency)}
+        </div>
       </div>
-      <ul className="reasons">
-        {(match.review_reasons ?? []).map((r) => <li key={r}>{r}</li>)}
-      </ul>
-      <ul className="why">
-        {match.explanation.map((e) => <li key={e}>{e}</li>)}
-      </ul>
-      <div className="ids">
-        match {match.id} · bank {match.bank_ids.join(", ")} · records {match.record_ids.join(", ")} · difference{" "}
-        {formatMoney(match.amount_difference, match.currency)}
-      </div>
-      <div className="actions">
-        <input aria-label={`Note for ${match.id}`} placeholder="Note (optional)" value={note}
-               onChange={(e) => setNote(e.target.value)} disabled={readOnly || busy} />
-        <button className="primary" onClick={() => onDecide("accept", note)} disabled={readOnly || busy}>Accept</button>
-        <button className="danger" onClick={() => onDecide("reject", note)} disabled={readOnly || busy}>Reject</button>
+      <div className="review-side">
+        <div className="confidence">
+          <span className="muted">confidence {formatBps(match.confidence_bps)}</span>
+          <Meter thin label={`confidence ${formatBps(match.confidence_bps)}`}
+                 parts={[
+                   { name: "confidence", value: confidence, color: confidence >= 9000 ? "var(--good)" : confidence >= 7000 ? "var(--series-1)" : "var(--series-3)" },
+                   { name: "rest", value: 10000 - confidence, color: "transparent" },
+                 ]} />
+        </div>
+        <div className="actions">
+          <input aria-label={`Note for ${match.id}`} placeholder="Note (optional)" value={note}
+                 onChange={(e) => setNote(e.target.value)} disabled={readOnly || busy} />
+          <button className="primary" onClick={() => onDecide("accept", note)} disabled={readOnly || busy}>Accept</button>
+          <button className="danger" onClick={() => onDecide("reject", note)} disabled={readOnly || busy}>Reject</button>
+        </div>
       </div>
     </article>
   );

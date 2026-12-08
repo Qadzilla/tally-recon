@@ -21,7 +21,7 @@ test("reconciliation landing page shows balanced sources and unmatched items", a
   await expect(page.getByRole("heading", { name: /Bank transactions with no book record/ })).toBeVisible();
   const rows = page.locator("section").first().locator("tbody tr");
   await expect(rows.first()).toBeVisible();
-  await page.screenshot({ path: join(SHOTS, "reconciliation.png") });
+  await page.screenshot({ path: join(SHOTS, "reconciliation.png"), animations: "disabled" });
   const before = await rows.count();
   await page.getByRole("button", { name: "Load more" }).first().click();
   await expect.poll(async () => rows.count()).toBeGreaterThan(before);
@@ -34,7 +34,7 @@ test("review queue: accepting a match removes it and re-runs the reconciliation"
   const start = Number((await total.textContent())?.split(" ")[0]);
   const first = page.getByTestId("review-item").first();
   const matchId = await first.getAttribute("data-match-id");
-  await page.screenshot({ path: join(SHOTS, "review.png") });
+  await page.screenshot({ path: join(SHOTS, "review.png"), animations: "disabled" });
   await first.getByPlaceholder("Note (optional)").fill("checked against the invoice");
   await first.getByRole("button", { name: "Accept" }).click();
   await expect(page.getByRole("status").filter({ hasText: `Accepted ${matchId}` })).toBeVisible();
@@ -52,7 +52,7 @@ test("alerts can be filtered by severity", async ({ page }) => {
   for (const badge of await items.locator(".badge").allTextContents()) {
     expect(badge).toBe("high");
   }
-  await page.screenshot({ path: join(SHOTS, "alerts.png") });
+  await page.screenshot({ path: join(SHOTS, "alerts.png"), animations: "disabled" });
 });
 
 test("weekly brief renders computed figures", async ({ page }) => {
@@ -61,7 +61,7 @@ test("weekly brief renders computed figures", async ({ page }) => {
   await expect(brief.getByRole("heading", { level: 1 })).toContainText("Weekly brief");
   await expect(brief.getByText(/Cash on hand is \$[\d,]+\.\d\d/)).toBeVisible();
   await expect(brief.getByRole("heading", { name: "Method" })).toBeVisible();
-  await page.screenshot({ path: join(SHOTS, "brief.png") });
+  await page.screenshot({ path: join(SHOTS, "brief.png"), animations: "disabled" });
 });
 
 test("ask answers with citations and refuses advice", async ({ page }) => {
@@ -71,7 +71,7 @@ test("ask answers with citations and refuses advice", async ({ page }) => {
   const answer = page.getByTestId("answer");
   await expect(answer).toContainText("on Notion from 2026-10-01 to 2026-10-31");
   await expect(answer.locator(".cite").first()).toBeVisible();
-  await page.screenshot({ path: join(SHOTS, "ask.png") });
+  await page.screenshot({ path: join(SHOTS, "ask.png"), animations: "disabled" });
   await page.getByRole("button", { name: "Should we cut our ad spend?" }).click();
   await expect(answer).toContainText("I can't answer that from the data");
   await expect(answer).toHaveClass(/refused/);

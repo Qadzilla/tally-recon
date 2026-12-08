@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { ReviewCard } from "@/components/review-card";
-import { ErrorBox, Loading } from "@/components/status";
+import { ErrorBox, Loading, PageHead } from "@/components/status";
 import { api, type ApiError, type Match } from "@/lib/api";
 import { useApi, toApiError } from "@/lib/use-api";
 import { usePaged } from "@/lib/use-paged";
@@ -33,16 +33,22 @@ export default function ReviewPage() {
 
   return (
     <>
-      <h1>Review queue</h1>
-      <p className="lede">
-        Matches that the trust rules did not accept on their own. Decisions are saved, written to the audit log and
-        applied on every later run.
-      </p>
+      <PageHead eyebrow="Review" title="Review queue">
+        <p className="lede">
+          Matches that the trust rules did not accept on their own. Decisions are saved, written to the audit log and
+          applied on every later run.
+        </p>
+      </PageHead>
       {readOnly ? <div className="notice">This is a read-only demo; decisions are disabled.</div> : null}
       {message ? <div className="toast" role="status">{message}</div> : null}
       {failure ? <ErrorBox error={failure} /> : null}
       {queue.error ? <ErrorBox error={queue.error} /> : null}
-      {queue.total !== null ? <p className="muted" data-testid="review-total">{queue.total} waiting for review</p> : null}
+      {queue.total !== null ? (
+        <div className="list-meta">
+          <p data-testid="review-total">{queue.total} waiting for review</p>
+          <span className="eyebrow">Accept or reject · add a note for the audit log</span>
+        </div>
+      ) : null}
       {queue.loading && queue.items.length === 0 ? <Loading what="the review queue" /> : null}
       {queue.total === 0 ? <p>Nothing to review.</p> : null}
       <div className="list">
