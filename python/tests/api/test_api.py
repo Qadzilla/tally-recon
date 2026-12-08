@@ -143,6 +143,18 @@ def test_review_decisions_persist(writable: TestClient) -> None:
     error(missing, 404, "match_not_found")
 
 
+def test_decision_on_a_stale_report_is_refused(demo_root: Path, tmp_path: Path) -> None:
+    root = tmp_path / "demo"
+    shutil.copytree(demo_root, root)
+    client = TestClient(create_app(root, provider=OfflineProvider()))
+    match_id = ok(client, "/v1/review", limit=1)["data"][0]["id"]
+    gl = root / "books" / "gl.csv"
+    gl.write_text(gl.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    message = error(client.post(f"/v1/review/{match_id}/accept"), 409, "stale_report")
+    assert "tally reconcile" in message
+    assert ok(client, "/v1/decisions")["data"] == []
+
+
 def test_read_only_refuses_decisions(demo_root: Path) -> None:
     client = TestClient(create_app(demo_root, provider=OfflineProvider(), read_only=True))
     match_id = ok(client, "/v1/review", limit=1)["data"][0]["id"]

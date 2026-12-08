@@ -105,6 +105,40 @@ def test_deleting_or_reordering_lines_is_detected(tmp_path: Path) -> None:
     assert verify_chain(log).problems == ["line 1: not a valid audit event"]
 
 
+def test_cutting_lines_from_the_end_is_detected(tmp_path: Path) -> None:
+    # Found by an independent review: a shorter log is still a valid chain, so without the
+    # head file, deleting the last lines passed verification.
+    path = tmp_path / "audit.jsonl"
+    log = AuditLog(path, clock=ticking_clock())
+    for i in range(3):
+        log.append("e", {"i": i})
+    assert log.head() is not None
+    lines = _lines(path)
+    _write(path, lines[:2])
+    problems = verify_chain(log).problems
+    assert problems == [
+        "the log ends at event 2 but audit.head records event 3: lines were removed from "
+        "the end, or added without the head"
+    ]
+    path.write_text("", encoding="utf-8")
+    assert "the log ends at no events" in verify_chain(log).problems[0]
+
+
+def test_missing_or_broken_head_is_reported(tmp_path: Path) -> None:
+    path = tmp_path / "audit.jsonl"
+    log = AuditLog(path, clock=ticking_clock())
+    log.append("e", {})
+    log.head_path.unlink()
+    assert verify_chain(log).problems == [
+        "audit.head is missing; the log cannot be checked for lines removed from the end"
+    ]
+    log.head_path.write_text("{}", encoding="utf-8")
+    assert "is not a valid audit head" in verify_chain(log).problems[0]
+    # An empty workspace has neither file, and that is fine.
+    empty = AuditLog(tmp_path / "other" / "audit.jsonl")
+    assert verify_chain(empty).ok
+
+
 def test_unreadable_log_raises(tmp_path: Path) -> None:
     path = tmp_path / "audit.jsonl"
     path.write_text("{broken\n", encoding="utf-8")
@@ -126,7 +160,8 @@ def test_log_is_only_appended(tmp_path: Path) -> None:
 
 def _decision(mid: str, verdict: Verdict) -> Decision:
     return Decision(match_id=mid, source="gl", bank_ids=["b"], record_ids=["gl:r"],
-                    verdict=verdict, decided_at="2026-12-01T09:00:00Z")  # fmt: skip
+                    content=f"c_{mid}", verdict=verdict,
+                    decided_at="2026-12-01T09:00:00Z")  # fmt: skip
 
 
 def test_latest_decision_wins_and_becomes_constraints() -> None:
@@ -135,7 +170,7 @@ def test_latest_decision_wins_and_becomes_constraints() -> None:
     eff = latest(ds)
     assert eff["m1"].verdict is Verdict.REJECT
     cons = constraints_from(ds)
-    assert cons.rejected == frozenset({"m1", "m2"})
+    assert cons.rejected == {"m1": "c_m1", "m2": "c_m2"}
     assert cons.accepted == ()
     assert summarize_decisions(ds) == {"reject": 2}
 
@@ -203,6 +238,43 @@ def test_decisions_are_reapplied_on_the_next_run(ws: Workspace) -> None:
     assert len(_review(second)) < len(review)
 
 
+def _rewrite_gl_entry(ws: Workspace, entry_id: str, name: str, amount: str) -> None:
+    """Give the GL entry ``entry_id`` a different payee and amount, keeping its id."""
+    gl = ws.root / "books" / "gl.csv"
+    lines = gl.read_text(encoding="utf-8").splitlines()
+    for i, line in enumerate(lines):
+        cells = line.split(",")
+        if cells[0] == entry_id:
+            cells[2] = name
+            cells[7], cells[8] = ("", amount) if cells[8] else (amount, "")
+            lines[i] = ",".join(cells)
+    gl.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def test_acceptance_does_not_carry_over_to_a_changed_record(ws: Workspace) -> None:
+    """Ids can outlive content (row numbers, re-used entry ids): a decision must not."""
+    first = ws.run()
+    target = next(m for s in first.sources if s.name == "gl" for m in s.matches
+                  if m.status is MatchStatus.REVIEW and len(m.record_ids) == 1)  # fmt: skip
+    ws.decide(target.id, Verdict.ACCEPT)
+    accepted = {m.id: m for s in ws.run().sources for m in s.matches}
+    assert accepted[target.id].status is MatchStatus.ACCEPTED
+    _rewrite_gl_entry(ws, target.record_ids[0].removeprefix("gl:"),
+                      "Totally Different LLC", "9999.99")  # fmt: skip
+    after = {m.id: m for s in ws.run().sources for m in s.matches}
+    assert target.id not in after or after[target.id].status is not MatchStatus.ACCEPTED
+    assert ws.verify().ok
+
+
+def test_decide_refuses_when_inputs_changed_since_the_report(ws: Workspace) -> None:
+    first = ws.run()
+    gl = ws.root / "books" / "gl.csv"
+    gl.write_text(gl.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    with pytest.raises(WorkspaceError, match="inputs changed since the latest report"):
+        ws.decide(_review(first)[0], Verdict.ACCEPT)
+    assert ws.decisions.load() == []
+
+
 def test_decide_unknown_match(ws: Workspace) -> None:
     with pytest.raises(WorkspaceError, match="no reconciliation report"):
         ws.decide("m_nope", Verdict.ACCEPT)
@@ -264,6 +336,28 @@ def test_verify_detects_tampered_log(ws: Workspace) -> None:
     result = ws.verify()
     assert not result.ok
     assert result.lines[0].startswith("FAIL audit chain")
+
+
+def test_verify_fails_when_the_last_run_is_cut_from_the_log(ws: Workspace) -> None:
+    ws.run()
+    lines = _lines(ws.audit.path)
+    assert json.loads(lines[-1])["event"] == "run_completed"
+    _write(ws.audit.path, lines[:-1])
+    result = ws.verify()
+    assert not result.ok
+    assert any("lines were removed from the end" in line for line in result.lines)
+
+
+def test_report_without_a_recorded_run_fails(ws: Workspace) -> None:
+    # Even with a consistent head, a saved report must come from a recorded run.
+    ws.run()
+    ws.audit.path.unlink()
+    ws.audit.head_path.unlink()
+    result = ws.verify()
+    assert not result.ok
+    assert (
+        "FAIL reports/latest.json exists but the audit log records no completed run" in result.lines
+    )
 
 
 def test_period_inferred_when_not_configured(ws: Workspace) -> None:

@@ -98,9 +98,11 @@ rules:
 
 Ties are broken by documented keys, so the same inputs always give the same report, byte
 for byte. Review decisions are re-applied on every run: an accepted pair is kept, a
-rejected pair is never proposed again. Every run and decision is appended to a
-SHA-256-chained JSONL log; `tally audit verify` detects any edit to it and replays the
-last run to check the report digest ([ADR 0004](docs/adr/0004-audit-log.md)).
+rejected pair is never proposed again, for as long as the items keep the amounts, dates
+and names the reviewer saw. Every run and decision is appended to a SHA-256-chained
+JSONL log; `tally audit verify` detects edited, removed or reordered lines and replays
+the last run to check the report digest. A rewrite of the whole log is detectable only
+against a head hash you recorded elsewhere ([ADR 0004](docs/adr/0004-audit-log.md)).
 
 Each source's report ends with a bridge: book records, minus unmatched records, plus
 match differences, plus unmatched bank transactions, equals the bank total the source

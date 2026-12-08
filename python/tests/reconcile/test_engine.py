@@ -14,6 +14,7 @@ from tally.reconcile.engine import (
     Constraints,
     SourceInput,
     match_id,
+    pair_content,
 )
 from tally.reconcile.model import (
     Match,
@@ -284,19 +285,37 @@ def test_duplicate_source_names_rejected() -> None:
 # -- constraints ---------------------------------------------------------------------
 
 
+def _link(banks: Sequence[BankTransaction], recs: Sequence[SourceRecord]) -> AcceptedLink:
+    """An accepted link recorded for these items as they are now."""
+    return AcceptedLink("gl", tuple(b.id for b in banks), tuple(r.record_id for r in recs),
+                        content=pair_content(banks, recs))  # fmt: skip
+
+
 def test_rejected_match_is_not_proposed_again() -> None:
     banks = [bank("b1", -1000, 5), bank("b2", -1000, 7)]
     recs = [rec("r1", -1000, 5)]
     first = only(run(banks, recs))
     assert first.bank_ids == ["b1"]
-    again = only(run(banks, recs, constraints=Constraints(rejected=frozenset({first.id}))))
+    rejected = {first.id: pair_content(banks[:1], recs)}
+    again = only(run(banks, recs, constraints=Constraints(rejected=rejected)))
     assert again.bank_ids == ["b2"]
+
+
+def test_rejection_lapses_when_the_items_change() -> None:
+    """A rejection is about the items the reviewer saw, not about ids that now hold others."""
+    banks = [bank("b1", -1000, 5), bank("b2", -1000, 7)]
+    seen = rec("r1", -1000, 5, "Old Vendor")
+    first = only(run(banks, [seen]))
+    rejected = {first.id: pair_content(banks[:1], [seen])}
+    now = rec("r1", -1000, 5)  # same id, different vendor: e.g. a row inserted above it
+    again = only(run(banks, [now], constraints=Constraints(rejected=rejected)))
+    assert again.bank_ids == ["b1"]
 
 
 def test_accepted_link_is_applied_first() -> None:
     banks = [bank("b1", -1000, 5), bank("b2", -1000, 9)]
     recs = [rec("r1", -1000, 5)]
-    link = AcceptedLink("gl", ("b2",), ("gl:r1",))
+    link = _link(banks[1:], recs)
     m = only(run(banks, recs, constraints=Constraints(accepted=(link,))))
     assert m.bank_ids == ["b2"]
     assert m.status is MatchStatus.ACCEPTED
@@ -304,24 +323,55 @@ def test_accepted_link_is_applied_first() -> None:
 
 
 def test_accepted_link_with_missing_ids_is_ignored() -> None:
-    link = AcceptedLink("gl", ("gone",), ("gl:r1",))
+    link = AcceptedLink("gl", ("gone",), ("gl:r1",), content="c_unused")
     m = only(run([bank("b1", -1000, 5)], [rec("r1", -1000, 5)],
                  constraints=Constraints(accepted=(link,))))  # fmt: skip
     assert m.status is MatchStatus.AUTO
 
 
+def test_accepted_link_is_not_applied_when_the_record_changed() -> None:
+    """The reviewer accepted b1 with gl:r1 at -$10.00. The file then gained a row above
+    it, so gl:r1 now holds a different record; the acceptance must not carry over."""
+    b1 = bank("b1", -1000, 5)
+    link = _link([b1], [rec("r1", -1000, 5)])
+    changed = [rec("r1", -999999, 5, "Totally Different LLC"), rec("r2", -1000, 5)]
+    result = run([b1], changed, constraints=Constraints(accepted=(link,)))
+    m = only(result)
+    assert m.record_ids == ["gl:r2"]
+    assert m.status is MatchStatus.AUTO
+    assert [u.record_id for u in result.unmatched_records] == ["gl:r1"]
+
+
+def test_accepted_link_is_not_applied_when_the_bank_side_changed() -> None:
+    link = _link([bank("b1", -1000, 5)], [rec("r1", -1000, 5)])
+    m = only(run([bank("b1", -1000, 6)], [rec("r1", -1000, 5)],
+                 constraints=Constraints(accepted=(link,))))  # fmt: skip
+    assert m.status is not MatchStatus.ACCEPTED
+
+
+def test_pair_content_ignores_order_and_sees_every_compared_field() -> None:
+    b, r = bank("b1", -1000, 5), rec("r1", -1000, 5)
+    base = pair_content([b], [r])
+    assert pair_content([b, bank("b2", -1, 5)], [r]) == pair_content([bank("b2", -1, 5), b], [r])
+    variants = [
+        rec("r1", -1001, 5),
+        rec("r1", -1000, 6),
+        rec("r1", -1000, 5, "Other"),
+        r.model_copy(update={"reference": "INV-9"}),
+    ]
+    assert all(pair_content([b], [v]) != base for v in variants)
+
+
 def test_accepted_group_link() -> None:
-    link = AcceptedLink("gl", ("b1",), ("gl:r1", "gl:r2"))
     banks = [bank("b1", -1000, 5)]
     recs = [rec("r1", -700, 5), rec("r2", -300, 5)]
-    m = only(run(banks, recs, constraints=Constraints(accepted=(link,))))
+    m = only(run(banks, recs, constraints=Constraints(accepted=(_link(banks, recs),))))
     assert (m.tier, m.status) == (Tier.GROUP, MatchStatus.ACCEPTED)
 
 
 def test_accepted_link_beyond_thresholds_is_manual() -> None:
-    link = AcceptedLink("gl", ("b1",), ("gl:r1",))
-    m = only(run([bank("b1", -1000, 5)], [rec("r1", -1000, 30, "Other")],
-                 constraints=Constraints(accepted=(link,))))  # fmt: skip
+    banks, recs = [bank("b1", -1000, 5)], [rec("r1", -1000, 30, "Other")]
+    m = only(run(banks, recs, constraints=Constraints(accepted=(_link(banks, recs),))))
     assert (m.tier, m.confidence_bps) == (Tier.MANUAL, 10000)
 
 

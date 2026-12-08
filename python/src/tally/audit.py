@@ -5,6 +5,12 @@ of the canonical JSON of the other five fields, and ``prev`` is the previous lin
 ``hash`` (64 zeros for the first line). Changing, removing, inserting or reordering any
 line breaks the chain at that point, which :func:`verify_chain` reports.
 
+A chain alone cannot show that lines were cut from the end: the shorter log is still a
+valid chain. So every append also writes ``audit.head`` next to the log with the last
+``seq`` and ``hash``, and :func:`verify_chain` checks the log ends exactly there. Someone
+who rewrites both files consistently is not detected; recording the head hash somewhere
+else (``tally audit verify`` prints it) closes that gap.
+
 The log is only ever opened in append mode. It stores ids, fingerprints and counts,
 never tokens or raw bank data.
 """
@@ -69,10 +75,35 @@ class ChainCheck:
     problems: list[str] = field(default_factory=list)
 
 
+class AuditHead(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    seq: int
+    hash: str
+
+
 class AuditLog:
     def __init__(self, path: Path, clock: Callable[[], datetime] = utc_now) -> None:
         self.path = path
         self.clock = clock
+
+    @property
+    def head_path(self) -> Path:
+        return self.path.with_suffix(".head")
+
+    def head(self) -> AuditHead | None:
+        if not self.head_path.exists():
+            return None
+        try:
+            return AuditHead.model_validate_json(self.head_path.read_text(encoding="utf-8"))
+        except ValidationError:
+            raise AuditError(f"{self.head_path} is not a valid audit head") from None
+
+    def _write_head(self, record: AuditEvent) -> None:
+        tmp = self.head_path.with_suffix(".head.tmp")
+        head = AuditHead(seq=record.seq, hash=record.hash)
+        tmp.write_text(canonical_json(head.model_dump()) + "\n", encoding="utf-8")
+        tmp.replace(self.head_path)
 
     def lines(self) -> list[str]:
         if not self.path.exists():
@@ -105,6 +136,7 @@ class AuditLog:
             fh.write(canonical_json(record.model_dump(mode="json")) + "\n")
             fh.flush()
             os.fsync(fh.fileno())
+        self._write_head(record)
         return record
 
 
@@ -137,4 +169,30 @@ def verify_chain(log: AuditLog) -> ChainCheck:
         check.events.append(ev)
         prev = ev.hash
         expected_seq += 1
+    if check.ok:
+        _check_head(log, check)
     return check
+
+
+def _check_head(log: AuditLog, check: ChainCheck) -> None:
+    """The log must end at the recorded head: lines cut from the end leave a valid chain."""
+    try:
+        head = log.head()
+    except AuditError as exc:
+        check.problems.append(str(exc))
+        check.ok = False
+        return
+    last = check.events[-1] if check.events else None
+    if head is None:
+        if last is not None:
+            check.problems.append(f"{log.head_path.name} is missing; the log cannot be checked "
+                                  "for lines removed from the end")  # fmt: skip
+            check.ok = False
+        return
+    if last is None or (last.seq, last.hash) != (head.seq, head.hash):
+        ends = f"event {last.seq}" if last else "no events"
+        check.problems.append(
+            f"the log ends at {ends} but {log.head_path.name} records event {head.seq}: "
+            "lines were removed from the end, or added without the head"
+        )
+        check.ok = False

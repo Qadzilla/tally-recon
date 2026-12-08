@@ -66,7 +66,8 @@ does not depend on input order; a property test shuffles inputs and compares rep
 digests.
 
 Match ids are a hash of source, bank ids and record ids, so a reviewer's decision about a
-pairing survives re-runs. A rejected id is never proposed again.
+pairing survives re-runs. A rejected pairing is never proposed again. Both apply only
+while the items keep the amounts, dates and names the reviewer saw (ADR 0004).
 
 ## Consequences
 

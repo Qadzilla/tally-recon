@@ -35,7 +35,7 @@ from tally.ingest import AdapterOptions, load_source
 from tally.models.records import BankTransaction
 from tally.reconcile.config import MatchConfig
 from tally.reconcile.decisions import Decision, DecisionStore, Verdict, constraints_from, latest
-from tally.reconcile.engine import SourceInput
+from tally.reconcile.engine import SourceInput, pair_content
 from tally.reconcile.model import Match, Period, ReconReport
 from tally.reconcile.report import reconcile, render_text, report_digest, to_json
 from tally.reconcile.trust import TrustClassifier, load_trust_rules
@@ -48,6 +48,10 @@ ADAPTER_KIND = {"gl": "gl", "bills": "bill", "receipts": "receipt", "generic": "
 
 class WorkspaceError(ValueError):
     """The workspace is missing or misconfigured."""
+
+
+class StaleReportError(WorkspaceError):
+    """The inputs changed after the latest report, so it cannot be reviewed."""
 
 
 class SourceConfig(BaseModel):
@@ -277,12 +281,19 @@ class Workspace:
 
     def decide(self, match_id: str, verdict: Verdict, note: str = "") -> Decision:
         match = self.find_match(match_id)
+        self._require_current_report()
+        bank = {b.id: b for b in self.bank()}
+        records = {r.record_id: r for s in self.load_sources() if s.name == match.source
+                   for r in s.records}  # fmt: skip
+        content = pair_content([bank[b] for b in match.bank_ids],
+                               [records[r] for r in match.record_ids])  # fmt: skip
         stamp = self.clock().astimezone(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
         decision = Decision(
             match_id=match.id,
             source=match.source,
             bank_ids=match.bank_ids,
             record_ids=match.record_ids,
+            content=content,
             verdict=verdict,
             note=note,
             decided_at=stamp,
@@ -290,6 +301,17 @@ class Workspace:
         self.decisions.add(decision)
         self.audit.append("decision_recorded", decision.model_dump(mode="json"))
         return decision
+
+    def _require_current_report(self) -> None:
+        """Decisions are made on the latest report; its inputs must not have changed since."""
+        events = self.audit.read()
+        completed = [e for e in events if e.event == "run_completed"]
+        started = [e for e in events if completed and e.seq == completed[-1].data["run"]]
+        if not started or started[0].data["inputs"] != self.input_fingerprints():
+            raise StaleReportError(
+                "the inputs changed since the latest report; run `tally reconcile` and "
+                "review the new report"
+            )
 
     # -- verification ----------------------------------------------------------------
 
@@ -302,7 +324,8 @@ class Workspace:
                 result.fail(f"audit chain: {problem}")
             return result
         events = chain.events
-        result.note(f"audit chain intact ({len(events)} events)")
+        head = f"; head {events[-1].hash[:16]}" if events else ""
+        result.note(f"audit chain intact ({len(events)} events{head})")
 
         folded = latest(
             Decision.model_validate(e.data) for e in events if e.event == "decision_recorded"
@@ -322,7 +345,10 @@ class Workspace:
     def _verify_last_run(self, events: list[Any], result: VerifyResult) -> None:
         completed = [e for e in events if e.event == "run_completed"]
         if not completed:
-            result.note("no completed reconciliation run to replay")
+            if (self.reports_dir / "latest.json").exists():
+                result.fail("reports/latest.json exists but the audit log records no completed run")
+            else:
+                result.note("no completed reconciliation run to replay")
             return
         last = completed[-1]
         started = next(e for e in events if e.seq == last.data["run"])

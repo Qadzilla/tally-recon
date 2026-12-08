@@ -50,7 +50,7 @@ from tally.reconcile.decisions import Decision, DecisionError, Verdict, latest
 from tally.reconcile.model import Match, MatchStatus, ReconReport, UnmatchedBank, UnmatchedRecord
 from tally.service import WorkspaceReader
 from tally.snapshot import SnapshotError
-from tally.workspace import WorkspaceError, summarize_decisions
+from tally.workspace import StaleReportError, WorkspaceError, summarize_decisions
 
 Limit = Annotated[int, Query(ge=1, le=MAX_LIMIT, description="Items per page")]
 Cursor = Annotated[str | None, Query(description="`next_cursor` from the previous page")]
@@ -209,6 +209,8 @@ def create_app(  # noqa: PLR0915 - the routes are closures over one reader
         with write_lock:
             try:
                 decision = reader.ws.decide(match_id, verdict, body.note)
+            except StaleReportError as exc:
+                raise ApiError(409, "stale_report", str(exc)) from None
             except WorkspaceError as exc:
                 raise ApiError(404, "match_not_found", str(exc)) from None
             except DecisionError as exc:

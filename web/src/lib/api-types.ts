@@ -499,6 +499,11 @@ export interface components {
             bank_ids: string[];
             /** Record Ids */
             record_ids: string[];
+            /**
+             * Content
+             * @description Digest of the items' amounts, dates and names when decided
+             */
+            content: string;
             verdict: components["schemas"]["Verdict"];
             /**
              * Note

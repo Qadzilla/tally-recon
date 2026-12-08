@@ -1,7 +1,12 @@
 """Reviewer decisions: accept or reject a proposed match, persisted and re-applied.
 
 Decisions live in ``.tally/decisions.json``. Each is keyed by the match id (a hash of
-source, bank ids and record ids), so it applies to the same pairing on every later run.
+source, bank ids and record ids), so it applies to the same pairing on every later run,
+as long as the items still have the content the reviewer saw (``content``, from
+:func:`tally.reconcile.engine.pair_content`). Ids alone are not enough: a file without an
+id column gets row numbers as ids, so an inserted row would otherwise carry an old
+decision over to a different record. A decision whose items changed is not applied; the
+items are matched afresh and, unless a trust rule accepts them, come back for review.
 The latest decision for a match id wins, which is how a decision is changed. Every
 decision is also written to the audit log; ``tally audit verify`` checks the two agree.
 """
@@ -38,6 +43,7 @@ class Decision(BaseModel):
     source: str
     bank_ids: list[str]
     record_ids: list[str]
+    content: str = Field(description="Digest of the items' amounts, dates and names when decided")
     verdict: Verdict
     note: str = ""
     decided_at: str = Field(description="UTC timestamp")
@@ -54,9 +60,9 @@ def latest(decisions: Iterable[Decision]) -> dict[str, Decision]:
 def constraints_from(decisions: Iterable[Decision]) -> Constraints:
     effective = latest(decisions).values()
     return Constraints(
-        rejected=frozenset(d.match_id for d in effective if d.verdict is Verdict.REJECT),
+        rejected={d.match_id: d.content for d in effective if d.verdict is Verdict.REJECT},
         accepted=tuple(
-            AcceptedLink(d.source, tuple(d.bank_ids), tuple(d.record_ids))
+            AcceptedLink(d.source, tuple(d.bank_ids), tuple(d.record_ids), content=d.content)
             for d in effective
             if d.verdict is Verdict.ACCEPT
         ),

@@ -2059,6 +2059,11 @@
             "type": "array",
             "title": "Record Ids"
           },
+          "content": {
+            "type": "string",
+            "title": "Content",
+            "description": "Digest of the items' amounts, dates and names when decided"
+          },
           "verdict": {
             "$ref": "#/components/schemas/Verdict"
           },
@@ -2080,6 +2085,7 @@
           "source",
           "bank_ids",
           "record_ids",
+          "content",
           "verdict",
           "decided_at"
         ],

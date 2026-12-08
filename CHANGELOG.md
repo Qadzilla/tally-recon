@@ -21,8 +21,8 @@ First release.
   documented tie-breaks, unmatched items with reasons, per-source totals bridge that must
   balance, versioned JSON and text reports.
 - Trust rules in YAML (per field, scoped by vendor or category), a review queue whose
-  decisions are re-applied on every run, and a hash-chained JSONL audit log with verify
-  and replay.
+  decisions are re-applied on every run while the items keep the content the reviewer
+  saw, and a hash-chained JSONL audit log with a head file, verify and replay.
 - Unusual spend alerts: spikes, new vendors, duplicate charges, unusual timing, round
   numbers, subscription price changes.
 - Weekly founder brief with figures computed in code.

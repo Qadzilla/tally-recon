@@ -2,7 +2,8 @@
 
 For each source, separately:
 
-1. Re-apply matches a reviewer accepted earlier (if every id is still present and free).
+1. Re-apply matches a reviewer accepted earlier (if every id is still present and free
+   and the items still have the content the reviewer saw; see :func:`pair_content`).
 2. One-to-one pairs with equal amounts (tiers exact, strong, fuzzy), greedy by the
    documented sort key in :meth:`Pair.sort_key`.
 3. One bank transaction to 2-4 records whose amounts sum exactly (split payment).
@@ -14,7 +15,8 @@ For each source, separately:
 Equal-amount pairs go before the group search so a split piece can never take a
 same-amount transaction from its true partner; group search goes before the tolerance
 pass so a large piece of a split cannot be paired to the whole bank amount as a
-"near" amount. Rejected matches (by content id) are never proposed again.
+"near" amount. Rejected matches are never proposed again while their items keep the
+content the reviewer saw.
 
 The output does not depend on input order: inputs are sorted by id first and every
 choice is made by a total order that ends in ids.
@@ -25,9 +27,10 @@ from __future__ import annotations
 import bisect
 import hashlib
 import itertools
+import json
 from collections import defaultdict
-from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
 
 from tally.models.money import format_minor_units
 from tally.models.records import BankTransaction, SourceRecord
@@ -71,13 +74,19 @@ class AcceptedLink:
     source: str
     bank_ids: tuple[str, ...]
     record_ids: tuple[str, ...]
+    content: str = field(kw_only=True)
 
 
 @dataclass(frozen=True)
 class Constraints:
-    """Reviewer decisions that steer matching: rejected match ids and accepted links."""
+    """Reviewer decisions that steer matching.
 
-    rejected: frozenset[str] = frozenset()
+    ``rejected`` maps a match id to the :func:`pair_content` of the items when the match
+    was rejected; ``accepted`` lists links with theirs. A decision applies only while the
+    items still have that content.
+    """
+
+    rejected: Mapping[str, str] = field(default_factory=dict)
     accepted: tuple[AcceptedLink, ...] = ()
 
 
@@ -99,6 +108,25 @@ def default_classifier(
 def match_id(source: str, bank_ids: Iterable[str], record_ids: Iterable[str]) -> str:
     key = f"{source}|{','.join(sorted(bank_ids))}|{','.join(sorted(record_ids))}"
     return "m_" + hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
+
+
+def pair_content(banks: Iterable[BankTransaction], recs: Iterable[SourceRecord]) -> str:
+    """Digest of what a reviewer saw: ids, amounts, dates, names and references.
+
+    Ids alone do not identify an item's content: a file without an id column gets row
+    numbers as ids, so inserting one row gives every later row a new content under the
+    same id. A decision records this digest and is applied only while it still matches.
+    """
+    items: list[list[str | int]] = []
+    for b in sorted(banks, key=lambda b: b.id):
+        posted = b.posted_date.isoformat() if b.posted_date else ""
+        items.append(["bank", b.id, b.amount.currency, b.amount.amount, b.date.isoformat(),
+                      posted, b.counterparty])  # fmt: skip
+    for r in sorted(recs, key=lambda r: r.record_id):
+        items.append(["record", r.record_id, r.amount.currency, r.amount.amount,
+                      r.date.isoformat(), r.vendor, r.reference or ""])  # fmt: skip
+    body = json.dumps(items, separators=(",", ":"), ensure_ascii=False)
+    return "c_" + hashlib.sha256(body.encode("utf-8")).hexdigest()[:32]
 
 
 def _money(amount: int, currency: str) -> str:
@@ -247,7 +275,13 @@ class _SourceMatcher:
         self.matches.append(match)
 
     def _rejected(self, banks: Iterable[str], recs: Iterable[str]) -> bool:
-        return match_id(self.source.name, banks, recs) in self.constraints.rejected
+        bank_ids, rec_ids = list(banks), list(recs)
+        content = self.constraints.rejected.get(match_id(self.source.name, bank_ids, rec_ids))
+        if content is None:
+            return False
+        items_b = [self.bank_by_id[b] for b in bank_ids]
+        items_r = [self.rec_by_id[r] for r in rec_ids]
+        return pair_content(items_b, items_r) == content
 
     # -- passes ----------------------------------------------------------------------
 
@@ -262,6 +296,8 @@ class _SourceMatcher:
             recs = [self.free_recs[r] for r in sorted(link.record_ids)]
             if not banks or not recs or not all(compatible(b, r) for b in banks for r in recs):
                 continue
+            if pair_content(banks, recs) != link.content:
+                continue  # the items changed since the decision; match them afresh
             tier, conf = Tier.MANUAL, CERTAIN
             if len(banks) == 1 and len(recs) == 1:
                 pair = score_pair(banks[0], recs[0], self.cfg, allow_tolerance=True)
