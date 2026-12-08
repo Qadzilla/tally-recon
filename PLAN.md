@@ -423,6 +423,33 @@ Review notes (phase 15):
 README, architecture, ADRs, product write-up, benchmark (generated), API notes, deploy,
 verification map, changelog, contributing.
 
+Review notes (phase 16):
+
+- Written: README (reconciliation first, real `tally demo` output, screenshot from the
+  e2e run), `docs/architecture.md` (Mermaid), `docs/product.md`, `docs/VERIFICATION.md`,
+  ADRs 0001 (integer money), 0008 (stack), 0009 (read-only and secrets), 0010 (naming),
+  CHANGELOG 0.1.0, CONTRIBUTING rewritten.
+- Every claim in the new ADRs was checked against the code before committing. Three were
+  wrong in the first draft and corrected: the money round-trip property test samples
+  four currencies (not all); log lines are tested to never contain the token (they do
+  not pass through `redact()`); not every JSON money field has a `_cents` suffix.
+- Stale text found and fixed: CONTRIBUTING pointed at `web/README.md` and
+  `python/tests/golden/` (neither exists) and the wrong regeneration variable; the package
+  README and ADR 0010 said `pip install tally-recon`, but nothing is published to PyPI.
+- `tests/test_docs.py` checks that every test named in `docs/VERIFICATION.md` exists and
+  that relative links in the README and docs resolve, so a renamed test cannot leave a
+  claim pointing at nothing.
+- CI (previous commit): generated-file checks, benchmark and Q&A eval in the job
+  summary, web checks and build, Playwright e2e, Docker image check, pip-audit and
+  pnpm audit (both clean locally), coverage badge published to a `badges` branch. The
+  repo scripts were not linted before; now they are, and their findings were fixed.
+- README numbers come from `docs/benchmark.md`, `docs/qa-eval.md` and `tally demo`; each
+  is mapped in `docs/VERIFICATION.md`. The README states the weak spots (hard date-shift
+  recall, hard missing-in-bank precision, blind Q&A failures, unscored model path, demo
+  not deployed).
+- Checks: 588 tests passed before the docs tests were added (20 more since); ruff, mypy
+  strict (now including scripts), money guard clean; coverage 99% lines.
+
 ## Phase 17: Final audit
 
 Fresh clone, follow the quickstart, run every command in `docs/VERIFICATION.md`,

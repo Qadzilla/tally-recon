@@ -5,3 +5,41 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-12-08
+
+First release.
+
+### Added
+
+- Read-only Rho API client: GET allow-list enforced before any I/O, retries with
+  `Retry-After` and capped backoff, cursor pagination, token from the environment only
+  and redacted everywhere, record and replay of scrubbed fixtures.
+- Integer money model and CSV ingest for general ledger, bills, receipts and a
+  YAML-mapped generic format, with row-level errors.
+- Reconciliation engine: exact, strong, fuzzy and group (split and batch) tiers,
+  documented tie-breaks, unmatched items with reasons, per-source totals bridge that must
+  balance, versioned JSON and text reports.
+- Trust rules in YAML (per field, scoped by vendor or category), a review queue whose
+  decisions are re-applied on every run, and a hash-chained JSONL audit log with verify
+  and replay.
+- Unusual spend alerts: spikes, new vendors, duplicate charges, unusual timing, round
+  numbers, subscription price changes.
+- Weekly founder brief with figures computed in code.
+- AI layer: Claude and offline providers, versioned prompt files, an output validator
+  with one retry then template fallback, categorization (rules, then model, with a
+  cache).
+- Q&A over the bank data with citations and refusals; a 60-question evaluation set with
+  an independent oracle and a blind split.
+- Synthetic data generator with planted problems and ground truth; `tally bench` with
+  tuning and held-out seeds.
+- `tally` CLI with `--json` on every command; read-only MCP server; FastAPI `/v1` API
+  with opaque cursors and an exported OpenAPI schema; Next.js dashboard.
+- Dockerfile, Railway and Vercel configuration for a read-only, offline demo (not
+  deployed).
+- CI: lint, format, strict types, tests with per-package coverage floors and a badge,
+  small benchmark and Q&A evaluation, dashboard checks and build, Playwright end-to-end
+  tests, Docker image check, dependency audits.
+
+[Unreleased]: https://github.com/Qadzilla/tally-recon/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Qadzilla/tally-recon/releases/tag/v0.1.0

@@ -1,0 +1,221 @@
+# Tally
+
+[![CI](https://github.com/Qadzilla/tally-recon/actions/workflows/ci.yml/badge.svg)](https://github.com/Qadzilla/tally-recon/actions/workflows/ci.yml)
+[![coverage](https://raw.githubusercontent.com/Qadzilla/tally-recon/badges/coverage.svg)](https://github.com/Qadzilla/tally-recon/actions/workflows/ci.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Bank reconciliation and spend intelligence for startups, built on the public Rho API.
+
+Tally reads your bank transactions from Rho and your own books (general ledger, bills,
+receipts, or any CSV), pairs them, and tells you what does not agree and why. Every pair
+has a tier, a confidence and an explanation; every unmatched item has a reason; the
+totals for every source balance to the cent. You decide in a YAML file which
+differences may be accepted automatically. The rest goes to a review queue, and every
+decision is kept in an append-only, verifiable audit log.
+
+On top of the reconciled data it flags unusual spend, writes a weekly founder brief and
+answers questions about your bank data with citations. It is read-only: it cannot move
+money or change anything at the bank.
+
+![Reconciliation page of the dashboard, showing per-source totals that balance](docs/screenshots/reconciliation.png)
+
+## Quickstart
+
+Needs Python 3.12+ and [uv](https://docs.astral.sh/uv/) (or pip). The demo uses the Rho
+sandbox data bundled with the package and synthetic books with planted problems, so it
+needs no account, no token and no network.
+
+```bash
+git clone https://github.com/Qadzilla/tally-recon.git
+cd tally-recon
+uv tool install ./python     # or, in a virtualenv: pip install ./python
+mkdir ~/tally-demo && cd ~/tally-demo
+tally demo
+```
+
+```text
+Created a demo workspace in /Users/you/tally-demo/.tally (seed 1, medium).
+Bank data: the recorded Rho sandbox. Books: synthetic, with planted problems.
+
+Period 2025-12-01 to 2026-11-30: 2132 bank transactions
+  reconciled 1973, partly reconciled 140, unreconciled 4, not covered 0
+  bills: 95 matches, 5 need review, 3 unmatched bank, 0 unmatched records
+  gl: 2055 matches, 90 need review, 34 unmatched bank, 55 unmatched records
+  receipts: 1683 matches, 0 need review, 107 unmatched bank, 0 unmatched records
+  totals balance
+```
+
+Then:
+
+```bash
+tally reconcile                  # full report: tiers, totals bridge, unmatched with reasons
+tally review list                # matches waiting for a decision, with why
+tally review accept <match-id>   # or reject; re-runs and records it in the audit log
+tally audit verify               # checks the hash chain and replays the last run
+tally alerts                     # unusual spend in the last 90 days
+tally brief                      # weekly founder brief
+tally ask "How much did we spend on AWS last month?"
+```
+
+Every command takes `--json` for machine-readable output with a `schema_version`.
+
+To use your own data: `tally init` writes a `.tally/tally.yaml` to fill in with your
+book exports, and `RHO_API_TOKEN=... tally fetch --production` reads your Rho account
+(with a read-only token; `tally fetch` alone reads the sandbox).
+
+## Reconciliation
+
+Each source (ledger, bills, receipts, mapped CSV) is matched separately against the bank
+transactions it should contain. Passes run in a fixed order
+([ADR 0002](docs/adr/0002-matching-and-scoring.md)):
+
+| Tier | Meaning |
+| --- | --- |
+| exact | Same amount, same date, vendor names agree |
+| strong | Same amount, dates or names differ a little |
+| fuzzy | Amounts differ within tolerance, or dates or names differ more |
+| group | One bank payment for several records (split), or several bank charges for one record (batch) |
+| unmatched | No pair, with a reason: no candidate, near miss (naming the closest item), possible duplicate, or outside the period |
+
+A match is accepted automatically only if every difference is allowed by a trust rule
+([ADR 0003](docs/adr/0003-trust-rules.md)):
+
+```yaml
+# .tally/trust_rules.yaml
+version: 1
+rules:
+  - field: amount          # default: amounts must agree exactly
+    trust: bank
+    max_difference_cents: 0
+  - field: date
+    trust: bank
+    max_days: 3
+  - field: amount          # travel often settles with small FX or fee differences
+    category: Travel
+    trust: bank
+    max_difference_bps: 100
+```
+
+Ties are broken by documented keys, so the same inputs always give the same report, byte
+for byte. Review decisions are re-applied on every run: an accepted pair is kept, a
+rejected pair is never proposed again. Every run and decision is appended to a
+SHA-256-chained JSONL log; `tally audit verify` detects any edit to it and replays the
+last run to check the report digest ([ADR 0004](docs/adr/0004-audit-log.md)).
+
+Each source's report ends with a bridge: book records, minus unmatched records, plus
+match differences, plus unmatched bank transactions, equals the bank total the source
+covers. The identity is checked from independently summed parts; if it fails, the run
+fails.
+
+## How well it works
+
+Measured on synthetic books with planted problems (missing entries, duplicates, amount
+and date differences, vendor spelling variants, splits and batches) over the bundled
+sandbox bank data. Tuning seeds were used during development; held-out seeds were not.
+From [docs/benchmark.md](docs/benchmark.md), generated by `tally bench --write`:
+
+| Held-out seeds | Precision | Recall | F1 |
+| --- | --- | --- | --- |
+| easy | 100.0% | 100.0% | 100.0% |
+| medium | 99.9% | 99.9% | 99.9% |
+| hard | 99.9% | 99.5% | 99.7% |
+
+Weak spots, from the same report: at hard difficulty some dates are shifted 8 days,
+past the default 7-day window, so date-shift recall is 82.5% on held-out seeds; and
+precision of "missing in bank" at hard is 76.2%, because heavily altered records are
+reported as unmatched rather than paired. Real exports are messier than synthetic ones.
+
+Q&A is scored on 60 questions with expected answers computed by an independent script
+([docs/qa-eval.md](docs/qa-eval.md), generated by `tally eval qa --write`). The offline
+answerer scores 57/60. On the 20 questions written by someone who never saw its code it
+scores 17/20; the three failures are rephrasings it does not recognise, and are kept in
+the report. The model-backed path has not been scored.
+
+## Other features
+
+- **Alerts**: spikes against a vendor's recent spend, new vendors, duplicate charges,
+  night and weekend payments, round amounts, subscription price changes. Each lists its
+  transactions and the facts behind it.
+- **Weekly brief**: cash, net burn, runway (method stated), the week's flows, largest
+  payments, new vendors, alerts and reconciliation status. Figures are computed in code;
+  a model may only phrase the summary.
+- **Ask**: answers cite transaction IDs; questions the data cannot answer are refused.
+
+With `ANTHROPIC_API_KEY` set (or `TALLY_AI=claude`), the brief and Q&A use Claude. Model
+output is checked: every amount, number, date and ID in it must appear in the computed
+facts or tool results. One retry with the errors, then the deterministic template
+([ADR 0005](docs/adr/0005-llm-boundaries-and-validation.md)). Without a key everything
+runs offline with the same figures ([ADR 0006](docs/adr/0006-offline-mode.md)).
+
+## Surfaces
+
+- **CLI**: `tally --help`. Human text by default, `--json` everywhere.
+- **MCP server**: `tally mcp` serves read-only tools (summary, review queue, unmatched,
+  alerts, brief, search, aggregate, ask) over stdio. For Claude Code:
+  `claude mcp add tally -- tally --dir /path/to/project mcp`.
+- **HTTP API**: `tally serve` serves `/v1` with cursor pagination and an OpenAPI schema
+  at `/docs` ([ADR 0007](docs/adr/0007-pagination-and-versioning.md)).
+- **Dashboard**: `web/`, Next.js. Pages for reconciliation, review, alerts, brief and ask.
+  Types are generated from the API's OpenAPI schema.
+
+```bash
+uv --project python run tally --dir "$(mktemp -d)" serve --demo
+```
+
+```bash
+cd web && pnpm install && pnpm dev   # http://localhost:3000, needs Node 22
+```
+
+## Safety
+
+- Read-only against the bank: the client allows `GET` on a fixed list of routes and
+  refuses everything else before any I/O. Tests try every write operation in the API
+  spec ([ADR 0009](docs/adr/0009-read-only-and-secrets.md)).
+- The Rho token is read from `RHO_API_TOKEN` only, never written to disk, and redacted
+  from errors and output. Recorded test fixtures are scrubbed and scanned.
+- Money is integer cents everywhere; a static check fails the build on floats near money
+  ([ADR 0001](docs/adr/0001-integer-money.md)).
+- Development, tests and the demo use the Rho sandbox and synthetic data only.
+
+## Documentation
+
+- [Product](docs/product.md): who it is for, what it does and does not do.
+- [Architecture](docs/architecture.md): packages, data flow, the workspace.
+- [Decisions](docs/adr/): integer money, matching, trust rules, audit log, model
+  boundaries, offline mode, pagination and versioning, stack, read-only and secrets,
+  naming.
+- [Benchmark](docs/benchmark.md) and [Q&A evaluation](docs/qa-eval.md): generated by
+  commands, not written by hand.
+- [Rho API notes](docs/rho-api-notes.md): what the client relies on, and drift found.
+- [Deploying the demo](docs/deploy.md).
+- [Verification](docs/VERIFICATION.md): each claim in this README and the command or
+  test that checks it.
+- [Changelog](CHANGELOG.md), [Contributing](CONTRIBUTING.md).
+
+## Known limitations
+
+- Books come in as CSV exports; there is no direct accounting-system integration.
+- No FX: amounts are compared per currency.
+- The default date window is 7 days; payments booked later than that are not paired
+  automatically (they appear as near misses).
+- The offline Q&A recognises fixed question shapes and refuses others; open-ended
+  questions need the model path, which has not been scored.
+- Offline categorization leaves vendors no rule covers as `Uncategorized`.
+- The hosted demo configuration is written but not deployed
+  ([docs/deploy.md](docs/deploy.md)).
+- The API has no authentication or rate limiting; run it locally or in front of your own
+  auth.
+
+## Development
+
+```bash
+cd python && uv sync
+uv run pytest
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for every check CI runs.
+
+## License
+
+[MIT](LICENSE). Tally is an independent project built on the public Rho API; it is not
+affiliated with or endorsed by Rho.
