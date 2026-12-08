@@ -121,6 +121,13 @@ class DecisionRequest(_Model):
     note: str = Field(default="", max_length=1000)
 
 
+class BudgetRequest(_Model):
+    category: str = Field(description="A spending category")
+    monthly_cents: int | None = Field(
+        default=None, ge=1, description="The monthly limit; null removes the budget"
+    )
+
+
 class VerifyOut(_Model):
     ok: bool
     checks: list[str]

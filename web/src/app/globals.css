@@ -1302,6 +1302,13 @@ select {
 
 /* ---------- Narrow screens ---------- */
 
+/* Eight nav links leave room for only the read-only chip below desktop width. */
+@media (max-width: 1180px) {
+  .header-meta .chip:not(:first-child) {
+    display: none;
+  }
+}
+
 @media (max-width: 900px) {
   .kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1533,5 +1540,354 @@ a.alert-row .alert-title {
 
   .shortcuts {
     display: none;
+  }
+}
+
+/* ---------- Shared bits for Subscriptions and Budgets ---------- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.small {
+  font-size: var(--text-sm);
+}
+
+ul.plain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+button.link {
+  height: auto;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+button.link:hover:not(:disabled) {
+  background: none;
+  color: var(--accent-hover);
+}
+
+.filters.inline {
+  margin: 0;
+  flex-wrap: nowrap;
+}
+
+.filters.inline label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.filters.inline select {
+  min-width: 0;
+  height: 32px;
+}
+
+/* ---------- Subscriptions ---------- */
+
+.subs td {
+  vertical-align: middle;
+}
+
+.row-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: auto;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  font-weight: 500;
+  text-align: left;
+}
+
+.row-toggle:hover:not(:disabled) {
+  background: none;
+  color: var(--accent);
+}
+
+.caret {
+  display: inline-block;
+  width: 10px;
+  color: var(--faint);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.row-toggle[aria-expanded="true"] .caret {
+  transform: rotate(90deg);
+}
+
+.sub-tags {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+  margin-left: 16px;
+}
+
+.spark {
+  display: block;
+}
+
+.spark-bar {
+  fill: var(--series-2);
+  opacity: 0.55;
+}
+
+.spark-last {
+  fill: var(--accent);
+}
+
+.change {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.change.up {
+  color: var(--warn);
+}
+
+.change.down {
+  color: var(--good);
+}
+
+.subs tr.open td {
+  border-bottom-color: transparent;
+  background: #fafbfc;
+}
+
+.detail-row td {
+  background: #fafbfc;
+  padding: 0 var(--space-4) var(--space-5) 32px;
+}
+
+.sub-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.table-wrap .sub-detail table {
+  min-width: 0;
+}
+
+.subs td.billed {
+  white-space: nowrap;
+}
+
+.sub-detail .eyebrow {
+  margin-bottom: var(--space-2);
+}
+
+.sub-detail .bridge td {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.sub-side {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+}
+
+.sub-detail .bridge td.op,
+.upcoming td.op {
+  width: 64px;
+  white-space: nowrap;
+}
+
+.cat-bars {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.cat-bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.cat-bars .bar {
+  grid-column: 1 / -1;
+}
+
+/* ---------- Budgets ---------- */
+
+.month-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.month-picker button {
+  width: 36px;
+  padding: 0;
+  font-size: var(--text-md);
+}
+
+.budget {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.budget-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.budget-head .spacer,
+.budget-meta .spacer {
+  flex: 1;
+}
+
+.budget-figure {
+  font-variant-numeric: tabular-nums;
+}
+
+.budget-figure b {
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+
+.budget-bar {
+  position: relative;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--well);
+}
+
+.budget-fill,
+.budget-projected {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--radius-pill);
+  transform-origin: left;
+  animation: grow var(--dur-slower) var(--ease-out) both;
+}
+
+.budget-projected {
+  background: repeating-linear-gradient(135deg, var(--line-strong) 0 3px, transparent 3px 6px);
+}
+
+.budget-pace {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+  border-radius: 1px;
+}
+
+.pace-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.budget-pace-key {
+  display: inline-block;
+  width: 2px;
+  height: 12px;
+  background: var(--ink);
+  border-radius: 1px;
+}
+
+.budget-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.budget-meta b {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.budget-meta .over {
+  color: var(--bad);
+  font-weight: 500;
+}
+
+.budget-vendors {
+  color: var(--faint);
+  font-size: var(--text-sm);
+}
+
+.limit-editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.budget .limit-editor {
+  justify-content: flex-start;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.limit-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.limit-input:focus-within {
+  box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--accent-soft);
+}
+
+.limit-input input {
+  width: 110px;
+  height: 34px;
+  padding: 0;
+  box-shadow: none;
+  background: none;
+  text-align: right;
+}
+
+.limit-input input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.limit-input input[aria-invalid="true"] {
+  color: var(--bad);
+}
+
+@media (max-width: 900px) {
+  .sub-detail {
+    grid-template-columns: 1fr;
   }
 }

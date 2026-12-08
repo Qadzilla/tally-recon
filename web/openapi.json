@@ -1357,6 +1357,242 @@
         }
       }
     },
+    "/v1/subscriptions": {
+      "get": {
+        "summary": "Subscriptions",
+        "description": "Recurring monthly charges: cost per month and year, next charge, price changes.",
+        "operationId": "subscriptions_v1_subscriptions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_SubscriptionsFacts_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/budgets": {
+      "get": {
+        "summary": "Budgets",
+        "description": "Spend by category this month against the monthly limits in budgets.yaml.",
+        "operationId": "budgets_v1_budgets_get",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "YYYY-MM; the latest month by default",
+              "title": "Month"
+            },
+            "description": "YYYY-MM; the latest month by default"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_BudgetsFacts_"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      },
+      "post": {
+        "summary": "Update Budget",
+        "description": "Set or remove one category's monthly limit (in the workspace, never in Rho).",
+        "operationId": "update_budget_v1_budgets_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BudgetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_BudgetsFacts_"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
     "/v1/brief": {
       "get": {
         "summary": "Brief",
@@ -2029,6 +2265,148 @@
         ],
         "title": "BriefOut"
       },
+      "BudgetRequest": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "title": "Category",
+            "description": "A spending category"
+          },
+          "monthly_cents": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Cents",
+            "description": "The monthly limit; null removes the budget"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "category"
+        ],
+        "title": "BudgetRequest"
+      },
+      "BudgetsFacts": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version",
+            "default": "1.0"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "month": {
+            "type": "string",
+            "title": "Month",
+            "description": "YYYY-MM"
+          },
+          "month_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Month Start"
+          },
+          "month_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Month End"
+          },
+          "days_in_month": {
+            "type": "integer",
+            "title": "Days In Month"
+          },
+          "days_elapsed": {
+            "type": "integer",
+            "title": "Days Elapsed"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete",
+            "description": "False for the month of the latest transaction"
+          },
+          "months": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Months",
+            "description": "Months that can be shown, newest first"
+          },
+          "limit_cents": {
+            "type": "integer",
+            "title": "Limit Cents",
+            "description": "Sum of the limits"
+          },
+          "budgeted_spent_cents": {
+            "type": "integer",
+            "title": "Budgeted Spent Cents",
+            "description": "Spend in categories with a budget"
+          },
+          "total_spent_cents": {
+            "type": "integer",
+            "title": "Total Spent Cents",
+            "description": "Spend in all categories"
+          },
+          "over_count": {
+            "type": "integer",
+            "title": "Over Count"
+          },
+          "at_risk_count": {
+            "type": "integer",
+            "title": "At Risk Count"
+          },
+          "budgets": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryBudget"
+            },
+            "type": "array",
+            "title": "Budgets",
+            "description": "Most used first"
+          },
+          "unbudgeted": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryBudget"
+            },
+            "type": "array",
+            "title": "Unbudgeted",
+            "description": "Largest spend first"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "currency",
+          "as_of",
+          "month",
+          "month_start",
+          "month_end",
+          "days_in_month",
+          "days_elapsed",
+          "complete",
+          "months",
+          "limit_cents",
+          "budgeted_spent_cents",
+          "total_spent_cents",
+          "over_count",
+          "at_risk_count",
+          "budgets",
+          "unbudgeted"
+        ],
+        "title": "BudgetsFacts"
+      },
       "Burn": {
         "properties": {
           "method": {
@@ -2069,6 +2447,115 @@
           "gross_burn_cents"
         ],
         "title": "Burn"
+      },
+      "CategoryBudget": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "limit_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit Cents",
+            "description": "Null for a category with no budget"
+          },
+          "spent_cents": {
+            "type": "integer",
+            "title": "Spent Cents",
+            "description": "Positive"
+          },
+          "remaining_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remaining Cents",
+            "description": "Negative once over"
+          },
+          "used_bps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Used Bps",
+            "description": "Spend as basis points of the limit"
+          },
+          "expected_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Cents",
+            "description": "Spend by now at an even pace"
+          },
+          "projected_cents": {
+            "type": "integer",
+            "title": "Projected Cents",
+            "description": "Expected month-end spend"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "over, at_risk, on_track or unbudgeted"
+          },
+          "average_cents": {
+            "type": "integer",
+            "title": "Average Cents",
+            "description": "Average of the three previous full months"
+          },
+          "suggested_cents": {
+            "type": "integer",
+            "title": "Suggested Cents",
+            "description": "The average rounded up to a whole $100"
+          },
+          "transaction_count": {
+            "type": "integer",
+            "title": "Transaction Count"
+          },
+          "top_vendors": {
+            "items": {
+              "$ref": "#/components/schemas/VendorSpend"
+            },
+            "type": "array",
+            "title": "Top Vendors"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "category",
+          "limit_cents",
+          "spent_cents",
+          "remaining_cents",
+          "used_bps",
+          "expected_cents",
+          "projected_cents",
+          "status",
+          "average_cents",
+          "suggested_cents",
+          "transaction_count",
+          "top_vendors"
+        ],
+        "title": "CategoryBudget"
       },
       "CurrencyTotals": {
         "properties": {
@@ -2269,6 +2756,35 @@
         ],
         "title": "Envelope[BriefOut]"
       },
+      "Envelope_BudgetsFacts_": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version",
+            "default": "1.0"
+          },
+          "data": {
+            "$ref": "#/components/schemas/BudgetsFacts"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[BudgetsFacts]"
+      },
       "Envelope_DecisionResult_": {
         "properties": {
           "schema_version": {
@@ -2355,6 +2871,35 @@
           "data"
         ],
         "title": "Envelope[ReconSummary]"
+      },
+      "Envelope_SubscriptionsFacts_": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version",
+            "default": "1.0"
+          },
+          "data": {
+            "$ref": "#/components/schemas/SubscriptionsFacts"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[SubscriptionsFacts]"
       },
       "Envelope_TodayFacts_": {
         "properties": {
@@ -2652,6 +3197,42 @@
         ],
         "title": "MatchStatus"
       },
+      "MonthlyCharge": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "title": "Month",
+            "description": "YYYY-MM"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date",
+            "description": "Date of the month's last on-cycle charge"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "title": "Amount Cents",
+            "description": "On-cycle total for the month, positive"
+          },
+          "transaction_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Transaction Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "month",
+          "date",
+          "amount_cents",
+          "transaction_ids"
+        ],
+        "title": "MonthlyCharge"
+      },
       "NewTransaction": {
         "properties": {
           "id": {
@@ -2697,6 +3278,31 @@
           "category"
         ],
         "title": "NewTransaction"
+      },
+      "OneOffCharge": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "title": "Amount Cents"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "amount_cents"
+        ],
+        "title": "OneOffCharge"
       },
       "Page_Alert_": {
         "properties": {
@@ -2964,6 +3570,36 @@
           "end"
         ],
         "title": "Period"
+      },
+      "PriceChange": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "title": "Month"
+          },
+          "previous_cents": {
+            "type": "integer",
+            "title": "Previous Cents"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "title": "Amount Cents"
+          },
+          "change_bps": {
+            "type": "integer",
+            "title": "Change Bps",
+            "description": "Signed change in basis points"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "month",
+          "previous_cents",
+          "amount_cents",
+          "change_bps"
+        ],
+        "title": "PriceChange"
       },
       "ReconStatus": {
         "properties": {
@@ -3258,6 +3894,216 @@
           "totals"
         ],
         "title": "SourceSummary"
+      },
+      "Subscription": {
+        "properties": {
+          "vendor": {
+            "type": "string",
+            "title": "Vendor"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "active or stopped"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "fixed or variable"
+          },
+          "billing_day": {
+            "type": "integer",
+            "title": "Billing Day"
+          },
+          "first_charged": {
+            "type": "string",
+            "format": "date",
+            "title": "First Charged"
+          },
+          "last_charged": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Charged"
+          },
+          "next_expected": {
+            "type": "string",
+            "format": "date",
+            "title": "Next Expected"
+          },
+          "months": {
+            "type": "integer",
+            "title": "Months",
+            "description": "Months with an on-cycle charge"
+          },
+          "monthly_cents": {
+            "type": "integer",
+            "title": "Monthly Cents",
+            "description": "Latest month's on-cycle total"
+          },
+          "annual_cents": {
+            "type": "integer",
+            "title": "Annual Cents"
+          },
+          "year_ago_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year Ago Cents",
+            "description": "Monthly amount twelve months earlier"
+          },
+          "change_bps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Bps",
+            "description": "Change since the oldest month shown"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/MonthlyCharge"
+            },
+            "type": "array",
+            "title": "History",
+            "description": "Up to the last 12 months, oldest first"
+          },
+          "price_changes": {
+            "items": {
+              "$ref": "#/components/schemas/PriceChange"
+            },
+            "type": "array",
+            "title": "Price Changes",
+            "description": "Amount changes, newest first"
+          },
+          "one_off": {
+            "items": {
+              "$ref": "#/components/schemas/OneOffCharge"
+            },
+            "type": "array",
+            "title": "One Off"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "vendor",
+          "category",
+          "currency",
+          "status",
+          "kind",
+          "billing_day",
+          "first_charged",
+          "last_charged",
+          "next_expected",
+          "months",
+          "monthly_cents",
+          "annual_cents",
+          "year_ago_cents",
+          "change_bps",
+          "history",
+          "price_changes",
+          "one_off"
+        ],
+        "title": "Subscription"
+      },
+      "SubscriptionsFacts": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version",
+            "default": "1.0"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "description": "Totals cover subscriptions in this currency"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "active_count": {
+            "type": "integer",
+            "title": "Active Count"
+          },
+          "monthly_cents": {
+            "type": "integer",
+            "title": "Monthly Cents"
+          },
+          "annual_cents": {
+            "type": "integer",
+            "title": "Annual Cents"
+          },
+          "upcoming_days": {
+            "type": "integer",
+            "title": "Upcoming Days",
+            "default": 30
+          },
+          "upcoming_cents": {
+            "type": "integer",
+            "title": "Upcoming Cents"
+          },
+          "upcoming": {
+            "items": {
+              "$ref": "#/components/schemas/Upcoming"
+            },
+            "type": "array",
+            "title": "Upcoming"
+          },
+          "changed_count": {
+            "type": "integer",
+            "title": "Changed Count",
+            "description": "Active subscriptions whose price changed in 90 days"
+          },
+          "subscriptions": {
+            "items": {
+              "$ref": "#/components/schemas/Subscription"
+            },
+            "type": "array",
+            "title": "Subscriptions",
+            "description": "Active, largest monthly amount first"
+          },
+          "stopped": {
+            "items": {
+              "$ref": "#/components/schemas/Subscription"
+            },
+            "type": "array",
+            "title": "Stopped"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "currency",
+          "as_of",
+          "active_count",
+          "monthly_cents",
+          "annual_cents",
+          "upcoming_cents",
+          "upcoming",
+          "changed_count",
+          "subscriptions",
+          "stopped"
+        ],
+        "title": "SubscriptionsFacts"
       },
       "Tier": {
         "type": "string",
@@ -3629,6 +4475,36 @@
           "detail"
         ],
         "title": "UnmatchedRecord"
+      },
+      "Upcoming": {
+        "properties": {
+          "vendor": {
+            "type": "string",
+            "title": "Vendor"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "title": "Amount Cents"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "vendor",
+          "date",
+          "amount_cents",
+          "kind"
+        ],
+        "title": "Upcoming"
       },
       "VendorSpend": {
         "properties": {

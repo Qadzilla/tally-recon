@@ -159,7 +159,9 @@ runs offline with the same figures ([ADR 0006](docs/adr/0006-offline-mode.md)).
   at `/docs` ([ADR 0007](docs/adr/0007-pagination-and-versioning.md)).
 - **Dashboard**: `web/`, Next.js. A Today page (cash, runway, what needs you, what is new
   since your last visit), then pages for reconciliation, review (keyboard-driven: `j`/`k`,
-  `a`/`r`, `n`), alerts, brief and ask.
+  `a`/`r`, `n`), alerts, subscriptions (every monthly charge, its yearly cost, next date
+  and price history), budgets (monthly limits by category with pace, set from the page or
+  in `.tally/budgets.yaml`), brief and ask.
   Types are generated from the API's OpenAPI schema.
 
 ```bash

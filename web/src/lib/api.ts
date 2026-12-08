@@ -7,6 +7,10 @@ export type ReconSummary = Schemas["ReconSummary"];
 export type Health = Schemas["Health"];
 export type BriefOut = Schemas["BriefOut"];
 export type TodayFacts = Schemas["TodayFacts"];
+export type SubscriptionsFacts = Schemas["SubscriptionsFacts"];
+export type Subscription = Schemas["Subscription"];
+export type BudgetsFacts = Schemas["BudgetsFacts"];
+export type CategoryBudget = Schemas["CategoryBudget"];
 export type AnswerOut = Schemas["AnswerOut"];
 export type DecisionResult = Schemas["DecisionResult"];
 export type UnmatchedBank = Schemas["UnmatchedBank"];
@@ -105,6 +109,10 @@ export const api = {
   alerts: (cursor?: string | null, type?: string, severity?: string) =>
     get<Page<Alert>>("/v1/alerts", { cursor, type, severity, limit: 25 }),
   today: (since?: string | null) => get<Envelope<TodayFacts>>("/v1/today", { since }),
+  subscriptions: () => get<Envelope<SubscriptionsFacts>>("/v1/subscriptions"),
+  budgets: (month?: string | null) => get<Envelope<BudgetsFacts>>("/v1/budgets", { month }),
+  setBudget: (category: string, monthlyCents: number | null) =>
+    post<Envelope<BudgetsFacts>>("/v1/budgets", { category, monthly_cents: monthlyCents }),
   brief: () => get<Envelope<BriefOut>>("/v1/brief"),
   ask: (question: string) => post<Envelope<AnswerOut>>("/v1/ask", { question }),
 };

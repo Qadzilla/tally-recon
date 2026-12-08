@@ -276,3 +276,49 @@ def test_today_watermark_round_trip(client: TestClient) -> None:
 def test_today_rejects_a_malformed_since(client: TestClient) -> None:
     response = client.get("/v1/today", params={"since": "yesterday-ish"})
     assert response.status_code == 422
+
+
+def test_subscriptions(client: TestClient) -> None:
+    data = ok(client, "/v1/subscriptions")["data"]
+    subs = data["subscriptions"]
+    assert data["active_count"] == len(subs) > 0
+    usd = [s for s in subs if s["currency"] == data["currency"]]
+    assert data["monthly_cents"] == sum(s["monthly_cents"] for s in usd)
+    assert data["annual_cents"] == 12 * data["monthly_cents"]
+    assert all(s["next_expected"] > data["as_of"] for s in subs)
+    assert [s["monthly_cents"] for s in subs] == sorted((s["monthly_cents"] for s in subs),
+                                                        reverse=True)  # fmt: skip
+    # Daily ad spend is recurring but not a subscription.
+    assert "Google Ads" not in {s["vendor"] for s in subs}
+
+
+def test_budgets_read_and_set(client: TestClient, writable: TestClient) -> None:
+    data = ok(client, "/v1/budgets")["data"]
+    assert data["month"] == data["months"][0]
+    assert data["budgets"], "the demo workspace ships with budgets"
+    assert data["limit_cents"] == sum(b["limit_cents"] for b in data["budgets"])
+    earlier = ok(client, "/v1/budgets", month=data["months"][1])["data"]
+    assert earlier["complete"] is True
+
+    category = data["unbudgeted"][0]["category"]
+    response = writable.post("/v1/budgets", json={"category": category, "monthly_cents": 123400})
+    assert response.status_code == 200, response.text
+    row = next(b for b in response.json()["data"]["budgets"] if b["category"] == category)
+    assert row["limit_cents"] == 123400
+    response = writable.post("/v1/budgets", json={"category": category, "monthly_cents": None})
+    assert category in {b["category"] for b in response.json()["data"]["unbudgeted"]}
+    events = writable.get("/v1/audit/verify").json()["data"]
+    assert events["ok"] is True, events
+
+    error(writable.post("/v1/budgets", json={"category": "Money in", "monthly_cents": 100}),
+          422, "invalid_budget")  # fmt: skip
+    assert writable.post("/v1/budgets", json={"category": "Travel", "monthly_cents": 0}
+                         ).status_code == 422  # fmt: skip
+    error(client.get("/v1/budgets", params={"month": "1999-01"}), 422, "invalid_budget")
+    assert client.get("/v1/budgets", params={"month": "June"}).status_code == 422
+
+
+def test_read_only_refuses_budget_changes(demo_root: Path) -> None:
+    client = TestClient(create_app(demo_root, provider=OfflineProvider(), read_only=True))
+    error(client.post("/v1/budgets", json={"category": "Travel", "monthly_cents": 100}),
+          403, "read_only")  # fmt: skip

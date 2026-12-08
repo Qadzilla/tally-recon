@@ -11,6 +11,8 @@ const LINKS = [
   { href: "/reconciliation", label: "Reconciliation" },
   { href: "/review", label: "Review" },
   { href: "/alerts", label: "Alerts" },
+  { href: "/subscriptions", label: "Subscriptions" },
+  { href: "/budgets", label: "Budgets" },
   { href: "/brief", label: "Brief" },
   { href: "/ask", label: "Ask" },
 ];

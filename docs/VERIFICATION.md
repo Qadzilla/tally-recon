@@ -96,7 +96,10 @@ the demo API image.
 | --- | --- |
 | MCP server tools are read-only, over stdio | `tests/mcp_server/test_mcp.py::test_tools_are_listed_and_annotated_read_only`, `::test_stdio_server_process` (hashes every workspace file before and after) |
 | HTTP API: `/v1`, cursor pagination, OpenAPI schema | `tests/api/test_api.py::test_cursor_pagination_walks_every_item_once`, `::test_cursor_errors`, `::test_stale_cursor_after_a_new_run`, `::test_openapi_file_is_current` |
-| Dashboard pages; types generated from the OpenAPI schema | `cd web && pnpm e2e` (all six pages, and the review queue by keyboard), `cd web && pnpm check:api` |
+| Dashboard pages; types generated from the OpenAPI schema | `cd web && pnpm e2e` (all eight pages, the review queue by keyboard, and setting, changing and removing a budget), `cd web && pnpm check:api` |
+| Subscriptions: a monthly billing day with few off-cycle charges; daily, weekly and twice-monthly spend is excluded | `tests/insights/test_subscriptions.py::test_weekly_and_daily_spend_is_not_a_subscription`, `::test_two_charges_on_the_billing_day_add_up_and_off_cycle_charges_are_one_off`, `::test_a_charge_a_few_days_late_stays_in_its_month`, `::test_an_overdue_subscription_is_stopped`, `tests/api/test_api.py::test_subscriptions` |
+| Budgets: pending spend counts, refunds and transfers do not; the projection uses the 3-month average for the days left | `tests/insights/test_budgets.py::test_month_to_date_spend_pace_and_projection`, `::test_projection_past_the_limit_is_at_risk`, `::test_a_past_month_is_complete` |
+| Budget limits change only the workspace, are audited, and are refused read-only | `tests/insights/test_budgets.py::test_set_budget_writes_the_file_and_the_audit_log`, `::test_invalid_budgets_are_refused`, `tests/api/test_api.py::test_budgets_read_and_set`, `::test_read_only_refuses_budget_changes` |
 | Today: "since your last visit" uses a watermark, so nothing is shown twice or skipped | `tests/insights/test_today.py::test_watermark_round_trip_shows_nothing_new`, `::test_since_is_strictly_after_the_watermark`, `::test_only_alerts_citing_a_new_transaction_are_new`, `tests/api/test_api.py::test_today_watermark_round_trip` |
 
 ### Safety

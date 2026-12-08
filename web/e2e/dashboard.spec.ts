@@ -93,6 +93,63 @@ test("alerts can be filtered by severity", async ({ page }) => {
   await page.screenshot({ path: join(SHOTS, "alerts.png"), animations: "disabled" });
 });
 
+test("subscriptions lists monthly charges with their yearly cost and history", async ({ page }) => {
+  await page.goto("/subscriptions");
+  await expect(page.getByRole("heading", { name: "Subscriptions", level: 1 })).toBeVisible();
+  const facts = (await (await page.request.get(`${API}/v1/subscriptions`)).json()).data;
+  const list = page.getByTestId("subscriptions");
+  await expect(list.getByRole("heading", { name: `All subscriptions (${facts.active_count})` })).toBeVisible();
+  const top = facts.subscriptions[0];
+  const toggle = list.getByRole("button", { name: top.vendor, exact: true });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await page.screenshot({ path: join(SHOTS, "subscriptions.png"), animations: "disabled" });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(list.getByText("Monthly charges")).toBeVisible();
+  await expect(list.getByText(top.history.at(-1).transaction_ids[0])).toBeVisible();
+  await list.getByLabel("Show").selectOption("fixed");
+  const fixed = facts.subscriptions.filter((s: { kind: string }) => s.kind === "fixed").length;
+  await expect(list.getByRole("heading", { name: `All subscriptions (${fixed})` })).toBeVisible();
+});
+
+test("budgets track the month and a limit can be set, changed and removed", async ({ page }) => {
+  await page.goto("/budgets");
+  await expect(page.getByRole("heading", { name: "Budgets", level: 1 })).toBeVisible();
+  const before = (await (await page.request.get(`${API}/v1/budgets`)).json()).data;
+  await expect(page.getByTestId("budgets").getByRole("heading", { name: `Your budgets (${before.budgets.length})` })).toBeVisible();
+  await page.screenshot({ path: join(SHOTS, "budgets.png"), animations: "disabled" });
+
+  // Set a limit on the first category without one, typing it the way a person would.
+  const category = before.unbudgeted[0].category as string;
+  const unbudgeted = page.getByTestId("unbudgeted");
+  await unbudgeted.getByRole("row", { name: new RegExp(category) }).getByRole("button", { name: /^Set / }).click();
+  const input = page.getByLabel(`Monthly limit for ${category}`);
+  await expect(input).toBeFocused();
+  await input.fill("12,34");
+  await expect(page.getByRole("button", { name: "Save" })).toBeDisabled();
+  await input.fill("$1,234,567.89");
+  await page.getByRole("button", { name: "Save" }).click();
+  const row = page.getByTestId(`budget-${category}`);
+  await expect(row).toContainText("of $1,234,567.89");
+  const saved = (await (await page.request.get(`${API}/v1/budgets`)).json()).data;
+  expect(saved.budgets.find((b: { category: string }) => b.category === category).limit_cents).toBe(123456789);
+
+  // Change it, then remove it.
+  await row.getByRole("button", { name: "Edit limit" }).click();
+  await page.getByLabel(`Monthly limit for ${category}`).fill("2000");
+  await page.keyboard.press("Enter");
+  await expect(row).toContainText("of $2,000.00");
+  await row.getByRole("button", { name: "Edit limit" }).click();
+  await row.getByRole("button", { name: "Remove" }).click();
+  await expect(page.getByTestId(`budget-${category}`)).toHaveCount(0);
+  await expect(unbudgeted.getByRole("row", { name: new RegExp(category) })).toBeVisible();
+
+  // Earlier months are complete: no pace marker.
+  await page.getByRole("button", { name: "Previous month" }).click();
+  await expect(page.getByText("a full month")).toBeVisible();
+  await expect(page.locator(".budget-pace")).toHaveCount(0);
+});
+
 test("weekly brief renders computed figures", async ({ page }) => {
   await page.goto("/brief");
   const brief = page.getByTestId("brief");

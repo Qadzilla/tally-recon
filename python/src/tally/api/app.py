@@ -2,8 +2,8 @@
 
 Every response is an envelope ``{schema_version, data, next_cursor}``; list endpoints
 add ``total``. Errors are ``{schema_version, error: {code, message}}``. The only writes
-are review decisions, which change the local workspace (never Rho) and are refused when
-the server runs read-only, as the hosted demo does.
+are review decisions and budget limits, which change the local workspace (never Rho) and
+are refused when the server runs read-only, as the hosted demo does.
 
 Run with ``tally serve``. For hosting, ``app_from_env`` builds the app from environment
 variables (see docs/deploy.md).
@@ -33,6 +33,7 @@ from tally.api.schemas import (
     AnswerOut,
     AskRequest,
     BriefOut,
+    BudgetRequest,
     DecisionRequest,
     DecisionResult,
     Envelope,
@@ -46,7 +47,16 @@ from tally.api.schemas import (
 )
 from tally.demo import create_demo
 from tally.insights.alerts import Alert, detect_alerts
+from tally.insights.budgets import (
+    BUDGETS_FILE,
+    BudgetError,
+    BudgetsFacts,
+    compute_budgets,
+    load_budgets,
+    set_budget,
+)
 from tally.insights.metrics import compute_brief
+from tally.insights.subscriptions import SubscriptionsFacts, compute_subscriptions, main_currency
 from tally.insights.today import TodayFacts, compute_today
 from tally.reconcile.decisions import Decision, DecisionError, Verdict, latest
 from tally.reconcile.model import Match, MatchStatus, ReconReport, UnmatchedBank, UnmatchedRecord
@@ -285,6 +295,43 @@ def create_app(  # noqa: PLR0915 - the routes are closures over one reader
     ) -> Envelope[TodayFacts]:
         """Cash, this week, what needs a decision and what is new since the last visit."""
         return Envelope[TodayFacts](data=compute_today(reader.data(), since))
+
+    @v1.get("/subscriptions")
+    def subscriptions() -> Envelope[SubscriptionsFacts]:
+        """Recurring monthly charges: cost per month and year, next charge, price changes."""
+        return Envelope[SubscriptionsFacts](data=compute_subscriptions(reader.data()))
+
+    def budgets_for(month: str | None) -> BudgetsFacts:
+        data = reader.data()
+        currency = main_currency(data)
+        try:
+            limits = load_budgets(reader.ws.dir / BUDGETS_FILE, currency)
+            return compute_budgets(data, limits, currency, month)
+        except BudgetError as exc:
+            raise ApiError(422, "invalid_budget", str(exc)) from None
+
+    @v1.get("/budgets")
+    def budgets(
+        month: Annotated[
+            str | None,
+            Query(pattern=r"^\d{4}-\d{2}$", description="YYYY-MM; the latest month by default"),
+        ] = None,
+    ) -> Envelope[BudgetsFacts]:
+        """Spend by category this month against the monthly limits in budgets.yaml."""
+        return Envelope[BudgetsFacts](data=budgets_for(month))
+
+    @v1.post("/budgets")
+    def update_budget(body: BudgetRequest) -> Envelope[BudgetsFacts]:
+        """Set or remove one category's monthly limit (in the workspace, never in Rho)."""
+        if read_only:
+            raise ApiError(403, "read_only", "this server is read-only; budgets cannot be changed")
+        currency = main_currency(reader.data())
+        with write_lock:
+            try:
+                set_budget(reader.ws, body.category, body.monthly_cents, currency)
+            except BudgetError as exc:
+                raise ApiError(422, "invalid_budget", str(exc)) from None
+        return Envelope[BudgetsFacts](data=budgets_for(None))
 
     @v1.get("/brief")
     def brief() -> Envelope[BriefOut]:
