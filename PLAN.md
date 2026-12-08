@@ -377,6 +377,25 @@ Next.js App Router, TypeScript strict. Pages: reconciliation (landing), review, 
 brief, ask. Types generated from the API schema. Vitest unit tests; Playwright e2e
 against the API on fixtures; Playwright screenshots for the README.
 
+Review notes (phase 14):
+
+- Built `web/` with Next.js 16 (App Router), React 19, TypeScript strict
+  (`noUncheckedIndexedAccess` on). Pages: reconciliation (landing: coverage, per-source
+  balancing bridge, unmatched lists), review (accept/reject with notes, disabled when
+  the API is read-only), alerts (type and severity filters), brief, ask (citations as
+  chips, refusals marked).
+- Types come from `web/openapi.json` via openapi-typescript; `pnpm check:api` fails when
+  the generated file is stale (checked by hand: exit 0 when current, 1 after an edit).
+- Money is formatted from integer cents with integer arithmetic; non-integers throw.
+  The brief's Markdown is rendered to React elements by a small renderer, never as HTML.
+- ESLint (next core-web-vitals + typescript) flagged the first data hooks for calling
+  setState inside effects; they were rewritten with request-keyed state and
+  `useEffectEvent` rather than suppressing the rule.
+- Vitest: 18 tests (formatting, API client errors and schema check, Markdown and
+  citations, review card). Playwright: 5 tests against a real `tally serve --demo`
+  (offline AI) and a production build; they also write docs/screenshots/*.png.
+- Node 22 is required (vitest 5); `.nvmrc` pins it.
+
 ## Phase 15: Deployment
 
 Hosted demo on sandbox fixtures in offline AI mode. Neither the Vercel nor the Railway

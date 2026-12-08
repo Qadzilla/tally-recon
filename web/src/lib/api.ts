@@ -1,0 +1,108 @@
+import type { components } from "./api-types";
+
+export type Schemas = components["schemas"];
+export type Match = Schemas["Match"];
+export type Alert = Schemas["Alert"];
+export type ReconSummary = Schemas["ReconSummary"];
+export type Health = Schemas["Health"];
+export type BriefOut = Schemas["BriefOut"];
+export type AnswerOut = Schemas["AnswerOut"];
+export type DecisionResult = Schemas["DecisionResult"];
+export type UnmatchedBank = Schemas["UnmatchedBank"];
+export type UnmatchedRecord = Schemas["UnmatchedRecord"];
+
+export interface Page<T> {
+  schema_version: string;
+  data: T[];
+  next_cursor: string | null;
+  total: number;
+}
+
+export interface Envelope<T> {
+  schema_version: string;
+  data: T;
+  next_cursor?: string | null;
+}
+
+export const SCHEMA_MAJOR = "1";
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+export function apiBase(): string {
+  return (process.env.NEXT_PUBLIC_TALLY_API ?? "http://127.0.0.1:8000").replace(/\/+$/, "");
+}
+
+type Params = Record<string, string | number | null | undefined>;
+
+export function buildUrl(base: string, path: string, params: Params = {}): string {
+  const url = new URL(base + path);
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== "") {
+      url.searchParams.set(key, String(value));
+    }
+  }
+  return url.toString();
+}
+
+async function parse<T>(response: Response): Promise<T> {
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch {
+    throw new ApiError(response.status, "bad_response", `The API returned ${response.status} without JSON.`);
+  }
+  if (!response.ok) {
+    const error = (body as { error?: { code?: string; message?: string } }).error;
+    const detail = (body as { detail?: unknown }).detail;
+    throw new ApiError(
+      response.status,
+      error?.code ?? "http_error",
+      error?.message ?? (typeof detail === "string" ? detail : `Request failed with ${response.status}.`),
+    );
+  }
+  const version = (body as { schema_version?: string }).schema_version ?? "";
+  if (version.split(".")[0] !== SCHEMA_MAJOR) {
+    throw new ApiError(response.status, "schema_version", `Unsupported API schema version "${version}".`);
+  }
+  return body as T;
+}
+
+export async function get<T>(path: string, params?: Params, fetcher: typeof fetch = fetch): Promise<T> {
+  const response = await fetcher(buildUrl(apiBase(), path, params), { cache: "no-store" });
+  return parse<T>(response);
+}
+
+export async function post<T>(path: string, body: unknown, fetcher: typeof fetch = fetch): Promise<T> {
+  const response = await fetcher(buildUrl(apiBase(), path), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return parse<T>(response);
+}
+
+export const api = {
+  health: () => get<Envelope<Health>>("/v1/health"),
+  reconciliation: () => get<Envelope<ReconSummary>>("/v1/reconciliation"),
+  unmatchedBank: (cursor?: string | null, source?: string) =>
+    get<Page<UnmatchedBank>>("/v1/reconciliation/unmatched-bank", { cursor, source, limit: 25 }),
+  unmatchedRecords: (cursor?: string | null, source?: string) =>
+    get<Page<UnmatchedRecord>>("/v1/reconciliation/unmatched-records", { cursor, source, limit: 25 }),
+  review: (cursor?: string | null, source?: string) =>
+    get<Page<Match>>("/v1/review", { cursor, source, limit: 20 }),
+  decide: (matchId: string, verdict: "accept" | "reject", note: string) =>
+    post<Envelope<DecisionResult>>(`/v1/review/${encodeURIComponent(matchId)}/${verdict}`, { note }),
+  alerts: (cursor?: string | null, type?: string, severity?: string) =>
+    get<Page<Alert>>("/v1/alerts", { cursor, type, severity, limit: 25 }),
+  brief: () => get<Envelope<BriefOut>>("/v1/brief"),
+  ask: (question: string) => post<Envelope<AnswerOut>>("/v1/ask", { question }),
+};
