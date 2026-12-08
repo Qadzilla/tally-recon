@@ -267,3 +267,12 @@ def test_parse_retry_after() -> None:
     assert _parse_retry_after("-1") is None
     assert _parse_retry_after("Wed, 21 Oct 2015 07:28:00 GMT") is None
     assert _parse_retry_after(None) is None
+
+
+def test_client_token_is_redacted_from_tally_logs(caplog: pytest.LogCaptureFixture) -> None:
+    """A token in a shape no pattern knows is still redacted once a client holds it."""
+    odd = "custom-format-token-7f3e9a1b2c"
+    unused = httpx.MockTransport(lambda _r: httpx.Response(500))
+    with RhoClient(Token(odd), transport=unused), caplog.at_level(logging.INFO, logger="tally.rho"):
+        logging.getLogger("tally.rho").warning("echoed %s", odd)
+    assert odd not in caplog.text

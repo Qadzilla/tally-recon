@@ -19,7 +19,6 @@ both paths.
 from __future__ import annotations
 
 import json
-import logging
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -32,8 +31,9 @@ from tally.ai.provider import LLMProvider, LLMRequest, ProviderError
 from tally.ai.tools import TOOL_SPECS, QAData, ToolError, run_tool
 from tally.ai.validators import FactIndex, cited_ids, validate_text
 from tally.models.money import format_minor_units
+from tally.rho.redact import redacting_logger
 
-log = logging.getLogger("tally.ai")
+log = redacting_logger("tally.ai")
 REFUSAL = "I can't answer that from the data"
 MAX_TOOL_TURNS = 8
 MAX_CITED = 5

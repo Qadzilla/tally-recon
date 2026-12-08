@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { Badge, ErrorBox, Loading, Stat } from "@/components/status";
 import { api, type ReconSummary, type UnmatchedBank, type UnmatchedRecord } from "@/lib/api";
-import { formatCents, formatCount, label } from "@/lib/format";
+import { formatMoney, formatCount, label } from "@/lib/format";
 import { useApi } from "@/lib/use-api";
 import { usePaged } from "@/lib/use-paged";
 
@@ -16,13 +16,13 @@ function Bridge({ source }: { source: Source }) {
       {source.totals.map((t) => (
         <table key={t.currency} className="bridge" aria-label={`${source.name} totals ${t.currency}`}>
           <tbody>
-            <tr><td>Book records</td><td className="num">{formatCents(t.records_total, t.currency)}</td></tr>
-            <tr><td>Remove unmatched records</td><td className="num">{formatCents(-t.records_unmatched, t.currency)}</td></tr>
-            <tr><td>Add match differences</td><td className="num">{formatCents(t.matched_difference, t.currency)}</td></tr>
-            <tr><td>Add unmatched bank</td><td className="num">{formatCents(t.bank_unmatched, t.currency)}</td></tr>
+            <tr><td>Book records</td><td className="num">{formatMoney(t.records_total, t.currency)}</td></tr>
+            <tr><td>Remove unmatched records</td><td className="num">{formatMoney(-t.records_unmatched, t.currency)}</td></tr>
+            <tr><td>Add match differences</td><td className="num">{formatMoney(t.matched_difference, t.currency)}</td></tr>
+            <tr><td>Add unmatched bank</td><td className="num">{formatMoney(t.bank_unmatched, t.currency)}</td></tr>
             <tr className="total">
               <td>= Bank covered {t.balanced ? <Badge tone="good">balanced</Badge> : <Badge tone="bad">does not balance</Badge>}</td>
-              <td className="num">{formatCents(t.bank_covered, t.currency)}</td>
+              <td className="num">{formatMoney(t.bank_covered, t.currency)}</td>
             </tr>
           </tbody>
         </table>
@@ -72,7 +72,7 @@ function UnmatchedBankTable() {
               <tr key={`${u.source}-${u.bank_id}`}>
                 <td>{u.date}</td>
                 <td>{u.counterparty}<div className="ids">{u.bank_id}</div></td>
-                <td className="num">{formatCents(u.amount, u.currency)}</td>
+                <td className="num">{formatMoney(u.amount, u.currency)}</td>
                 <td>{u.source}</td>
                 <td>{label(u.reason)}: {u.detail}</td>
               </tr>
@@ -101,7 +101,7 @@ function UnmatchedRecordTable() {
               <tr key={`${u.source}-${u.record_id}`}>
                 <td>{u.date}</td>
                 <td>{u.vendor}</td>
-                <td className="num">{formatCents(u.amount, u.currency)}</td>
+                <td className="num">{formatMoney(u.amount, u.currency)}</td>
                 <td className="mono">{u.record_id} (row {u.row})</td>
                 <td>{label(u.reason)}: {u.detail}</td>
               </tr>

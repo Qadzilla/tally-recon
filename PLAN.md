@@ -455,6 +455,49 @@ Review notes (phase 16):
 Fresh clone, follow the quickstart, run every command in `docs/VERIFICATION.md`,
 independent review, fix, repeat.
 
+Review notes (phase 17):
+
+- Fresh clone into an empty directory, Python 3.13 (the development machine used 3.12).
+  The README quickstart (`uv tool install ./python`, `tally demo`) printed exactly the
+  output in the README. `review accept`, `audit verify`, `brief` and `ask` (including a
+  refusal) worked from the installed tool.
+- Every command in `docs/VERIFICATION.md` was run there. All passed except two tests that
+  depended on the Python version: FastAPI's 422 description comes from `HTTPStatus`,
+  whose phrase changed in 3.13 ("Unprocessable Content"), so `web/openapi.json` differed;
+  and `gzip.compress` writes a different OS byte in its header on 3.13, so the bundled
+  snapshot was not rebuilt byte for byte. Fixed by pinning the 422 description in the
+  schema and writing the gzip header explicitly; a test for each. CI runs 3.12 and 3.13.
+- An independent reviewer (a separate agent given the code, not my conclusions) reported
+  seven findings. All were confirmed and fixed, each with a test that fails without the
+  fix:
+  1. Figures could be laundered through tool arguments: the model could pass a number
+     as a tool argument and then cite it as a fact. Tool arguments no longer count as
+     facts, and filter values are checked against the data.
+  2. Cutting lines from the end of the audit log went undetected (the rest of the chain
+     still links). Added `audit.head`; verify also fails when a report exists without a
+     recorded run.
+  3. Review decisions were keyed by ids only; record ids fall back to row numbers, so
+     inserting a CSV row moved an accepted decision to another record. Decisions now
+     carry a content digest and lapse when the items change; deciding on a stale report
+     is refused (API 409).
+  4. Two vendor-scoped trust rules (books name and bank counterparty) could both apply,
+     and the first listed won, contrary to "order never matters". Now every applicable
+     rule must allow the difference; conflicting sides go to review. The order property
+     test now includes such a pair and fails on the old code.
+  5. Validator gaps: currency codes and `US$` before amounts, numbers glued to letters,
+     and some list markers were not checked. Fixed with tests for each shape.
+  6. The dashboard assumed two decimal places for every currency. It now has the same
+     minor-units table as the Python side, and a Python test keeps the two in sync.
+  7. `RedactingFilter` was defined and tested but never installed. Tally's loggers now
+     carry it, and the Rho token and Anthropic key are registered with it.
+  Lower-severity notes also fixed: alert text was always formatted in dollars and a
+  vendor's history mixed currencies; a rejected model brief repeated the rejected
+  figures in its fallback reason; the Claude client could read a different key from the
+  one the provider check saw; the API and MCP server reloaded their data only when the
+  snapshot or report changed, not when `tally.yaml` (timezone) or `category_rules.yaml`
+  did. One note was accepted as is: if the offline template itself fails validation
+  (a bug, never seen), `phrase.py` logs an error and still returns the template.
+
 ## Phase 18: Publish
 
 Public GitHub repository `tally-recon`, green CI, topics, `v0.1.0` release.

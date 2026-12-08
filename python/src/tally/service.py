@@ -1,7 +1,9 @@
 """Shared read access to a workspace for long-running servers (the API and MCP server).
 
 Loading the snapshot and categorizing every transaction takes a moment, so the loaded
-data is kept and reloaded only when the snapshot or the latest report changes on disk.
+data is kept and reloaded only when a file it was built from changes on disk: the
+workspace config (timezone, snapshot path), the category rules, the snapshot or the
+latest report.
 Nothing here writes to the workspace.
 """
 
@@ -20,9 +22,17 @@ from tally.workspace import Workspace, WorkspaceError
 
 @dataclass
 class _Loaded:
-    key: tuple[float, float]
+    key: tuple[tuple[int, int], ...]
     data: QAData
     snapshot_sha256: str
+
+
+def _stamp(path: Path) -> tuple[int, int]:
+    """Modification time and size; (0, 0) for a missing file."""
+    if not path.exists():
+        return (0, 0)
+    stat = path.stat()
+    return (stat.st_mtime_ns, stat.st_size)
 
 
 class WorkspaceReader:
@@ -39,13 +49,14 @@ class WorkspaceReader:
                 raise
             return None
 
-    def _key(self) -> tuple[float, float]:
-        snapshot = self.ws.resolve(self.ws.config().snapshot)
-        report = self.ws.reports_dir / "latest.json"
-        return (
-            snapshot.stat().st_mtime if snapshot.exists() else 0.0,
-            report.stat().st_mtime if report.exists() else 0.0,
+    def _key(self) -> tuple[tuple[int, int], ...]:
+        files = (
+            self.ws.config_path,
+            self.ws.dir / "category_rules.yaml",
+            self.ws.resolve(self.ws.config().snapshot),
+            self.ws.reports_dir / "latest.json",
         )
+        return tuple(_stamp(f) for f in files)
 
     def _load(self) -> _Loaded:
         key = self._key()

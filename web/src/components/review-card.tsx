@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import type { Match } from "@/lib/api";
-import { formatBps, formatCents, label } from "@/lib/format";
+import { formatBps, formatMoney, label } from "@/lib/format";
 
 import { Badge } from "./status";
 
@@ -19,7 +19,7 @@ export function ReviewCard({ match, readOnly, busy, onDecide }: ReviewCardProps)
   return (
     <article className="item" data-testid="review-item" data-match-id={match.id}>
       <div className="item-head">
-        <strong>{formatCents(match.bank_amount, match.currency)}</strong>
+        <strong>{formatMoney(match.bank_amount, match.currency)}</strong>
         <Badge tone="neutral">{match.source}</Badge>
         <Badge tone="neutral">{label(match.tier)}</Badge>
         <span className="muted">{label(match.shape)}</span>
@@ -34,7 +34,7 @@ export function ReviewCard({ match, readOnly, busy, onDecide }: ReviewCardProps)
       </ul>
       <div className="ids">
         match {match.id} · bank {match.bank_ids.join(", ")} · records {match.record_ids.join(", ")} · difference{" "}
-        {formatCents(match.amount_difference, match.currency)}
+        {formatMoney(match.amount_difference, match.currency)}
       </div>
       <div className="actions">
         <input aria-label={`Note for ${match.id}`} placeholder="Note (optional)" value={note}

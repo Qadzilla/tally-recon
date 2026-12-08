@@ -23,6 +23,7 @@ def tx(
     ttype: str = "card_debit",
     status: str = "settled",
     tid: str | None = None,
+    currency: str = "USD",
 ) -> BankTransaction:
     at = dt.datetime(day.year, day.month, day.day, hour, 0, tzinfo=TZ)
     return BankTransaction(
@@ -33,7 +34,7 @@ def tx(
         account_type="credit",
         transaction_type=ttype,
         status=status,
-        amount=Money.of(amount),
+        amount=Money(amount=amount, currency=currency),
         initiated_at=at,
         posted_at=None,
         date=day,
@@ -219,6 +220,24 @@ def test_empty_input_and_default_as_of() -> None:
 def test_round_first_payment_to_a_new_payee() -> None:
     (a,) = run([tx(-600000, d(6, 10), "Solo")], "round_number")
     assert "first payment to this payee" in a.explanation
+
+
+def test_charges_are_compared_and_written_in_their_own_currency() -> None:
+    """A vendor billed in dollars and yen: a yen charge is not a spike against the dollar
+    history (10,000 yen is not 100x $1.00), and amounts are written in yen."""
+    usd = [tx(-100, day) for day in weekdays(5, [4, 11, 18, 25, 26])]
+    yen = [tx(-10000, day, currency="JPY") for day in weekdays(5, [5, 12, 19, 27])]
+    assert run([*usd, *yen, tx(-10000, d(6, 2), currency="JPY")], "amount_spike") == []
+    (spike,) = run([*usd, *yen, tx(-60000, d(6, 2), currency="JPY")], "amount_spike")
+    assert "¥60,000" in spike.title
+    assert "(¥10,000)" in spike.explanation
+    (new,) = run([tx(-2000000, d(6, 2), "Globex", currency="KWD")], "new_vendor")
+    assert "2,000.000 KWD" in new.explanation
+
+
+def test_same_number_in_another_currency_is_not_a_duplicate() -> None:
+    txns = [tx(-5000, d(6, 2)), tx(-5000, d(6, 3), currency="EUR")]
+    assert run(txns, "duplicate_charge") == []
 
 
 def test_failed_transactions_are_ignored() -> None:

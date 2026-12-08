@@ -1,24 +1,32 @@
 import { describe, expect, it } from "vitest";
 
-import { formatBps, formatCents, formatCount, label, shortId } from "./format";
+import { formatBps, formatCount, formatMoney, label, shortId } from "./format";
 
-describe("formatCents", () => {
+describe("formatMoney", () => {
   it("formats integer cents exactly", () => {
-    expect(formatCents(0)).toBe("$0.00");
-    expect(formatCents(5)).toBe("$0.05");
-    expect(formatCents(1104888480)).toBe("$11,048,884.80");
-    expect(formatCents(-26629700)).toBe("-$266,297.00");
-    expect(formatCents(-1)).toBe("-$0.01");
+    expect(formatMoney(0)).toBe("$0.00");
+    expect(formatMoney(5)).toBe("$0.05");
+    expect(formatMoney(1104888480)).toBe("$11,048,884.80");
+    expect(formatMoney(-26629700)).toBe("-$266,297.00");
+    expect(formatMoney(-1)).toBe("-$0.01");
   });
 
   it("uses the currency", () => {
-    expect(formatCents(123456, "EUR")).toBe("€1,234.56");
-    expect(formatCents(123456, "CHF")).toBe("1,234.56 CHF");
+    expect(formatMoney(123456, "EUR")).toBe("€1,234.56");
+    expect(formatMoney(123456, "CHF")).toBe("1,234.56 CHF");
+  });
+
+  it("uses each currency's number of decimal places", () => {
+    expect(formatMoney(123456, "JPY")).toBe("¥123,456");
+    expect(formatMoney(-123456, "KWD")).toBe("-123.456 KWD");
+    expect(formatMoney(5, "BHD")).toBe("0.005 BHD");
+    expect(formatMoney(1500000, "KRW")).toBe("1,500,000 KRW");
+    expect(formatMoney(-1, "USD")).toBe("-$0.01");
   });
 
   it("refuses non-integer amounts instead of rounding them", () => {
-    expect(() => formatCents(10.5)).toThrow(RangeError);
-    expect(() => formatCents(Number.MAX_SAFE_INTEGER + 2)).toThrow(RangeError);
+    expect(() => formatMoney(10.5)).toThrow(RangeError);
+    expect(() => formatMoney(Number.MAX_SAFE_INTEGER + 2)).toThrow(RangeError);
   });
 });
 

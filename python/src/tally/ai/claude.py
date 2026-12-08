@@ -21,7 +21,7 @@ from typing import Any
 import anthropic
 
 from tally.ai.provider import LLMRequest, LLMResponse, ProviderError, ToolCall
-from tally.rho.redact import redact
+from tally.rho.redact import redact, register_secret
 
 DEFAULT_MODEL = "claude-opus-5-5"
 MODEL_ENV = "TALLY_MODEL"
@@ -55,6 +55,8 @@ class ClaudeProvider:
         # Credentials come from the same mapping make_provider() checked, so the decision
         # to use Claude and the key the client sends cannot disagree.
         # None lets the SDK fall back to its own environment lookup.
+        for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
+            register_secret(env.get(name) or "")
         self._client = client or anthropic.Anthropic(
             timeout=REQUEST_TIMEOUT_SECONDS,
             api_key=env.get("ANTHROPIC_API_KEY") or None,

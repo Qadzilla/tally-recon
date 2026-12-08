@@ -19,6 +19,10 @@ Detectors and their rules (thresholds are in :class:`AlertConfig`):
   payee whose previous payments were not round. Medium at $25,000.
 - subscription_price_change: a vendor charged once a month for 3+ months at one amount
   now charges a different amount (at least 5% different). High at 25%.
+
+A charge is compared only with the vendor's earlier charges in the same currency, and
+amounts are written in that currency. Thresholds are in minor units of the charge's
+currency and are set for US dollars.
 """
 
 from __future__ import annotations
@@ -93,8 +97,8 @@ class Alert(BaseModel):
     facts: dict[str, int | str]
 
 
-def _money(cents: int) -> str:
-    return format_minor_units(cents, "USD")
+def _money(minor: int, t: BankTransaction) -> str:
+    return format_minor_units(minor, t.amount.currency)
 
 
 def _ratio_text(pct: int) -> str:
@@ -138,9 +142,12 @@ class AlertContext:
         return self.start <= t.date <= self.as_of
 
     def history(self, vendor: str, t: BankTransaction) -> list[BankTransaction]:
-        """The vendor's outflows strictly before ``t``."""
+        """The vendor's outflows in ``t``'s currency strictly before ``t``."""
         return [
-            h for h in self.by_vendor[vendor] if (h.initiated_at, h.id) < (t.initiated_at, t.id)
+            h
+            for h in self.by_vendor[vendor]
+            if (h.initiated_at, h.id) < (t.initiated_at, t.id)
+            and h.amount.currency == t.amount.currency
         ]
 
     def make(
@@ -195,10 +202,12 @@ def detect_spikes(ctx: AlertContext) -> list[Alert]:
                 continue
             ratio = amount * 100 // median
             sev = Severity.HIGH if ratio >= cfg.spike_high_ratio_pct else Severity.MEDIUM
-            title = f"{t.counterparty}: {_money(amount)} is {_ratio_text(ratio)} its usual amount"
+            title = (
+                f"{t.counterparty}: {_money(amount, t)} is {_ratio_text(ratio)} its usual amount"
+            )
             text = (
-                f"{t.counterparty} charged {_money(amount)} on {t.date}, {_ratio_text(ratio)} the "
-                f"median of {basis} ({_money(median)})."
+                f"{t.counterparty} charged {_money(amount, t)} on {t.date}, "
+                f"{_ratio_text(ratio)} the median of {basis} ({_money(median, t)})."
             )
             facts: dict[str, int | str] = {
                 "amount_cents": amount,
@@ -220,8 +229,10 @@ def detect_new_vendors(ctx: AlertContext) -> list[Alert]:
         if not ctx.in_window(first) or amount < cfg.new_vendor_min_cents:
             continue
         sev = Severity.HIGH if amount >= cfg.new_vendor_high_cents else Severity.MEDIUM
-        title = f"New vendor {first.counterparty}: {_money(amount)}"
-        text = f"First payment ever to {first.counterparty}: {_money(amount)} on {first.date}."
+        title = f"New vendor {first.counterparty}: {_money(amount, first)}"
+        text = (
+            f"First payment ever to {first.counterparty}: {_money(amount, first)} on {first.date}."
+        )
         facts: dict[str, int | str] = {"amount_cents": amount, "vendor_key": vendor}
         out.append(ctx.make("new_vendor", sev, [first], title=title, explanation=text,
                             facts=facts))  # fmt: skip
@@ -239,12 +250,12 @@ def detect_duplicates(ctx: AlertContext) -> list[Alert]:
                 gap = (t.date - earlier.date).days
                 if gap > cfg.duplicate_max_days:
                     break
-                if earlier.amount.amount != t.amount.amount:
+                if earlier.amount != t.amount:  # same amount and currency
                     continue
                 amount = abs(t.amount.amount)
-                title = f"Possible duplicate: {t.counterparty} {_money(amount)} twice"
+                title = f"Possible duplicate: {t.counterparty} {_money(amount, t)} twice"
                 text = (
-                    f"{t.counterparty} charged {_money(amount)} on {earlier.date} and again "
+                    f"{t.counterparty} charged {_money(amount, t)} on {earlier.date} and again "
                     f"on {t.date} ({gap} day(s) apart)."
                 )
                 facts: dict[str, int | str] = {"amount_cents": amount, "days_apart": gap}
@@ -281,7 +292,7 @@ def detect_unusual_timing(ctx: AlertContext) -> list[Alert]:
             sev = Severity.MEDIUM if night and weekend else Severity.LOW
             amount = abs(t.amount.amount)
             title = f"{t.counterparty} charged at an unusual time"
-            text = f"{t.counterparty} charged {_money(amount)} " + " and ".join(reasons) + "."
+            text = f"{t.counterparty} charged {_money(amount, t)} " + " and ".join(reasons) + "."
             facts: dict[str, int | str] = {
                 "amount_cents": amount,
                 "local_time": f"{local:%Y-%m-%d %H:%M}",
@@ -307,14 +318,15 @@ def detect_round_numbers(ctx: AlertContext) -> list[Alert]:
             if prior and all(abs(p.amount.amount) % cfg.round_unit_cents == 0 for p in prior):
                 continue  # this payee is always paid round amounts (rent, retainers)
             sev = Severity.MEDIUM if amount >= cfg.round_medium_cents else Severity.LOW
-            title = f"Round-number payment to {t.counterparty}: {_money(amount)}"
+            title = f"Round-number payment to {t.counterparty}: {_money(amount, t)}"
             history_text = (
                 f"{len(prior)} previous payment(s) to this payee were not round amounts"
                 if prior
                 else "it is the first payment to this payee"
             )
             text = (
-                f"{t.counterparty} was paid exactly {_money(amount)} on {t.date}; {history_text}."
+                f"{t.counterparty} was paid exactly {_money(amount, t)} on {t.date}; "
+                f"{history_text}."
             )
             facts: dict[str, int | str] = {"amount_cents": amount, "history_count": len(prior)}
             out.append(ctx.make("round_number", sev, [t], title=title, explanation=text,
@@ -347,10 +359,12 @@ def detect_price_changes(ctx: AlertContext) -> list[Alert]:
             sev = Severity.HIGH if change_bps >= cfg.price_high_change_bps else Severity.MEDIUM
             direction = "up" if current > previous else "down"
             change = f"{change_bps // 100}.{(change_bps % 100) // 10}%"
-            title = f"{t.counterparty} price {direction}: {_money(previous)} to {_money(current)}"
+            title = (
+                f"{t.counterparty} price {direction}: {_money(previous, t)} to {_money(current, t)}"
+            )
             text = (
-                f"{t.counterparty} charged {_money(current)} on {t.date} after {len(recent)} "
-                f"monthly charges of {_money(previous)} ({change} {direction})."
+                f"{t.counterparty} charged {_money(current, t)} on {t.date} after {len(recent)} "
+                f"monthly charges of {_money(previous, t)} ({change} {direction})."
             )
             facts: dict[str, int | str] = {
                 "previous_cents": previous,

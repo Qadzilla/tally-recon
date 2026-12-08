@@ -103,7 +103,7 @@ the demo API image.
 | Claim | Checked by |
 | --- | --- |
 | `GET` on a fixed list only; refused before I/O; every spec write operation tried | `tests/rho/test_routes.py::test_every_spec_write_operation_is_refused`, `::test_get_allowed_only_for_allow_listed_spec_routes`, `::test_client_refuses_write_before_any_io` |
-| Token from `RHO_API_TOKEN` only, never written, redacted | `tests/rho/test_redact.py`, `tests/rho/test_client.py::test_error_message_redacts_token_echoed_by_server`, `::test_token_absent_from_logs`, `tests/cli/test_cli.py::test_errors_are_redacted` |
+| Token from `RHO_API_TOKEN` only, never written, redacted | `tests/rho/test_redact.py`, `tests/rho/test_client.py::test_error_message_redacts_token_echoed_by_server`, `::test_token_absent_from_logs`, `::test_client_token_is_redacted_from_tally_logs`, `tests/rho/test_redact.py::test_tally_loggers_redact_registered_secrets`, `tests/cli/test_cli.py::test_errors_are_redacted` |
 | Fixtures scrubbed and scanned | `tests/rho/test_recording.py::test_recording_scrubs_and_refuses_secrets`, `::test_save_refuses_token_like_content`, `uv --project python run python scripts/scan_secrets.py` |
 | Integer cents; a static check fails the build on floats near money | `tests/models/test_money.py::test_money_rejects_float_and_bool`, `tests/devtools/test_money_guard.py`, `cd python && uv run python -m tally.devtools.money_guard src/tally` |
 | Tests use no network | `tests/conftest.py` blocks sockets for every test not marked `sandbox`; `sandbox` tests are deselected by default |

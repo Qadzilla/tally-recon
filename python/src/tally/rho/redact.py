@@ -4,6 +4,12 @@ Redaction is applied to exception messages, log records and recorded fixtures. I
 in two layers: exact replacement of every secret value Tally knows about, and pattern
 replacement for token-shaped strings it does not know about (bearer headers, Rho and
 Anthropic key prefixes, signed URL query parameters).
+
+Log records: :func:`redacting_logger` returns one of Tally's loggers (``tally.rho``,
+``tally.ai``) with a :class:`RedactingFilter` installed, and :func:`register_secret`
+adds a value (the Rho token, the Anthropic key) that every such filter replaces from
+then on. Registered values are kept in memory only. Loggers of other libraries are not
+covered.
 """
 
 from __future__ import annotations
@@ -80,6 +86,20 @@ def contains_token_like(text: str) -> bool:
     return TOKEN_LIKE.search(text) is not None
 
 
+_REGISTERED: set[str] = set()
+
+
+# Shorter values are not credentials (the sandbox accepts the word "sandbox"), and
+# replacing them would garble ordinary log text.
+MIN_SECRET_LENGTH = 12
+
+
+def register_secret(value: str) -> None:
+    """Have every :class:`RedactingFilter` replace ``value`` from now on."""
+    if len(value.strip()) >= MIN_SECRET_LENGTH:
+        _REGISTERED.add(value.strip())
+
+
 class RedactingFilter(logging.Filter):
     """Logging filter that redacts secrets from the rendered message."""
 
@@ -89,6 +109,14 @@ class RedactingFilter(logging.Filter):
 
     def filter(self, record: logging.LogRecord) -> bool:
         message = record.getMessage()
-        record.msg = redact(message, self._secrets)
+        record.msg = redact(message, (*self._secrets, *_REGISTERED))
         record.args = None
         return True
+
+
+def redacting_logger(name: str) -> logging.Logger:
+    """The logger ``name`` with a :class:`RedactingFilter` installed (once)."""
+    logger = logging.getLogger(name)
+    if not any(isinstance(f, RedactingFilter) for f in logger.filters):
+        logger.addFilter(RedactingFilter())
+    return logger

@@ -13,7 +13,6 @@
 
 from __future__ import annotations
 
-import logging
 import os
 import random
 import time
@@ -36,10 +35,10 @@ from tally.rho.models import (
     Statement,
     Transaction,
 )
-from tally.rho.redact import Token, redact
+from tally.rho.redact import Token, redact, redacting_logger, register_secret
 from tally.rho.routes import ForbiddenRouteError, check_route
 
-logger = logging.getLogger("tally.rho")
+logger = redacting_logger("tally.rho")
 
 TOKEN_ENV = "RHO_API_TOKEN"  # noqa: S105 - environment variable name, not a secret
 # The sandbox accepts any non-empty bearer token; this public placeholder is not a secret.
@@ -206,6 +205,7 @@ class RhoClient:
         if not isinstance(token, Token):
             raise TypeError("token must be a tally.rho.redact.Token")
         self._token = token
+        register_secret(token.reveal())
         self.environment = environment
         self.base_url = (base_url or BASE_URLS[environment]).rstrip("/")
         self._retry = retry or RetryPolicy()

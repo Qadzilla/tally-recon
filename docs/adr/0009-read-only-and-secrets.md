@@ -30,13 +30,16 @@ Secrets:
 - The Rho token comes from `RHO_API_TOKEN` only. There is no flag, config key or file for
   it. It is held in a `Token` wrapper whose `repr` and `str` are redacted.
 - Client error messages and CLI error output pass through `redact()`, which removes the
-  known token and anything token-shaped. Log lines never include the token. Tests check
-  exception messages, reprs, logs and CLI output for the token.
+  known token and anything token-shaped. Tally's own loggers (`tally.rho`, `tally.ai`)
+  carry a redacting filter, and a client registers its token with it (in memory only),
+  so a token is removed from log lines even in a shape no pattern knows. Loggers of
+  other libraries are not filtered. Tests check exception messages, reprs, logs and CLI
+  output for the token.
 - The fixture recorder scrubs authorization headers and signed URL query strings, and
   refuses to save a cassette that still contains anything token-like.
   `scripts/scan_secrets.py` runs in pre-commit and CI over every tracked file.
-- The Anthropic key is read by the Anthropic SDK from the environment and never logged
-  or stored by Tally.
+- The Anthropic key is passed to the Anthropic SDK from the environment, registered with
+  the same log filter, and never logged or stored by Tally.
 - The dashboard holds no secrets. Its only configuration, `NEXT_PUBLIC_TALLY_API`, is a
   public URL.
 

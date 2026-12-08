@@ -5,7 +5,15 @@ import pickle
 
 import pytest
 
-from tally.rho.redact import REDACTED, RedactingFilter, Token, contains_token_like, redact
+from tally.rho.redact import (
+    REDACTED,
+    RedactingFilter,
+    Token,
+    contains_token_like,
+    redact,
+    redacting_logger,
+    register_secret,
+)
 from tests.conftest import fake_secret
 
 SECRET = fake_secret("rhobat_", "4f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c")
@@ -69,3 +77,28 @@ def test_logging_filter(caplog: pytest.LogCaptureFixture) -> None:
     assert "plain-secret" not in caplog.text
     assert SECRET not in caplog.text
     assert REDACTED in caplog.text
+
+
+def test_tally_loggers_redact_registered_secrets(caplog: pytest.LogCaptureFixture) -> None:
+    """The filter is installed on the loggers Tally writes to, not only available."""
+    from tally.ai import phrase  # noqa: PLC0415 - importing installs the tally.ai filter
+    from tally.rho import client  # noqa: PLC0415 - importing installs the tally.rho filter
+
+    plain = "0123456789abcdefPLAIN"  # matches no token pattern: only registration catches it
+    register_secret(plain)
+    with caplog.at_level(logging.INFO):
+        client.logger.warning("retrying with %s", plain)
+        phrase.log.warning("model said %s and Bearer %s", plain, SECRET)
+    assert plain not in caplog.text
+    assert SECRET not in caplog.text
+    assert caplog.text.count(REDACTED) == 3
+
+
+def test_short_values_are_not_registered(caplog: pytest.LogCaptureFixture) -> None:
+    register_secret("sandbox")
+    logger = redacting_logger("tally.test.short")
+    with caplog.at_level(logging.INFO, logger="tally.test.short"):
+        logger.info("using the sandbox")
+    assert "using the sandbox" in caplog.text
+    assert redacting_logger("tally.test.short").filters == logger.filters
+    assert len(logger.filters) == 1

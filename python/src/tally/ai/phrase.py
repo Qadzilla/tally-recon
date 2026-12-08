@@ -11,7 +11,6 @@ This is the single path by which model-written text reaches a user:
 
 from __future__ import annotations
 
-import logging
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, Literal
@@ -19,8 +18,9 @@ from typing import Any, Literal
 from tally.ai.prompt import Prompt
 from tally.ai.provider import TEMPLATES, LLMProvider, LLMRequest, ProviderError
 from tally.ai.validators import FactIndex, validate_text
+from tally.rho.redact import redacting_logger
 
-log = logging.getLogger("tally.ai")
+log = redacting_logger("tally.ai")
 
 Source = Literal["llm", "llm_retry", "template"]
 MAX_ATTEMPTS = 2
