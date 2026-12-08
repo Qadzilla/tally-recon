@@ -178,6 +178,16 @@ reconciliation to check its digest.
 Test plan: rule validation errors; order independence property; decisions re-applied on
 re-run; tampering with any log line is detected; replay reproduces state.
 
+Review notes:
+- `verify` first compared decision sets with Python sets of pydantic models, which fails
+  because decisions hold lists. Now compares per match id.
+- The workspace config writer dumped every default (a long, noisy file). It now writes
+  only non-default values plus version and time zone; a test checks the round trip.
+- A rule may not be scoped by both vendor and category; that keeps "most specific wins"
+  a total order and makes rule order irrelevant (property test).
+- Two test regexes were wrong (unescaped parentheses); fixed with `re.escape`.
+- Coverage: audit 97%, workspace 97%, trust 99%, decisions 100%.
+
 ## Phase 7: Benchmark
 
 Design: `tally bench` runs seeds by split (tuning seeds 1-5, held-out evaluation seeds
