@@ -497,6 +497,13 @@ Review notes (phase 17):
   snapshot or report changed, not when `tally.yaml` (timezone) or `category_rules.yaml`
   did. One note was accepted as is: if the offline template itself fails validation
   (a bug, never seen), `phrase.py` logs an error and still returns the template.
+- After the fixes, a second fresh clone on Python 3.13 (commit 4f195bb): quickstart output
+  identical to the README; review accept, audit verify (head hash printed), ask and an
+  advice refusal worked; 640 tests passed; ruff, format, mypy strict and the money guard
+  clean; every coverage floor met (overall 99%); oracle, OpenAPI and secret scan clean;
+  `tally bench` and `tally eval qa` changed only timing and timestamp lines; pip-audit
+  and pnpm audit clean; dashboard check:api, typecheck, lint, 19 unit tests, build and 5
+  Playwright tests passed.
 
 ## Phase 18: Publish
 
