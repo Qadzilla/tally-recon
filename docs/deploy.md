@@ -70,7 +70,7 @@ security headers.
 5. Add the dashboard's URL to `TALLY_CORS_ORIGINS` on the API (step 4 above). Preview
    deployments get their own URLs; add those too if you want previews to reach the API.
 
-The project needs Node 22 (`web/.nvmrc`, `engines` in `web/package.json`). Set it under
+The project needs Node 22 (`.nvmrc` at the repository root, `engines` in `web/package.json`). Set it under
 Project Settings, Node.js Version, if Vercel does not pick it up.
 
 ## Running both locally, as deployed
