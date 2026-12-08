@@ -151,6 +151,20 @@ Test plan: unit tests per tier; tie-break tests; golden report on a fixed synthe
 Hypothesis properties: every input accounted for exactly once per source, amounts
 conserved, output identical under input shuffling, confidence in [0, 1].
 
+Review notes:
+- First tolerance rule (5% or $50) would let a duplicate ledger entry pair with an
+  unrelated same-vendor charge. Records that repeat a matched record are now set aside
+  as possible duplicates before the tolerance pass.
+- Pass order matters: equal-amount pairs, then exact-sum groups, then tolerance pairs.
+  The ADR explains why each comes before the next.
+- Confidence is integer basis points so it sorts and serializes exactly.
+- The totals identity is checked from independently summed parts; an imbalance raises.
+- One test expectation was wrong (a 20% gap is reported as a near miss, which is the
+  intended behavior); corrected and a separate no-candidate case added.
+- Tuning seeds, hard difficulty: ledger link F1 about 0.995. Date shifts of 8 days are
+  not matched because the default window is 7 days; recorded as a known limitation.
+- Coverage: reconcile 97%.
+
 ## Phase 6: Trust rules, review queue, audit trail
 
 Design: YAML trust rules per field with optional vendor or category scope; specificity
