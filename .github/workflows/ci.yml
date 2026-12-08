@@ -127,7 +127,7 @@ jobs:
           package_json_file: web/package.json
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version-file: web/.nvmrc
+          node-version-file: .nvmrc
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
       - name: Install
@@ -166,7 +166,7 @@ jobs:
           package_json_file: web/package.json
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version-file: web/.nvmrc
+          node-version-file: .nvmrc
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
       - name: Install
