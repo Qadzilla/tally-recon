@@ -92,6 +92,17 @@ def test_model_summary_is_used_when_valid(sandbox_facts: BriefFacts) -> None:
     assert "written by scripted-model (brief@1)" in brief.markdown
 
 
+def test_rejected_figures_are_not_repeated_in_the_brief(sandbox_facts: BriefFacts) -> None:
+    # The fallback reason is printed in the brief's Method section; it must say that the
+    # model's text was rejected without quoting the figure that was rejected.
+    bad = "- Runway is 37.5 months."
+    brief = render_brief(sandbox_facts, ScriptedProvider(bad, bad))
+    assert brief.summary.source == "template"
+    assert "37.5" not in brief.markdown
+    assert "(1 unsupported figure or ID)" in brief.markdown
+    assert brief.summary.attempts[-1].errors  # the details stay in the metadata
+
+
 def test_invented_figures_fall_back_to_template(sandbox_facts: BriefFacts) -> None:
     bad = "- Runway is 30 months."
     brief = render_brief(sandbox_facts, ScriptedProvider(bad, bad))

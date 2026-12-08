@@ -24,13 +24,23 @@ one wrong number costs more trust than any amount of nice wording earns.
    Rounding is allowed only to the precision the text shows: `$520.2k` must round from
    a fact, `$520,000` must equal one exactly, and a k/M/B figure must keep two
    significant digits so `$1M` cannot stand for $520k. Amounts are compared by
-   magnitude, because prose says "spent $5,000" for -$5,000.
+   magnitude, because prose says "spent $5,000" for -$5,000. A figure is extracted even
+   when letters touch it (`USD5,000`, `up400%`); only one- or two-digit list numbering
+   at the start of a line is ignored.
+
+   For Q&A the facts are the tool results. Tool arguments the model controls are
+   checked against fixed lists or the data before they are echoed into a result
+   (dates must parse, `transaction_type` must be a type present in the data, `status`
+   and `direction` come from fixed lists, vendors are replaced by the matching vendor
+   names), so a model cannot plant a figure in its own tool call and then cite it.
 
 3. **One retry, then the template.** On failure the exact errors go back to the model
    for one more attempt (`tally.ai.phrase`). If the second answer also fails, or the
    provider errors, refuses or truncates, the deterministic template is used. The
    reason is logged and stored in the output (`summary_meta.fallback_reason`) and shown
-   in the brief's method notes, so a reader can tell which text they got.
+   in the brief's method notes, so a reader can tell which text they got. The reason
+   gives the number of unsupported items, not the items: rejected figures are never
+   shown to a reader. The validator's messages stay in `summary_meta.attempts`.
 
 4. **The template obeys the same rule.** The template's text is run through the same
    validator, and a test checks it on several synthetic datasets (with alerts, a
@@ -58,7 +68,9 @@ one wrong number costs more trust than any amount of nice wording earns.
 - Some correct phrasings fail: a model that writes "about half" or computes a correct
   percentage that is not in the facts is rejected. This is intended; the fix is to add
   the figure to the facts in code.
-- Numbers written as words ("three months") are not checked. The prompt asks for digits.
+- Numbers written as words ("three months", "five million dollars") are not checked.
+  The prompt asks for digits. A one- or two-digit number at the start of a line followed
+  by `.` or `)` is read as list numbering and not checked.
 - The bundled keyword rules are a hand-written list of common startup vendors. They
   were checked against the sandbox's vendor list for coverage (18 of 2,140 sandbox
   transactions are left for the model); no rule was added for the vendors left over.

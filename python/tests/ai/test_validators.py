@@ -52,6 +52,8 @@ def errors(text: str) -> list[str]:
         "Burn uses 3 months of data.",
         "1. Cash is $11.0M\n2. Runway is 21.2 months",
         "## Summary\n- Cash is $11.0M",
+        "Cash is USD 11,048,884.80.",  # an ISO code instead of a dollar sign
+        "Paid via ACH 39 times.",  # three capitals that are not a currency code
     ],
 )
 def test_supported_text_passes(text: str) -> None:
@@ -78,6 +80,12 @@ def test_supported_text_passes(text: str) -> None:
         ("See alert a_ffffffffffffffff.", "ID"),
         ("Due 2026-02-30.", "not a valid date"),
         ("Burn is $3.5 billion.", '"$3.5 billion"'),
+        # Figures glued to letters or dressed as list numbering are still figures
+        # (found by an independent review; each of these passed before).
+        ("We spent USD5,000,000 last month.", '"USD5,000,000"'),
+        ("Spend rose up400% this quarter.", '"400%"'),
+        ("We spent5000 dollars.", '"5000"'),
+        ("1000000. That is what we spent.", '"1000000"'),
     ],
 )
 def test_unsupported_text_fails(text: str, fragment: str) -> None:

@@ -75,3 +75,15 @@ def test_bad_effort_is_rejected() -> None:
     key = fake_secret("sk-ant-", "test-0000000000")
     with pytest.raises(ValueError, match="TALLY_EFFORT"):
         ClaudeProvider(env={"ANTHROPIC_API_KEY": key, "TALLY_EFFORT": "extreme"})
+
+
+def test_claude_client_uses_the_key_from_the_mapping_it_was_given(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # make_provider(env=...) decides from this mapping; the client must send the same key.
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
+    key = fake_secret("sk-ant-", "test-1111111111")
+    provider = make_provider(env={"TALLY_AI": "auto", "ANTHROPIC_API_KEY": key})
+    assert isinstance(provider, ClaudeProvider)
+    assert provider._client.api_key == key

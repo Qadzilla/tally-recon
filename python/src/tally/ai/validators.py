@@ -31,6 +31,8 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any, Literal
 
+from tally.models.money import MINOR_UNITS
+
 ClaimKind = Literal["money", "percent", "number", "date", "month", "id"]
 
 _MONTHS = {
@@ -65,16 +67,23 @@ _DMY_RE = re.compile(
 )
 _MY_RE = re.compile(rf"\b{_MONTH}\s+(?P<year>\d{{4}})\b", re.IGNORECASE)
 _SCALE_ALT = r"thousand|million|billion|bn|[kmb]"
+# A dollar sign, "US$", or an ISO 4217 code Tally supports ("USD 5,000", "USD5,000").
+_CODES = "|".join(sorted(MINOR_UNITS))
 _MONEY_RE = re.compile(
-    rf"(?P<neg>-)?\$\s?(?P<num>{_NUM})(?:\s?(?P<scale>{_SCALE_ALT})\b)?",
-    re.IGNORECASE,
+    rf"(?P<neg>-)?(?:\$|\bUS\$|\b(?:{_CODES})(?=\s?\d))\s?(?P<num>{_NUM})"
+    rf"(?:\s?(?P<scale>(?i:{_SCALE_ALT}))\b)?",  # codes are upper case; scales any case
 )
-_PERCENT_RE = re.compile(rf"(?<![\w.,])-?(?P<num>{_NUM})\s?(?:%|percent\b)", re.IGNORECASE)
+# Letters right before a figure do not hide it ("up400%", "spent5000"): only a digit,
+# separator or currency sign before it means the match would start mid-number. IDs and
+# dates are extracted first, so their digits are already taken.
+_PERCENT_RE = re.compile(rf"(?<![\d.,])-?(?P<num>{_NUM})\s?(?:%|percent\b)", re.IGNORECASE)
 _NUMBER_RE = re.compile(
-    rf"(?<![\w.,$])-?(?P<num>{_NUM})(?:\s?(?P<scale>thousand|million|billion)\b|x\b)?",
+    rf"(?<![\d.,$])-?(?P<num>{_NUM})(?:\s?(?P<scale>thousand|million|billion)\b|x\b)?",
     re.IGNORECASE,
 )
-_LIST_MARKER = re.compile(r"^(\s*)\d+[.)]\s", re.MULTILINE)
+# Markdown list numbering ("1. ", "12) ") is not a figure. Longer numbers at the start of
+# a line are figures, so a model cannot pass "1000000. That is what we spent." as a list.
+_LIST_MARKER = re.compile(r"^(\s*)\d{1,2}[.)]\s", re.MULTILINE)
 _HEADING_LEVEL = re.compile(r"^#{1,6}\s", re.MULTILINE)
 
 

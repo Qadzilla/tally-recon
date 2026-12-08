@@ -53,6 +53,12 @@ class Phrased:
         }
 
 
+def unsupported(errors: list[str]) -> str:
+    """A reader-facing count of validation errors that does not quote them."""
+    n = len(errors)
+    return f"({n} unsupported figure{'' if n == 1 else 's'} or ID{'' if n == 1 else 's'})"
+
+
 def feedback(errors: list[str]) -> str:
     listed = "\n".join(f"- {e}" for e in errors)
     return (
@@ -101,7 +107,9 @@ def phrase(
         messages.append({"role": "assistant", "content": response.raw_content or response.text})
         messages.append({"role": "user", "content": feedback(errors)})
     else:
-        reason = f"validation failed after {MAX_ATTEMPTS} attempts: " + "; ".join(
+        # The reason is shown to readers, so it must not repeat the rejected figures; the
+        # validator's messages stay in ``attempts`` (machine-readable metadata).
+        reason = f"validation failed after {MAX_ATTEMPTS} attempts " + unsupported(
             attempts[-1].errors
         )
     log.warning("%s: using the template instead of model text (%s)", task, reason)

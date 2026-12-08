@@ -41,6 +41,7 @@ GROUP_LIMIT = 10
 IDS_PER_GROUP = 5
 FUZZY_VENDOR_MIN = 90
 DIRECTIONS = ("out", "in", "any")
+STATUSES = ("settled", "pending", "any")
 GROUPS = ("vendor", "category", "month", "type", "none")
 
 
@@ -145,8 +146,16 @@ def parse_filters(data: QAData, args: Mapping[str, Any]) -> Filters:
     category = args.get("category") or None
     if category is not None and category not in CATEGORIES:
         raise ToolError(f"category must be one of: {', '.join(CATEGORIES)}")
-    return Filters(start, end, direction, vendors, category, args.get("transaction_type") or None,
-                   str(args.get("status") or "settled"))  # fmt: skip
+    # Every string echoed back in a tool result must come from the data or a fixed list,
+    # never from the model: the validator treats figures inside result strings as facts.
+    tx_type = args.get("transaction_type") or None
+    types = sorted({t.transaction_type for t in data.bank})
+    if tx_type is not None and tx_type not in types:
+        raise ToolError(f"transaction_type must be one of: {', '.join(types)}")
+    status = str(args.get("status") or "settled")
+    if status not in STATUSES:
+        raise ToolError(f"status must be one of: {', '.join(STATUSES)}")
+    return Filters(start, end, direction, vendors, category, tx_type, status)
 
 
 def select(data: QAData, f: Filters) -> list[BankTransaction]:
@@ -332,7 +341,7 @@ _FILTERS = {
     "vendor": {"type": "string", "description": "Vendor or counterparty name"},
     "category": {"type": "string", "enum": list(CATEGORIES)},
     "transaction_type": {"type": "string", "description": "Rho type, e.g. card_debit"},
-    "status": {"type": "string", "enum": ["settled", "pending", "any"]},
+    "status": {"type": "string", "enum": list(STATUSES)},
 }  # fmt: skip
 
 

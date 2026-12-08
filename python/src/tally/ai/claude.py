@@ -52,7 +52,14 @@ class ClaudeProvider:
         self.effort = effort or env.get(EFFORT_ENV) or None
         if self.effort is not None and self.effort not in EFFORTS:
             raise ValueError(f"{EFFORT_ENV} must be one of {', '.join(EFFORTS)}")
-        self._client = client or anthropic.Anthropic(timeout=REQUEST_TIMEOUT_SECONDS)
+        # Credentials come from the same mapping make_provider() checked, so the decision
+        # to use Claude and the key the client sends cannot disagree.
+        # None lets the SDK fall back to its own environment lookup.
+        self._client = client or anthropic.Anthropic(
+            timeout=REQUEST_TIMEOUT_SECONDS,
+            api_key=env.get("ANTHROPIC_API_KEY") or None,
+            auth_token=env.get("ANTHROPIC_AUTH_TOKEN") or None,
+        )
 
     def _params(self, request: LLMRequest) -> dict[str, Any]:
         params: dict[str, Any] = {

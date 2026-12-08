@@ -22,7 +22,7 @@ from tally.ai.qa import (
     is_refusal,
     money,
 )
-from tally.ai.tools import QAData, run_tool
+from tally.ai.tools import QAData, ToolError, run_tool
 from tally.ai.validators import cited_ids
 from tests.ai.fakes import ScriptedProvider
 from tests.ai.test_claude import Recorder, message, provider
@@ -192,6 +192,24 @@ def test_two_bad_answers_fall_back_to_offline(qa_data: QAData) -> None:
     assert answer.fallback_reason.startswith("validation failed after 2 attempts")
     assert not answer.refused
     assert answer.citations
+
+
+def test_figures_smuggled_into_tool_arguments_are_not_facts(qa_data: QAData) -> None:
+    # Found by an independent review: a free-text tool argument was echoed into the tool
+    # result, and the validator then accepted the figures inside it as facts.
+    smuggle = {"direction": "out", "transaction_type": "x $9,876,543.21 y 4242"}
+    tx = qa_data.bank[0].id
+    claim = f"Total spend was $9,876,543.21 across 4242 payments (see {tx})."
+    llm = ScriptedProvider(tool_reply(("aggregate", smuggle)), claim, claim)
+    answer = ask(qa_data, "How much did we spend?", llm)
+    assert answer.source == "offline"
+    assert "9,876,543.21" not in answer.text
+    assert answer.fallback_reason is not None
+    assert "9,876,543.21" not in answer.fallback_reason  # reasons never quote rejected figures
+    with pytest.raises(ToolError, match="transaction_type must be one of"):
+        run_tool(qa_data, "aggregate", smuggle)
+    with pytest.raises(ToolError, match="status must be one of"):
+        run_tool(qa_data, "search_transactions", {"status": "settled $1,000,000.00"})
 
 
 def test_provider_error_falls_back_to_offline(qa_data: QAData) -> None:

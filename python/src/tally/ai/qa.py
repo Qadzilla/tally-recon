@@ -19,18 +19,21 @@ both paths.
 from __future__ import annotations
 
 import json
+import logging
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from tally.ai.periods import Period, parse_period
+from tally.ai.phrase import unsupported
 from tally.ai.prompt import load_prompt
 from tally.ai.provider import LLMProvider, LLMRequest, ProviderError
 from tally.ai.tools import TOOL_SPECS, QAData, ToolError, run_tool
 from tally.ai.validators import FactIndex, cited_ids, validate_text
 from tally.models.money import format_minor_units
 
+log = logging.getLogger("tally.ai")
 REFUSAL = "I can't answer that from the data"
 MAX_TOOL_TURNS = 8
 MAX_CITED = 5
@@ -565,7 +568,8 @@ def _model_answer(
         if not errors:
             return response.text, "llm_retry" if corrected else "llm", uses, None
         if corrected:
-            return None, "llm", uses, "validation failed after 2 attempts: " + "; ".join(errors)
+            log.warning("qa: model answer rejected twice: %s", errors)
+            return None, "llm", uses, "validation failed after 2 attempts " + unsupported(errors)
         corrected = True
         messages.append({"role": "assistant", "content": response.raw_content or response.text})
         messages.append(
@@ -607,8 +611,8 @@ def ask(data: QAData, question: str, provider: LLMProvider) -> Answer:
     if errors:  # a template bug: never show figures that did not validate
         reason = (
             (reason + "; " if reason else "")
-            + "offline answer failed validation: "
-            + ("; ".join(errors))
+            + "offline answer failed validation "
+            + unsupported(errors)
         )
         text = refuse("Tally could not produce an answer it could verify")
     return Answer(
