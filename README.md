@@ -4,12 +4,14 @@
 [![coverage](https://raw.githubusercontent.com/Qadzilla/tally-recon/badges/coverage.svg)](https://github.com/Qadzilla/tally-recon/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Bank reconciliation and spend intelligence for startups, built on the public Rho API.
+A finance tool I built for myself and use on my own bank account: what changed today,
+subscriptions, budgets and answers that cite the transactions behind them. It also
+reconciles a company's bank activity against its books, on the public Rho API.
 
-Tally reads your bank transactions from Rho and your own books (general ledger, bills,
-receipts, or any CSV), pairs them, and tells you what does not agree and why. Every pair
-has a tier, a confidence and an explanation; every unmatched item has a reason; the
-totals for every source balance to the cent. You decide in a YAML file which
+For reconciliation, Tally reads bank transactions from Rho and your own books (general
+ledger, bills, receipts, or any CSV), pairs them, and tells you what does not agree and
+why. Every pair has a tier, a confidence and an explanation; every unmatched item has a
+reason; the totals for every source balance to the cent. You decide in a YAML file which
 differences may be accepted automatically. The rest goes to a review queue, and every
 decision is kept in an append-only, verifiable audit log.
 
@@ -17,16 +19,23 @@ On top of the reconciled data it flags unusual spend, writes a weekly founder br
 answers questions about your bank data with citations. It is read-only: it cannot move
 money or change anything at the bank.
 
+![Today, the home page: cash, runway, this week's spend and pinned questions answered with citations (sample data)](docs/screenshots/today.png)
+
 ![Reconciliation page of the dashboard, showing per-source totals that balance](docs/screenshots/reconciliation.png)
 
 ## Why I built it
 
-I wanted to check my money once a day and trust what I saw. So every figure in Tally is
-computed in code, every answer cites the transactions behind it, a model may phrase
-things but never decides a number, and nothing in it can move money. It started as
-reconciliation on the public Rho API and grew into something for every day: a home page
-with what changed, subscriptions, budgets, the questions I ask most pinned to the top,
-and a summary waiting in the morning. The decisions along the way, and why, are in
+I built Tally to use myself, and I do: my checking account's history is imported into
+it, and it is where I check my money. I wanted to look once a day and trust what I saw,
+and that set the rules. Every figure is computed in code, every answer cites the
+transactions behind it, a model may phrase things but never decides a number, and
+nothing in it can move money.
+
+It started as bank reconciliation on the public Rho API. Using it on my own account is
+what turned it into an everyday tool: a home page with what changed since my last visit,
+subscriptions found from the charges themselves, budgets projected from my own spending,
+the questions I ask most pinned to the top, and a summary that can arrive in the
+morning. Each decision along the way, with the date and the reason, is in
 [docs/decisions.md](docs/decisions.md).
 
 ## Quickstart

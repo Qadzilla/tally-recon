@@ -1,7 +1,8 @@
 # Decision log
 
-The decisions that shaped Tally, in order, with the reason for each. The larger ones have
-an ADR in [adr/](adr/) with the detail; this page is the short version and the story.
+The decisions that shaped Tally, a tool I built for myself and use on my own bank
+account, in order, with the reason for each. The larger ones have an ADR in
+[adr/](adr/) with the detail; this page is the short version and the story.
 
 ## 2026-12-07: the foundations
 

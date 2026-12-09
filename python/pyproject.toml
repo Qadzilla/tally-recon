@@ -1,7 +1,7 @@
 [project]
 name = "tally-recon"
 version = "0.1.0"
-description = "Reconciliation and spend intelligence for startup finance teams, built on the public Rho API."
+description = "Personal spend tracking and bank reconciliation, read-only, built on the public Rho API."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
