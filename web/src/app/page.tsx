@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 
 import { Badge, BlockHead, ErrorBox, Loading, PageHead, Stat } from "@/components/status";
-import { api, type TodayFacts } from "@/lib/api";
+import { api, type PinnedFacts, type TodayFacts } from "@/lib/api";
 import { formatCount, formatMoney, label } from "@/lib/format";
 import { currentSince, markSeen, recordVisit, subscribe } from "@/lib/last-visit";
+import { withoutCitations } from "@/lib/pinned";
 import { useApi } from "@/lib/use-api";
 import { useKeys } from "@/lib/use-keys";
 
@@ -118,12 +119,38 @@ function TopVendors({ t }: { t: TodayFacts }) {
   );
 }
 
+function Pinned({ p }: { p: PinnedFacts }) {
+  return (
+    <div className="block" data-testid="pinned">
+      <BlockHead index="01" title="Pinned questions" count={p.questions.length}
+                 aside={<Link href="/ask">Ask and pin another</Link>} />
+      {p.questions.length === 0 ? (
+        <div className="empty">
+          Pin the questions you ask often, from <Link href="/ask">Ask</Link>, and their answers show here every day.
+        </div>
+      ) : (
+        <ul className="pinned-list">
+          {p.questions.map((q) => (
+            <li key={q.question} className={q.refused ? "pinned refused" : "pinned"}>
+              <div className="pinned-q">{q.question}</div>
+              <div className="pinned-a">{withoutCitations(q.answer)}</div>
+              {q.citations.length ? (
+                <div className="pinned-meta">cites {q.citations.length} transaction{q.citations.length === 1 ? "" : "s"}</div>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function SinceLastVisit({ t }: { t: TodayFacts }) {
   const s = t.since;
   const intro = s.first_visit ? "Your first visit: here are the last seven days." : `Since ${when(s.window_start)}`;
   return (
     <div className="block" data-testid="since">
-      <BlockHead index="01" title={s.first_visit ? "The last seven days" : "Since your last visit"} count={s.count}
+      <BlockHead index="02" title={s.first_visit ? "The last seven days" : "Since your last visit"} count={s.count}
                  aside={s.count > 0 ? <button type="button" onClick={() => markSeen(t.watermark)}>Mark all as seen</button> : null} />
       {s.count === 0 ? (
         <div className="empty">
@@ -177,6 +204,7 @@ function SinceLastVisit({ t }: { t: TodayFacts }) {
 function TodayView({ since }: { since: string }) {
   const router = useRouter();
   const [today] = useApi(() => api.today(since || null), since);
+  const [pinned] = useApi(() => api.pinned());
   const ready = today.state === "ready" ? today.data.data : null;
   const books = ready?.needs_review !== null;
   useKeys(books
@@ -206,6 +234,7 @@ function TodayView({ since }: { since: string }) {
         <Stat label="New since last visit" value={formatCount(t.since.count)}
               hint={t.since.alert_count ? `${t.since.alert_count} new alert${t.since.alert_count === 1 ? "" : "s"}` : "no new alerts"} />
       </div>
+      {pinned.state === "ready" ? <Pinned p={pinned.data.data} /> : null}
       <div className="block today-grid">
         <NeedsYou t={t} />
         <TopVendors t={t} />

@@ -9,6 +9,8 @@ Two files in ``.tally/``, both readable and editable by hand::
       categories: [Pets, Kids]     # spending categories of your own, added to those
       nicknames:                   # the name a bank shows -> the name to show instead
         "CHECKCARD 0103 BLUE BOTTLE": Blue Bottle Coffee
+      pinned:                      # Ask questions answered again on every visit to Today
+        - How much did I spend on groceries this month?
 
     category_rules.yaml            # vendor rules, checked before the built-in ones
       version: 1
@@ -48,6 +50,8 @@ if TYPE_CHECKING:
 SETTINGS_FILE = "settings.yaml"
 RULES_FILE = "category_rules.yaml"
 MAX_NAME = 48
+MAX_PINNED = 8
+MAX_QUESTION = 300
 RESERVED = frozenset({*TYPE_CATEGORIES, UNCATEGORIZED})
 
 
@@ -69,6 +73,7 @@ class Settings(BaseModel):
     profile: Literal["business", "personal"] = "business"
     categories: list[str] = Field(default_factory=list)
     nicknames: dict[str, str] = Field(default_factory=dict)
+    pinned: list[str] = Field(default_factory=list)
 
     @field_validator("categories")
     @classmethod
@@ -92,6 +97,21 @@ class Settings(BaseModel):
             if not key:
                 raise ValueError("a nickname needs the bank's name")
             out[key] = _clean(nick)
+        return out
+
+    @field_validator("pinned")
+    @classmethod
+    def _pinned(cls, value: list[str]) -> list[str]:
+        out: list[str] = []
+        for raw in value:
+            question = " ".join(str(raw).split())
+            if not question or len(question) > MAX_QUESTION:
+                raise ValueError(f"pinned questions must be 1 to {MAX_QUESTION} characters")
+            if question.lower() in {o.lower() for o in out}:
+                raise ValueError(f"{question!r} is pinned twice")
+            out.append(question)
+        if len(out) > MAX_PINNED:
+            raise ValueError(f"at most {MAX_PINNED} questions can be pinned")
         return out
 
     @property

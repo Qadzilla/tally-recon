@@ -372,6 +372,35 @@ function RulesSection({ s, busy, run }: { s: SettingsOut; busy: boolean; run: Ru
 
 type Run = (change: () => Promise<Envelope<SettingsOut>>, after?: () => void) => void;
 
+function PinnedSection({ s, busy, run }: { s: SettingsOut; busy: boolean; run: Run }) {
+  return (
+    <div className="block" data-testid="pinned-settings">
+      <BlockHead index="06" title="Pinned questions" count={s.pinned.length} aside="answered on Today, without a model" />
+      {s.pinned.length === 0 ? (
+        <div className="empty">Nothing pinned. Ask a question, then choose Pin to Today under the answer.</div>
+      ) : (
+        <div className="table-wrap">
+          <table>
+            <tbody>
+              {s.pinned.map((q) => (
+                <tr key={q}>
+                  <td>{q}</td>
+                  <td className="num">
+                    {s.read_only ? null : (
+                      <button type="button" className="danger" disabled={busy} aria-label={`Unpin ${q}`}
+                              onClick={() => run(() => api.setPinned(q, "unpin"))}>Unpin</button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function FirstImport({ onImported }: { onImported: (r: ImportOut) => void }) {
   return (
     <>
@@ -428,6 +457,7 @@ export default function SettingsPage() {
       <CategoriesSection s={s} busy={busy} run={run} />
       <VendorsSection s={s} busy={busy} run={run} />
       <RulesSection s={s} busy={busy} run={run} />
+      <PinnedSection s={s} busy={busy} run={run} />
       {busy ? <span className="sr-only" role="status">Saving…</span> : null}
     </>
   );

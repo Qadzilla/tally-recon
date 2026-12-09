@@ -51,8 +51,11 @@ _SCALES = {"k": 1_000, "thousand": 1_000, "m": 1_000_000, "million": 1_000_000,
            "b": 1_000_000_000, "bn": 1_000_000_000, "billion": 1_000_000_000}  # fmt: skip
 _NUM = r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?"
 
+# Transaction IDs are Rho UUIDs or, for imported bank statements, "bx-" and 20 hex digits;
+# alerts and matches are "a_" and "m_" and 16.
 _ID_RE = re.compile(
-    r"\b(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[am]_[0-9a-f]{16})\b",
+    r"\b(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|bx-[0-9a-f]{20}"
+    r"|[am]_[0-9a-f]{16})\b",
     re.IGNORECASE,
 )
 _ISO_RE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})(?:T[0-9:.]+(?:Z|[+-]\d{2}:?\d{2})?)?\b")

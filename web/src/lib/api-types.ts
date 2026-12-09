@@ -356,6 +356,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/settings/pinned": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Pinned
+         * @description Pin an Ask question to Today, or unpin it. Only answerable questions can be pinned.
+         */
+        post: operations["set_pinned_v1_settings_pinned_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/pinned": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pinned
+         * @description Answers to the pinned questions, from the offline answerer (no model involved).
+         */
+        get: operations["pinned_v1_pinned_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/settings/rules": {
         parameters: {
             query?: never;
@@ -972,6 +1012,17 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** Envelope[PinnedFacts] */
+        Envelope_PinnedFacts_: {
+            /**
+             * Schema Version
+             * @default 1.0
+             */
+            schema_version: string;
+            data: components["schemas"]["PinnedFacts"];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** Envelope[ReconSummary] */
         Envelope_ReconSummary_: {
             /**
@@ -1388,6 +1439,44 @@ export interface components {
              */
             end: string;
         };
+        /** PinRequest */
+        PinRequest: {
+            /** Question */
+            question: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "pin" | "unpin";
+        };
+        /** PinnedAnswer */
+        PinnedAnswer: {
+            /** Question */
+            question: string;
+            /** Answer */
+            answer: string;
+            /** Refused */
+            refused: boolean;
+            /**
+             * Citations
+             * @description Transaction and report IDs the answer cites
+             */
+            citations: string[];
+        };
+        /** PinnedFacts */
+        PinnedFacts: {
+            /**
+             * As Of
+             * Format: date
+             * @description Latest day in the data; relative periods use it
+             */
+            as_of: string;
+            /**
+             * Questions
+             * @description In the order they were pinned
+             */
+            questions: components["schemas"]["PinnedAnswer"][];
+        };
         /** PriceChange */
         PriceChange: {
             /** Month */
@@ -1522,6 +1611,11 @@ export interface components {
             uncategorized: number;
             /** Nicknames */
             nicknames: number;
+            /**
+             * Pinned
+             * @description Ask questions answered on Today, in order
+             */
+            pinned: string[];
             data: components["schemas"]["DataSourceOut"];
             /** Read Only */
             read_only: boolean;
@@ -3228,6 +3322,140 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Envelope_SettingsOut_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    set_pinned_v1_settings_pinned_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PinRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_SettingsOut_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    pinned_v1_pinned_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_PinnedFacts_"];
                 };
             };
             /** @description Bad Request */

@@ -1899,6 +1899,154 @@
         }
       }
     },
+    "/v1/settings/pinned": {
+      "post": {
+        "summary": "Set Pinned",
+        "description": "Pin an Ask question to Today, or unpin it. Only answerable questions can be pinned.",
+        "operationId": "set_pinned_v1_settings_pinned_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PinRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_SettingsOut_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/pinned": {
+      "get": {
+        "summary": "Pinned",
+        "description": "Answers to the pinned questions, from the offline answerer (no model involved).",
+        "operationId": "pinned_v1_pinned_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_PinnedFacts_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/settings/rules": {
       "post": {
         "summary": "Set Rule",
@@ -3487,6 +3635,35 @@
         ],
         "title": "Envelope[ImportOut]"
       },
+      "Envelope_PinnedFacts_": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version",
+            "default": "1.0"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PinnedFacts"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[PinnedFacts]"
+      },
       "Envelope_ReconSummary_": {
         "properties": {
           "schema_version": {
@@ -4400,6 +4577,89 @@
         ],
         "title": "Period"
       },
+      "PinRequest": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "pin",
+              "unpin"
+            ],
+            "title": "Action"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question",
+          "action"
+        ],
+        "title": "PinRequest"
+      },
+      "PinnedAnswer": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "refused": {
+            "type": "boolean",
+            "title": "Refused"
+          },
+          "citations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Citations",
+            "description": "Transaction and report IDs the answer cites"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question",
+          "answer",
+          "refused",
+          "citations"
+        ],
+        "title": "PinnedAnswer"
+      },
+      "PinnedFacts": {
+        "properties": {
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of",
+            "description": "Latest day in the data; relative periods use it"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/PinnedAnswer"
+            },
+            "type": "array",
+            "title": "Questions",
+            "description": "In the order they were pinned"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "as_of",
+          "questions"
+        ],
+        "title": "PinnedFacts"
+      },
       "PriceChange": {
         "properties": {
           "month": {
@@ -4686,6 +4946,14 @@
             "type": "integer",
             "title": "Nicknames"
           },
+          "pinned": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pinned",
+            "description": "Ask questions answered on Today, in order"
+          },
           "data": {
             "$ref": "#/components/schemas/DataSourceOut"
           },
@@ -4706,6 +4974,7 @@
           "vendors",
           "uncategorized",
           "nicknames",
+          "pinned",
           "data",
           "read_only"
         ],

@@ -50,6 +50,16 @@ budgets:
   Meals and entertainment: '10000.00'
 """
 
+DEMO_SETTINGS = """\
+# Tally settings. Edit here or on the dashboard's Settings page.
+version: 1
+profile: business
+pinned:
+- How much did we spend on travel this month?
+- How much did we spend on software last month?
+- What was our largest payment last month?
+"""
+
 
 def create_demo(root: Path, *, seed: int = 1, difficulty: str = "medium",
                 force: bool = False) -> Workspace:  # fmt: skip
@@ -72,6 +82,7 @@ def create_demo(root: Path, *, seed: int = 1, difficulty: str = "medium",
     )
     (ws.dir / "trust_rules.yaml").write_text(DEMO_TRUST_RULES, encoding="utf-8")
     (ws.dir / "budgets.yaml").write_text(DEMO_BUDGETS, encoding="utf-8")
+    (ws.dir / "settings.yaml").write_text(DEMO_SETTINGS, encoding="utf-8")
     period = out.ground_truth["period"]
     ws.write_config(
         WorkspaceConfig(

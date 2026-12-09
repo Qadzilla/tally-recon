@@ -190,6 +190,7 @@ class SettingsOut(_Model):
     vendors: list[VendorOut] = Field(description="Largest spend first")
     uncategorized: int = Field(description="Vendors with no category")
     nicknames: int
+    pinned: list[str] = Field(description="Ask questions answered on Today, in order")
     data: DataSourceOut
     read_only: bool
 
@@ -206,6 +207,11 @@ class CategoryRequest(_Model):
 class NicknameRequest(_Model):
     bank_name: str = Field(min_length=1, max_length=200)
     nickname: str | None = Field(default=None, max_length=48, description="Null removes it")
+
+
+class PinRequest(_Model):
+    question: str = Field(min_length=1, max_length=300)
+    action: Literal["pin", "unpin"]
 
 
 class RuleRequest(_Model):

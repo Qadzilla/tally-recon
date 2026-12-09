@@ -29,6 +29,15 @@ All notable changes to this project are documented here. The format follows
   Every page, the brief and Ask use the workspace's categories.
 - The header shows whether the data is sample data, your bank exports or your Rho
   account.
+- Pinned questions: pin an Ask answer to Today (`POST /v1/settings/pinned`,
+  `tally pin add`), answered again on every visit by the offline answerer
+  (`GET /v1/pinned`, `tally pin list`). The demo ships with three.
+- `tally notify`: a morning summary as a desktop notification (cash, what is new since
+  the last one, alerts, budgets, pinned answers).
+- `tally routine install|status|remove` (macOS): launchd agents that keep the API and
+  dashboard running and send the morning summary at a set time.
+- `pnpm build:local` and `tally serve --dashboard`: the dashboard as static files,
+  served by the API on one origin.
 
 ### Changed
 
@@ -38,6 +47,12 @@ All notable changes to this project are documented here. The format follows
   lists the ones it has, instead of answering for all spending.
 - The secret scan also fails on workspace files, snapshots other than the bundled one,
   and bank statement exports.
+
+### Fixed
+
+- Transaction IDs from imported statements (`bx-...`) are recognized as citations and
+  checked by the validator. Before, answers on imported data reported no citations, and
+  the model path fell back to the offline answer every time.
 
 ## [0.1.0] - 2026-12-07
 

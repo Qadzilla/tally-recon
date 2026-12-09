@@ -57,12 +57,14 @@ A workspace is a directory with a `.tally/` folder. It is the only state.
 | --- | --- | --- |
 | `tally.yaml` | `tally init`, `tally demo` | Time zone, period, sources (path, adapter, mapping), matching options |
 | `snapshot.json.gz` | `tally fetch`, `tally demo`, `tally import`, `POST /v1/import` | Business, accounts and transactions as read from Rho, or from bank statement exports (one source per workspace) |
-| `settings.yaml` | Settings page (`POST /v1/settings/...`), `tally import` | Profile (business or personal), your own categories, vendor names |
+| `settings.yaml` | Settings page (`POST /v1/settings/...`), `tally import`, `tally pin` | Profile (business or personal), your own categories, vendor names, pinned questions |
 | `trust_rules.yaml` | the user | Which differences may be auto-accepted (ADR 0003) |
 | `decisions.json` | `tally review accept/reject`, `POST /v1/review/...` | Reviewer decisions, re-applied on every run |
 | `audit.jsonl` | every run, decision, import, and budget or settings change | Append-only, SHA-256 hash chain (ADR 0004) |
 | `reports/latest.json`, `latest.txt` | `tally reconcile` | The versioned reconciliation report, and its text form |
 | `cache/categories.json` | `tally ask` | Category per vendor from the model, so each vendor is asked once |
+| `cache/notify.json` | `tally notify` | The watermark of the last morning summary |
+| `logs/` | the launchd agents (`tally routine install`) | Output of the always-on API and of the morning summary |
 | `budgets.yaml` | the user, `POST /v1/budgets`, `tally demo` | Monthly spending limits by category |
 | `category_rules.yaml` | the user, Settings page (`POST /v1/settings/rules`) | Your categorization rules, applied before the built-in ones and the model |
 | `demo_ground_truth.json` | `tally demo` | What was planted in the demo data (used by tests and the benchmark, never by the engine) |
@@ -89,7 +91,10 @@ A workspace is a directory with a `.tally/` folder. It is the only state.
   (config, run, decide).
 - `insights/`: alert detectors (spike, new vendor, duplicate charge, unusual timing,
   round number, subscription price change) and brief metrics (cash, burn, runway,
-  flows, largest movements, reconciliation status).
+  flows, largest movements, reconciliation status), Today, subscriptions, budgets, and
+  pinned questions (answered offline; ADR 0012).
+- `routine.py`: the morning summary, the desktop notification and the launchd agents
+  (ADR 0012).
 - `ai/`: provider protocol with Claude and offline implementations (ADR 0006), prompt
   files, the output validator (ADR 0005), phrasing with one retry then template
   fallback, the brief, categorization (rules, then model, with a cache), Q&A tools, the
@@ -102,7 +107,8 @@ A workspace is a directory with a `.tally/` folder. It is the only state.
 - `devtools/money_guard.py`: the static check that keeps floats away from money.
 
 `web/`: the Next.js dashboard. `src/lib/api-types.ts` is generated from `web/openapi.json`,
-which `scripts/export_openapi.py` writes from the FastAPI app.
+which `scripts/export_openapi.py` writes from the FastAPI app. `pnpm build:local` builds
+it as static files that `tally serve --dashboard` serves on the API's origin.
 
 ## A reconciliation run
 

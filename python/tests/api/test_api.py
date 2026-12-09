@@ -448,3 +448,42 @@ def test_the_demo_refuses_imports_and_read_only_refuses_settings(
         ("/v1/settings/rules", {"keyword": "a", "category": "Travel"}),
     ):
         error(ro.post(path, json=payload), 403, "read_only")
+
+
+def test_pinned_questions(demo_root: Path, writable: TestClient) -> None:
+    seeded = ok(writable, "/v1/settings")["data"]["pinned"]
+    facts = ok(writable, "/v1/pinned")["data"]
+    assert [q["question"] for q in facts["questions"]] == seeded
+    assert not any(q["refused"] for q in facts["questions"])
+
+    question = "How much did we spend on AWS last month?"
+    s = writable.post("/v1/settings/pinned", json={"question": f" {question} ", "action": "pin"})
+    assert s.status_code == 200, s.text
+    assert s.json()["data"]["pinned"] == [*seeded, question]
+    aws = ok(writable, "/v1/pinned")["data"]["questions"][-1]
+    assert (aws["question"], aws["refused"]) == (question, False)
+    assert aws["citations"]
+
+    for body in ({"question": question.upper(), "action": "pin"},
+                 {"question": "Should we cut ad spend?", "action": "pin"},
+                 {"question": "What is our margin?", "action": "unpin"}):  # fmt: skip
+        error(writable.post("/v1/settings/pinned", json=body), 422, "invalid_settings")
+    s = writable.post("/v1/settings/pinned", json={"question": question, "action": "unpin"})
+    assert s.json()["data"]["pinned"] == seeded
+
+    ro = TestClient(create_app(demo_root, provider=OfflineProvider(), read_only=True))
+    assert ok(ro, "/v1/pinned")["data"]["questions"]
+    error(ro.post("/v1/settings/pinned", json={"question": question, "action": "pin"}),
+          403, "read_only")  # fmt: skip
+
+
+def test_the_dashboard_can_be_served_with_the_api(demo_root: Path, tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    (out / "settings").mkdir(parents=True)
+    (out / "index.html").write_text("<p>today</p>")
+    (out / "settings" / "index.html").write_text("<p>settings</p>")
+    client = TestClient(create_app(demo_root, provider=OfflineProvider(), dashboard=out))
+    assert client.get("/").text == "<p>today</p>"
+    assert client.get("/settings/").text == "<p>settings</p>"
+    assert ok(client, "/v1/health")["data"]["workspace"] is True
+    assert client.get("/v1/openapi.json").status_code == 200

@@ -23,6 +23,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
 from tally import __version__
@@ -46,6 +47,7 @@ from tally.api.schemas import (
     ImportRequest,
     NicknameRequest,
     Page,
+    PinRequest,
     ProfileRequest,
     ReconSummary,
     RuleRequest,
@@ -67,6 +69,7 @@ from tally.insights.budgets import (
     set_budget,
 )
 from tally.insights.metrics import compute_brief
+from tally.insights.pinned import PinnedFacts, answer_pinned, clean, with_pin, without_pin
 from tally.insights.subscriptions import SubscriptionsFacts, compute_subscriptions, main_currency
 from tally.insights.today import TodayFacts, compute_today
 from tally.reconcile.decisions import Decision, DecisionError, Verdict, latest
@@ -125,6 +128,7 @@ def create_app(  # noqa: PLR0915 - the routes are closures over one reader
     provider: LLMProvider | None = None,
     read_only: bool = False,
     cors_origins: Sequence[str] = (),
+    dashboard: Path | None = None,
 ) -> FastAPI:
     reader = WorkspaceReader(root)
     write_lock = threading.Lock()
@@ -428,6 +432,20 @@ def create_app(  # noqa: PLR0915 - the routes are closures over one reader
 
         return change_settings(f"nickname {bank}", update)
 
+    @v1.post("/settings/pinned")
+    def set_pinned(body: PinRequest) -> Envelope[SettingsOut]:
+        """Pin an Ask question to Today, or unpin it. Only answerable questions can be pinned."""
+        question = clean(body.question)
+        if body.action == "pin":
+            return change_settings(f"pin {question}",
+                                   lambda s: with_pin(s, reader.data(), question))  # fmt: skip
+        return change_settings(f"unpin {question}", lambda s: without_pin(s, question))
+
+    @v1.get("/pinned")
+    def pinned() -> Envelope[PinnedFacts]:
+        """Answers to the pinned questions, from the offline answerer (no model involved)."""
+        return Envelope[PinnedFacts](data=answer_pinned(reader.data(), reader.settings().pinned))
+
     @v1.post("/settings/rules")
     def set_rule(body: RuleRequest) -> Envelope[SettingsOut]:
         """File every vendor whose name contains a keyword under a category (null removes)."""
@@ -493,6 +511,10 @@ def create_app(  # noqa: PLR0915 - the routes are closures over one reader
         return Envelope[VerifyOut](data=VerifyOut(ok=result.ok, checks=result.lines))
 
     app.include_router(v1)
+    if dashboard is not None:
+        # The static dashboard (`pnpm build:local`) on the same origin, after the API
+        # routes so /v1 and /docs keep their meaning.
+        app.mount("/", StaticFiles(directory=dashboard, html=True), name="dashboard")
     default_openapi = app.openapi
 
     def openapi() -> dict[str, Any]:

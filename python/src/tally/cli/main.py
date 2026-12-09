@@ -13,6 +13,7 @@ from __future__ import annotations
 import datetime as dt
 import functools
 import json
+import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -21,7 +22,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import typer
 
-from tally import __version__
+from tally import __version__, routine
 from tally.ai.brief import render_brief
 from tally.ai.categorize import CategoryRuleError
 from tally.ai.provider import LLMProvider, ProviderError, make_provider
@@ -41,6 +42,7 @@ from tally.ingest.mapping import MappingError
 from tally.ingest.statement import import_statement
 from tally.insights.alerts import Severity, detect_alerts
 from tally.insights.metrics import compute_brief
+from tally.insights.pinned import answer_pinned, with_pin, without_pin
 from tally.reconcile.decisions import DecisionError, Verdict
 from tally.reconcile.model import MatchStatus, Period, ReconReport
 from tally.reconcile.report import ReconcileError, render_text
@@ -49,6 +51,7 @@ from tally.reconcile.trust import TrustRuleError
 from tally.rho.client import RhoClient, RhoEnvironment, RhoError
 from tally.rho.redact import redact
 from tally.service import workspace_data
+from tally.settings import MAX_PINNED, SettingsError, load_settings, save_settings
 from tally.snapshot import SnapshotError, fetch_snapshot, load_bundled_sandbox, save_snapshot
 from tally.synth.generator import DIFFICULTIES, generate, write_output
 from tally.workspace import Workspace, WorkspaceConfig, WorkspaceError, summarize_decisions
@@ -59,7 +62,7 @@ EXIT_USAGE = 2
 EXPECTED_ERRORS: tuple[type[Exception], ...] = (
     WorkspaceError, SnapshotError, RhoError, DecisionError, ReconcileError, TrustRuleError,
     IngestError, MappingError, CategoryRuleError, AuditError, ProviderError, FileExistsError,
-    ValueError, ZoneInfoNotFoundError,
+    SettingsError, routine.RoutineError, ValueError, ZoneInfoNotFoundError,
 )  # fmt: skip
 
 app = typer.Typer(
@@ -72,7 +75,12 @@ app = typer.Typer(
 review_app = typer.Typer(help="Matches waiting for a decision.", no_args_is_help=True)
 eval_app = typer.Typer(help="Evaluation sets.", no_args_is_help=True)
 audit_app = typer.Typer(help="The append-only audit log.", no_args_is_help=True)
+pin_app = typer.Typer(help="Ask questions answered again on every visit.", no_args_is_help=True)
+routine_app = typer.Typer(help="The morning summary and an always-on dashboard (macOS).",
+                          no_args_is_help=True)  # fmt: skip
 app.add_typer(review_app, name="review")
+app.add_typer(pin_app, name="pin")
+app.add_typer(routine_app, name="routine")
 app.add_typer(eval_app, name="eval")
 app.add_typer(audit_app, name="audit")
 
@@ -508,6 +516,137 @@ def ask_command(
     _echo(render.answer_text(answer))
 
 
+QuestionArg = Annotated[str, typer.Argument(help="The question, as you would ask it.")]
+
+
+@pin_app.command("list")
+@friendly
+def pin_list(ctx: typer.Context, json_out: JsonOpt = False) -> None:
+    """Answer every pinned question (offline, no model)."""
+    ws = _ws(ctx)
+    facts = answer_pinned(workspace_data(ws, _latest_report(ws)), load_settings(ws).pinned)
+    if json_out:
+        _emit({"command": "pin list", **facts.model_dump(mode="json")})
+        return
+    if not facts.questions:
+        _echo('No pinned questions. Pin one with: tally pin add "How much cash do I have?"')
+        return
+    _echo("\n\n".join(f"{p.question}\n  {p.answer}" for p in facts.questions))
+
+
+@pin_app.command("add")
+@friendly
+def pin_add(ctx: typer.Context, question: QuestionArg) -> None:
+    """Pin a question. Only questions the offline answerer can answer can be pinned."""
+    ws = _ws(ctx)
+    settings = with_pin(load_settings(ws), workspace_data(ws, _latest_report(ws)), question)
+    save_settings(ws, settings, change=f"pin {settings.pinned[-1]}")
+    _echo(f"Pinned ({len(settings.pinned)} of {MAX_PINNED}).")
+
+
+@pin_app.command("remove")
+@friendly
+def pin_remove(ctx: typer.Context, question: QuestionArg) -> None:
+    """Unpin a question."""
+    ws = _ws(ctx)
+    settings = without_pin(load_settings(ws), question)
+    save_settings(ws, settings, change=f"unpin {' '.join(question.split())}")
+    _echo(f"Unpinned ({len(settings.pinned)} left).")
+
+
+# -- the daily routine -------------------------------------------------------------------
+
+
+@app.command()
+@friendly
+def notify(
+    ctx: typer.Context,
+    print_only: Annotated[
+        bool, typer.Option("--print", help="Print the summary; show no notification.")
+    ] = False,
+    json_out: JsonOpt = False,
+) -> None:
+    """The morning summary: cash, what is new, alerts, budgets and pinned answers."""
+    ws = _ws(ctx)
+    data = workspace_data(ws, _latest_report(ws))
+    morning = routine.morning_summary(ws, data, load_settings(ws), routine.last_watermark(ws))
+    if json_out:
+        _emit({"command": "notify", "title": morning.title, "subtitle": morning.subtitle,
+               "lines": morning.lines,
+               "pinned": [{"question": q, "answer": a} for q, a in morning.pinned]})  # fmt: skip
+    else:
+        _echo(morning.text())
+    if print_only or json_out:
+        return
+    if not routine.show(morning):
+        typer.echo("note: no desktop notifier found; printed the summary only", err=True)
+    if morning.watermark is not None:
+        routine.save_watermark(ws, morning.watermark)
+
+
+AgentsDir = Annotated[Path | None, typer.Option(hidden=True, help="Where agents are written.")]
+
+
+def _agents_dir(agents_dir: Path | None) -> Path:
+    return agents_dir or routine.default_agents_dir()
+
+
+@routine_app.command("install")
+@friendly
+def routine_install(  # noqa: PLR0917 - typer options
+    ctx: typer.Context,
+    at: Annotated[str, typer.Option(help="When to send the morning summary, HH:MM.")] = "08:00",
+    port: Annotated[int, typer.Option(help="Port for the always-on API.")] = 8000,
+    dashboard: Annotated[
+        Path | None,
+        typer.Option(help="The dashboard built with `pnpm build:local` (web/out), to serve too."),
+    ] = None,
+    serve: Annotated[bool, typer.Option(help="Also keep the API (and dashboard) running.")] = True,
+    dry_run: Annotated[
+        bool, typer.Option("--dry-run", help="Print the agents; install nothing.")
+    ] = False,
+    agents_dir: AgentsDir = None,
+) -> None:
+    """Install launchd agents: the API kept running, and the summary sent daily."""
+    ws = _ws(ctx)
+    ws.config()  # fail before writing anything if there is no workspace
+    if dashboard is not None and not (dashboard / "index.html").exists():
+        raise routine.RoutineError(f"{dashboard} has no index.html; run `pnpm build:local` in web/")
+    plists = routine.agents(ws.root, at=routine.parse_time(at), port=port, dashboard=dashboard,
+                            serve=serve)  # fmt: skip
+    if dry_run:
+        for name, body in plists.items():
+            _echo(f"# {name}\n{body.decode()}")
+        return
+    if sys.platform != "darwin":
+        raise routine.RoutineError(
+            "launchd agents are macOS only. Elsewhere, run "
+            f"`{sys.executable} -m tally --dir {ws.root.resolve()} notify` from cron"
+        )
+    for path in routine.install(plists, _agents_dir(agents_dir), ws.root):
+        _echo(f"Installed {path}")
+    if serve:
+        base = f"http://127.0.0.1:{port}"
+        _echo(f"The API is on {base}/v1" + (f" and the dashboard on {base}/" if dashboard else ""))
+    _echo(f"The morning summary arrives daily at {at}. Remove with: tally routine remove")
+
+
+@routine_app.command("remove")
+@friendly
+def routine_remove(agents_dir: AgentsDir = None) -> None:
+    """Unload and delete Tally's launchd agents."""
+    removed = routine.remove(_agents_dir(agents_dir))
+    _echo("\n".join(f"Removed {p}" for p in removed) or "No Tally agents were installed.")
+
+
+@routine_app.command("status")
+@friendly
+def routine_status(agents_dir: AgentsDir = None) -> None:
+    """Whether each agent is installed and loaded."""
+    for label, state in routine.status(_agents_dir(agents_dir)).items():
+        _echo(f"{label}: {state}")
+
+
 # -- measurement -----------------------------------------------------------------------
 
 
@@ -576,6 +715,10 @@ def serve_command(
     cors: Annotated[
         str, typer.Option(help="Comma-separated origins allowed to call the API.")
     ] = "http://localhost:3000,http://127.0.0.1:3000",
+    dashboard: Annotated[
+        Path | None,
+        typer.Option(help="Also serve the dashboard built with `pnpm build:local` (web/out)."),
+    ] = None,
 ) -> None:
     """Run the local HTTP API (/v1) that the dashboard reads."""
     import uvicorn  # noqa: PLC0415 - load the server stack only when used
@@ -586,7 +729,11 @@ def serve_command(
     if demo_data and not ws.exists():
         create_demo(ws.root).run()
     ws.config()  # fail before starting the server if there is no workspace
+    if dashboard is not None and not (dashboard / "index.html").exists():
+        raise ValueError(f"{dashboard} has no index.html; run `pnpm build:local` in web/")
     origins = [o.strip() for o in cors.split(",") if o.strip()]
-    api = create_app(ws.root, read_only=read_only, cors_origins=origins)
+    api = create_app(ws.root, read_only=read_only, cors_origins=origins, dashboard=dashboard)
     typer.echo(f"Tally API on http://{host}:{port}/v1 (docs at /docs)", err=True)
+    if dashboard is not None:
+        typer.echo(f"Dashboard on http://{host}:{port}/", err=True)
     uvicorn.run(api, host=host, port=port, log_level="warning")

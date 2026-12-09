@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -11,7 +12,7 @@ import httpx
 import pytest
 from typer.testing import CliRunner, Result
 
-from tally import __version__
+from tally import __version__, routine
 from tally.cli import main as cli
 from tally.rho.client import BASE_URLS, RhoClient, RhoEnvironment, RhoError
 from tally.rho.recording import ReplayTransport
@@ -323,3 +324,102 @@ def test_import_explains_what_it_cannot_read(tmp_path: Path) -> None:
     missing = tally(tmp_path / "empty", "serve")
     assert missing.exit_code == 2
     assert "tally import" in missing.output
+
+
+def test_pin_add_list_remove(fresh_demo: Path) -> None:
+    pinned = ok_json(fresh_demo, "pin", "list")["questions"]
+    assert len(pinned) == 3
+    question = "How much did we spend on AWS last month?"
+    added = tally(fresh_demo, "pin", "add", question)
+    assert added.exit_code == 0, added.output
+    assert "Pinned (4 of 8)" in added.output
+    text = tally(fresh_demo, "pin", "list").output
+    assert question in text
+    assert "Amazon Web Services" in text
+    refused = tally(fresh_demo, "pin", "add", "Should we cut ad spend?")
+    assert refused.exit_code == 2
+    assert "advice" in refused.output
+    assert tally(fresh_demo, "pin", "remove", question.lower()).exit_code == 0
+    for q in [p["question"] for p in pinned]:
+        assert tally(fresh_demo, "pin", "remove", q).exit_code == 0
+    assert "No pinned questions" in tally(fresh_demo, "pin", "list").output
+    assert tally(fresh_demo, "pin", "remove", question).exit_code == 2
+
+
+def test_notify(fresh_demo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    doc = ok_json(fresh_demo, "notify")
+    assert doc["title"] == "Tally"
+    assert doc["lines"][0].startswith("Cash ")
+    assert len(doc["pinned"]) == 3
+    printed = tally(fresh_demo, "notify", "--print")
+    assert printed.exit_code == 0, printed.output
+    assert "Pinned questions:" in printed.stdout
+    assert not (fresh_demo / ".tally" / "cache" / "notify.json").exists()  # print saves nothing
+
+    shown: list[routine.Morning] = []
+
+    def show(morning: routine.Morning) -> bool:
+        shown.append(morning)
+        return True
+
+    monkeypatch.setattr("tally.routine.show", show)
+    assert tally(fresh_demo, "notify").exit_code == 0
+    assert len(shown) == 1
+    assert (fresh_demo / ".tally" / "cache" / "notify.json").exists()
+    assert "Nothing new since the last summary" in tally(fresh_demo, "notify", "--print").stdout
+
+    monkeypatch.setattr("tally.routine.show", lambda _morning: False)
+    result = tally(fresh_demo, "notify")
+    assert result.exit_code == 0
+    assert "no desktop notifier" in result.output
+
+
+def test_routine_commands(fresh_demo: Path, tmp_path: Path,
+                          monkeypatch: pytest.MonkeyPatch) -> None:  # fmt: skip
+    dry = tally(fresh_demo, "routine", "install", "--at", "7:30", "--dry-run")
+    assert dry.exit_code == 0, dry.output
+    assert "# local.tally.serve.plist" in dry.stdout
+    assert "<key>Hour</key>" in dry.stdout
+    bad = tally(fresh_demo, "routine", "install", "--dashboard", str(tmp_path), "--dry-run")
+    assert bad.exit_code == 2
+    assert "pnpm build:local" in bad.output
+
+    agents = tmp_path / "LaunchAgents"
+    monkeypatch.setattr("sys.platform", "linux")
+    elsewhere = tally(fresh_demo, "routine", "install", "--agents-dir", str(agents))
+    assert elsewhere.exit_code == 2
+    assert "cron" in elsewhere.output
+
+    calls: list[list[str]] = []
+
+    def fake_run(args: list[str]) -> Any:
+        calls.append(args)
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr("sys.platform", "darwin")
+    for name in ("install", "remove", "status"):
+        monkeypatch.setattr(f"tally.routine.{name}", _with_runner(getattr(routine, name), fake_run))
+    done = tally(fresh_demo, "routine", "install", "--no-serve", "--agents-dir", str(agents))
+    assert done.exit_code == 0, done.output
+    assert "daily at 08:00" in done.output
+    assert [p.name for p in agents.iterdir()] == ["local.tally.morning.plist"]
+    status = tally(fresh_demo, "routine", "status", "--agents-dir", str(agents)).output
+    assert "local.tally.morning: loaded" in status
+    assert "local.tally.serve: not installed" in status
+    assert "Removed" in tally(fresh_demo, "routine", "remove", "--agents-dir", str(agents)).output
+    assert "No Tally agents" in tally(fresh_demo, "routine", "remove", "--agents-dir",
+                                      str(agents)).output  # fmt: skip
+    assert calls
+
+
+def _with_runner(fn: Any, run: Any) -> Any:
+    def call(*args: Any, **kwargs: Any) -> Any:
+        return fn(*args, **{**kwargs, "run": run})
+
+    return call
+
+
+def test_serve_needs_a_built_dashboard(fresh_demo: Path, tmp_path: Path) -> None:
+    result = tally(fresh_demo, "serve", "--dashboard", str(tmp_path))
+    assert result.exit_code == 2
+    assert "pnpm build:local" in result.output

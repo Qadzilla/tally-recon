@@ -21,6 +21,8 @@ test("today shows what needs you and what is new, and remembers what you have se
   // A fresh browser has no watermark yet, so this is a first visit.
   await expect(since.getByRole("heading", { name: /The last seven days \(\d+\)/ })).toBeVisible();
   await expect(since.locator("tbody tr").first()).toBeVisible();
+  const pinned = (await (await page.request.get(`${API}/v1/pinned`)).json()).data.questions as { question: string }[];
+  await expect(page.getByTestId("pinned").locator("li")).toHaveCount(pinned.length);
   await page.screenshot({ path: join(SHOTS, "today.png"), animations: "disabled" });
   await since.getByRole("button", { name: "Mark all as seen" }).click();
   await expect(since.getByText("You're up to date.")).toBeVisible();
@@ -170,6 +172,29 @@ test("ask answers with citations and refuses advice", async ({ page }) => {
   await page.getByRole("button", { name: "Should we cut our ad spend?" }).click();
   await expect(answer).toContainText("I can't answer that from the data");
   await expect(answer).toHaveClass(/refused/);
+});
+
+test("an answer pinned from Ask shows on Today and can be unpinned in Settings", async ({ page }) => {
+  const question = "How much did we spend on AWS last month?";
+  await page.goto("/ask");
+  await page.getByLabel("Question").fill(question);
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  const answer = page.getByTestId("answer");
+  await expect(answer).toContainText("on Amazon Web Services");
+  await answer.getByRole("button", { name: "Pin to Today" }).click();
+  await expect(answer.getByText("Pinned to Today")).toBeVisible();
+
+  await page.goto("/");
+  const card = page.getByTestId("pinned").locator("li", { hasText: question });
+  await expect(card).toContainText("You spent");
+  await expect(card).not.toContainText("[");
+  await expect(card).toContainText(/cites \d+ transaction/);
+
+  await page.goto("/settings");
+  await page.getByRole("button", { name: `Unpin ${question}` }).click();
+  await expect(page.getByTestId("pinned-settings")).not.toContainText(question);
+  await page.goto("/");
+  await expect(page.getByTestId("pinned")).not.toContainText(question);
 });
 
 test("settings: categories, a vendor rule and a nickname, then undone", async ({ page }) => {

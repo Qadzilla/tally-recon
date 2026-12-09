@@ -93,6 +93,7 @@ def settings_view(ws: Workspace, data: QAData, settings: Settings, *,
         vendors=vendors[:VENDORS_SHOWN],
         uncategorized=sum(1 for v in vendors if v.category == UNCATEGORIZED),
         nicknames=len(settings.nicknames),
+        pinned=list(settings.pinned),
         data=DataSourceOut(
             kind=kind,
             label=LABELS[kind],

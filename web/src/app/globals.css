@@ -2021,3 +2021,57 @@ input[type="checkbox"] {
 .vendor-table td.tabular {
   white-space: nowrap;
 }
+
+/* -- Pinned questions ------------------------------------------------------------- */
+
+.pinned-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--space-3);
+}
+
+.pinned {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px var(--ring);
+  padding: var(--space-4) var(--space-5);
+}
+
+.pinned.refused {
+  background: var(--well);
+  box-shadow: none;
+}
+
+.pinned-q {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-2);
+}
+
+.pinned-a {
+  font-size: var(--text-md);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.pinned-meta {
+  margin-top: var(--space-2);
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.pin-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.pin-row button {
+  height: 30px;
+  padding: 0 12px;
+}

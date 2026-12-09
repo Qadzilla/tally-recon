@@ -132,6 +132,14 @@ def test_cited_ids_in_order() -> None:
     ]
 
 
+def test_imported_statement_ids_are_citations_and_are_checked() -> None:
+    known, invented = "bx-" + "0123456789abcdef0123", "bx-" + "fedcba9876543210fedc"
+    assert cited_ids(f"You spent $5.00 at the deli. [{known}]") == [known]
+    idx = FactIndex.from_facts({"rows": [{"id": known}]})
+    assert validate_text(f"See [{known}].", idx) == []
+    assert validate_text(f"See [{invented}].", idx) != []
+
+
 @given(cents=st.integers(min_value=-(10**12), max_value=10**12))
 def test_any_fact_amount_written_exactly_passes(cents: int) -> None:
     idx = FactIndex.from_facts({"x_cents": cents})

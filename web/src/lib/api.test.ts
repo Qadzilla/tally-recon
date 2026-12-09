@@ -20,6 +20,10 @@ describe("buildUrl", () => {
     vi.stubEnv("NEXT_PUBLIC_TALLY_API", "https://tally.example.test/");
     expect(apiBase()).toBe("https://tally.example.test");
   });
+
+  it("uses the page's own origin when the API is served alongside the dashboard", () => {
+    expect(apiBase("/")).toBe(window.location.origin);
+  });
 });
 
 describe("responses", () => {

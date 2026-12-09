@@ -19,6 +19,7 @@ export type SettingsOut = Schemas["SettingsOut"];
 export type Vendor = Schemas["VendorOut"];
 export type Account = Schemas["AccountOut"];
 export type ImportOut = Schemas["ImportOut"];
+export type PinnedFacts = Schemas["PinnedFacts"];
 export type AccountType = "checking" | "savings" | "credit_card";
 
 export interface Page<T> {
@@ -47,8 +48,11 @@ export class ApiError extends Error {
   }
 }
 
-export function apiBase(): string {
-  return (process.env.NEXT_PUBLIC_TALLY_API ?? "http://127.0.0.1:8000").replace(/\/+$/, "");
+// "/" means the API is on the page's own origin: the static build that `tally serve
+// --dashboard` serves next to the API.
+export function apiBase(configured = process.env.NEXT_PUBLIC_TALLY_API): string {
+  if (configured === "/" && typeof window !== "undefined") return window.location.origin;
+  return (configured ?? "http://127.0.0.1:8000").replace(/\/+$/, "");
 }
 
 type Params = Record<string, string | number | null | undefined>;
@@ -134,6 +138,9 @@ export const api = {
       filename,
       text,
     }),
+  pinned: () => get<Envelope<PinnedFacts>>("/v1/pinned"),
+  setPinned: (question: string, action: "pin" | "unpin") =>
+    post<Envelope<SettingsOut>>("/v1/settings/pinned", { question, action }),
   brief: () => get<Envelope<BriefOut>>("/v1/brief"),
   ask: (question: string) => post<Envelope<AnswerOut>>("/v1/ask", { question }),
 };
