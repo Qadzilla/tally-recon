@@ -618,7 +618,8 @@ def routine_install(  # noqa: PLR0917 - typer options
         for name, body in plists.items():
             _echo(f"# {name}\n{body.decode()}")
         return
-    if sys.platform != "darwin":
+    platform: str = sys.platform  # a plain str, so mypy on Linux doesn't drop the rest
+    if platform != "darwin":
         raise routine.RoutineError(
             "launchd agents are macOS only. Elsewhere, run "
             f"`{sys.executable} -m tally --dir {ws.root.resolve()} notify` from cron"
