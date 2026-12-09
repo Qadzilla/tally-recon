@@ -61,6 +61,7 @@ the demo API image.
 | Claim | Checked by |
 | --- | --- |
 | Bank of America checking, savings and credit card exports, and CSVs with date, description and amount (or debit and credit) columns | `tests/ingest/test_statement.py::test_reads_a_checking_export`, `::test_reads_a_card_export`, `::test_reads_a_generic_export_with_debit_and_credit_columns`, `tests/cli/test_cli.py::test_import_reads_exports_and_reports_what_it_added` (synthetic files only) |
+| A real Bank of America checking export imports cleanly | Checked by hand once, on 2026-12-08, on one real 12-month checking export: recognized as `bofa_deposit`, no rows skipped, vendor names looked right in Settings. The file is not in the repository. Real savings and credit card exports have not been checked. |
 | Importing the same file again adds nothing | `tests/ingest/test_statement.py::test_reimport_adds_nothing_and_keeps_identical_rows_apart`, `::test_identical_rows_without_references_are_counted_by_occurrence`, `tests/api/test_api.py::test_import_route_creates_a_personal_workspace` |
 | A new workspace uses the personal profile | `tests/ingest/test_statement.py::test_import_creates_a_personal_workspace_and_audits_without_content` |
 | Card payments and transfers between your accounts are not spending | `tests/ingest/test_statement.py::test_transaction_types`, `tests/cli/test_cli.py::test_import_reads_exports_and_reports_what_it_added` |
