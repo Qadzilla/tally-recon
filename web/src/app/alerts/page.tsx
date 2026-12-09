@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { Badge, ErrorBox, Loading } from "@/components/status";
+import { Badge, ErrorBox, Loading, PageHead } from "@/components/status";
 import { api, type Alert } from "@/lib/api";
 import { label } from "@/lib/format";
 import { usePaged } from "@/lib/use-paged";
@@ -16,10 +16,11 @@ export default function AlertsPage() {
   const alerts = usePaged<Alert>((cursor) => api.alerts(cursor, type || undefined, severity || undefined), `${type}|${severity}`);
   return (
     <>
-      <h1>Unusual spend</h1>
-      <p className="lede">
-        Alerts over the last 90 days of bank data. Every explanation is computed from the transactions it lists.
-      </p>
+      <PageHead eyebrow="Alerts · last 90 days" title="Unusual spend">
+        <p className="lede">
+          Every explanation is computed from the transactions it lists, so you can check it yourself.
+        </p>
+      </PageHead>
       <div className="filters">
         <label>
           Type
@@ -37,21 +38,23 @@ export default function AlertsPage() {
             <option value="low">Low</option>
           </select>
         </label>
-        {alerts.total !== null ? <span className="muted" data-testid="alerts-total">{alerts.total} alerts</span> : null}
+        {alerts.total !== null ? <span className="total" data-testid="alerts-total">{alerts.total} alerts</span> : null}
       </div>
       {alerts.error ? <ErrorBox error={alerts.error} /> : null}
       {alerts.loading && alerts.items.length === 0 ? <Loading what="alerts" /> : null}
       <div className="list">
         {alerts.items.map((a) => (
-          <article key={a.id} className="item" data-testid="alert-item">
-            <div className="item-head">
-              <Badge tone={TONE[a.severity]}>{a.severity}</Badge>
-              <strong>{a.title}</strong>
-              <span className="spacer" />
-              <span className="muted">{a.date} · {label(a.type)}</span>
+          <article key={a.id} className="item alert" data-testid="alert-item">
+            <span className="alert-date">{a.date}</span>
+            <div className="alert-body">
+              <div className="item-head">
+                <Badge tone={TONE[a.severity]}>{a.severity}</Badge>
+                <span className="tag">{label(a.type)}</span>
+              </div>
+              <div className="alert-title">{a.title}</div>
+              <p>{a.explanation}</p>
+              <div className="ids">{a.id} · transactions {a.transaction_ids.join(", ")}</div>
             </div>
-            <p>{a.explanation}</p>
-            <div className="ids">{a.id} · transactions {a.transaction_ids.join(", ")}</div>
           </article>
         ))}
       </div>

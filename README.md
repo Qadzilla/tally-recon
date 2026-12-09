@@ -4,12 +4,14 @@
 [![coverage](https://raw.githubusercontent.com/Qadzilla/tally-recon/badges/coverage.svg)](https://github.com/Qadzilla/tally-recon/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Bank reconciliation and spend intelligence for startups, built on the public Rho API.
+A finance tool I built for myself and use on my own bank account: what changed today,
+subscriptions, budgets and answers that cite the transactions behind them. It also
+reconciles a company's bank activity against its books, on the public Rho API.
 
-Tally reads your bank transactions from Rho and your own books (general ledger, bills,
-receipts, or any CSV), pairs them, and tells you what does not agree and why. Every pair
-has a tier, a confidence and an explanation; every unmatched item has a reason; the
-totals for every source balance to the cent. You decide in a YAML file which
+For reconciliation, Tally reads bank transactions from Rho and your own books (general
+ledger, bills, receipts, or any CSV), pairs them, and tells you what does not agree and
+why. Every pair has a tier, a confidence and an explanation; every unmatched item has a
+reason; the totals for every source balance to the cent. You decide in a YAML file which
 differences may be accepted automatically. The rest goes to a review queue, and every
 decision is kept in an append-only, verifiable audit log.
 
@@ -17,7 +19,24 @@ On top of the reconciled data it flags unusual spend, writes a weekly founder br
 answers questions about your bank data with citations. It is read-only: it cannot move
 money or change anything at the bank.
 
+![Today, the home page: cash, runway, this week's spend and pinned questions answered with citations (sample data)](docs/screenshots/today.png)
+
 ![Reconciliation page of the dashboard, showing per-source totals that balance](docs/screenshots/reconciliation.png)
+
+## Why I built it
+
+I built Tally to use myself, and I do: my checking account's history is imported into
+it, and it is where I check my money. I wanted to look once a day and trust what I saw,
+and that set the rules. Every figure is computed in code, every answer cites the
+transactions behind it, a model may phrase things but never decides a number, and
+nothing in it can move money.
+
+It started as bank reconciliation on the public Rho API. Using it on my own account is
+what turned it into an everyday tool: a home page with what changed since my last visit,
+subscriptions found from the charges themselves, budgets projected from my own spending,
+the questions I ask most pinned to the top, and a summary that can arrive in the
+morning. Each decision along the way, with the date and the reason, is in
+[docs/decisions.md](docs/decisions.md).
 
 ## Quickstart
 
@@ -62,6 +81,50 @@ Every command takes `--json` for machine-readable output with a `schema_version`
 To use your own data: `tally init` writes a `.tally/tally.yaml` to fill in with your
 book exports, and `RHO_API_TOKEN=... tally fetch --production` reads your Rho account
 (with a read-only token; `tally fetch` alone reads the sandbox).
+
+### Your own bank statements
+
+Tally also reads the CSV statement exports your bank's online banking offers, for an
+account that is not at Rho. Bank of America checking, savings and credit card exports
+are read in their own layouts; other banks work when the file has date, description and
+amount (or debit and credit) columns. Keep the workspace in a folder of its own, outside
+any repository:
+
+```bash
+tally --dir ~/Tally import ~/Downloads/stmt.csv --account "BofA checking"
+tally --dir ~/Tally import ~/Downloads/card.csv --account "BofA card"
+tally --dir ~/Tally serve
+```
+
+Importing the same file again adds nothing, so a newer export can simply be imported on
+top. A workspace created this way uses the personal profile (Groceries, Dining, Housing,
+Utilities and so on). The dashboard's Settings page shows the accounts, imports more
+statements, adds categories of your own, files a vendor under a category (a rule that
+also applies to future imports) and renames vendors whose bank names are unreadable.
+Today, Subscriptions, Budgets, Brief and Ask all use your categories and names.
+Reconciliation needs books to match against, so those pages are hidden for a bank export
+on its own.
+
+### Every day
+
+Pin the questions you ask most, from the Ask page or with `tally pin add "..."`. Today
+answers them on every visit, without a model, so the answers cost nothing and are the
+same on every reload. `tally notify` sends a morning summary as a desktop notification:
+cash, what is new since the last summary, new alerts, budgets over or at risk, and your
+pinned answers. On macOS one command keeps the dashboard running and sends the summary
+at a time you pick:
+
+```bash
+cd web && pnpm install && pnpm build:local && cd ..   # a static dashboard in web/out
+tally --dir ~/Tally routine install --at 08:00 --dashboard web/out
+```
+
+The dashboard and the API are then at http://127.0.0.1:8000/, from one process that
+starts at login. `tally routine status` shows the two launchd agents, `--dry-run` prints
+them before installing, and `tally routine remove` takes them away. They hold no tokens
+or keys. macOS shows `osascript` notifications under Script Editor's name, so if none
+appears, allow notifications for Script Editor in System Settings. Elsewhere, run
+`tally notify` from cron.
 
 ## Reconciliation
 
@@ -157,7 +220,14 @@ runs offline with the same figures ([ADR 0006](docs/adr/0006-offline-mode.md)).
   `claude mcp add tally -- tally --dir /path/to/project mcp`.
 - **HTTP API**: `tally serve` serves `/v1` with cursor pagination and an OpenAPI schema
   at `/docs` ([ADR 0007](docs/adr/0007-pagination-and-versioning.md)).
-- **Dashboard**: `web/`, Next.js. Pages for reconciliation, review, alerts, brief and ask.
+- **Dashboard**: `web/`, Next.js. A Today page (cash, runway, what needs you, what is new
+  since your last visit), then pages for reconciliation, review (keyboard-driven: `j`/`k`,
+  `a`/`r`, `n`), alerts, subscriptions (every monthly charge, its yearly cost, next date
+  and price history), budgets (monthly limits by category with pace, set from the page or
+  in `.tally/budgets.yaml`), brief, ask (pin an answer to Today), and settings (data
+  source and accounts, statement import, categories, vendor rules and names, pinned
+  questions). `pnpm build:local` builds it as static files that `tally serve
+  --dashboard web/out` serves next to the API.
   Types are generated from the API's OpenAPI schema.
 
 ```bash
@@ -178,6 +248,10 @@ cd web && pnpm install && pnpm dev   # http://localhost:3000, needs Node 22
 - Money is integer cents everywhere; a static check fails the build on floats near money
   ([ADR 0001](docs/adr/0001-integer-money.md)).
 - Development, tests and the demo use the Rho sandbox and synthetic data only.
+- Imported bank data stays on your computer, in the workspace folder. Import refuses a
+  workspace inside a git repository that does not ignore `.tally/`, and the secret scan
+  fails on workspace files, snapshots and bank-export CSVs in the repository
+  ([ADR 0011](docs/adr/0011-local-data-and-settings.md)).
 
 ## Documentation
 
@@ -185,7 +259,9 @@ cd web && pnpm install && pnpm dev   # http://localhost:3000, needs Node 22
 - [Architecture](docs/architecture.md): packages, data flow, the workspace.
 - [Decisions](docs/adr/): integer money, matching, trust rules, audit log, model
   boundaries, offline mode, pagination and versioning, stack, read-only and secrets,
-  naming.
+  naming, local data and settings, pinned questions and the daily routine.
+- [Decision log](docs/decisions.md): every product and design decision in order, with
+  why.
 - [Benchmark](docs/benchmark.md) and [Q&A evaluation](docs/qa-eval.md): generated by
   commands, not written by hand.
 - [Rho API notes](docs/rho-api-notes.md): what the client relies on, and drift found.
@@ -202,7 +278,14 @@ cd web && pnpm install && pnpm dev   # http://localhost:3000, needs Node 22
   automatically (they appear as near misses).
 - The offline Q&A recognises fixed question shapes and refuses others; open-ended
   questions need the model path, which has not been scored.
-- Offline categorization leaves vendors no rule covers as `Uncategorized`.
+- Offline categorization leaves vendors no rule covers as `Uncategorized`; a rule set
+  from the Settings page fixes that for good.
+- The statement importer is tested on synthetic files in Bank of America's layouts, not
+  yet on real exports, so a layout change at the bank may need a fix. Vendor names come
+  from cleaning the bank's description and can be imperfect; renaming fixes how they show.
+- Only questions the offline answerer can answer can be pinned; one only the model can
+  answer is refused with the reason.
+- The always-on routine is for macOS (launchd); elsewhere `tally notify` runs from cron.
 - The hosted demo configuration is written but not deployed
   ([docs/deploy.md](docs/deploy.md)).
 - The API has no authentication or rate limiting; run it locally or in front of your own

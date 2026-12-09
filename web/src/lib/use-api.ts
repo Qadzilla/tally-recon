@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useState } from "react";
 
 import { ApiError } from "./api";
 
@@ -35,5 +35,6 @@ export function useApi<T>(load: () => Promise<T>, key = ""): [Load<T>, () => voi
   }, [requestKey]);
 
   const value: Load<T> = result?.key === requestKey ? result.value : { state: "loading" };
-  return [value, () => setTick((t) => t + 1)];
+  const reload = useCallback(() => setTick((t) => t + 1), []);
+  return [value, reload];
 }

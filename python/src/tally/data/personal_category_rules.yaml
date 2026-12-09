@@ -1,0 +1,56 @@
+# Default vendor rules for a personal workspace (`profile: personal` in settings.yaml).
+# Tally applies these after the transaction-type rules and the workspace's own rules in
+# .tally/category_rules.yaml. Rules are checked in order and the first keyword found wins,
+# so food delivery comes before rides ("uber eats" before "uber").
+#
+# Each rule matches when any keyword appears as a whole word (or phrase) in the
+# normalized vendor name or the bank description. Keywords are lowercase.
+version: 1
+rules:
+  - category: Dining
+    keywords: [uber eats, ubereats, doordash, grubhub, postmates, seamless, starbucks,
+               dunkin, mcdonald's, mcdonalds, chipotle, sweetgreen, panera, chick-fil-a,
+               taco bell, wendy's, burger king, domino's, pizza, restaurant, cafe, coffee,
+               bakery, bar & grill, grill, sushi, diner, kitchen, tst]
+  - category: Groceries
+    keywords: [whole foods, wholefds, trader joe's, trader joe, safeway, kroger, costco,
+               aldi, publix, wegmans, h-e-b, sprouts, instacart, harris teeter, food lion,
+               stop & shop, vons, ralphs, market basket, giant food, shoprite, grocery,
+               supermarket]
+  - category: Transport
+    keywords: [uber, lyft, shell, chevron, exxon, exxonmobil, mobil, sunoco, valero, arco,
+               citgo, speedway, wawa, bp, parking, parkmobile, e-zpass,
+               ezpass, fastrak, toll, mta, metro, transit, amtrak, clipper, ventra]
+  - category: Travel
+    keywords: [airlines, air lines, airways, delta air, united airlines, american airlines,
+               southwest, jetblue, alaska air, spirit airlines, frontier airlines, marriott, hilton,
+               hyatt, ihg, airbnb, vrbo, expedia, booking.com, hotel, hertz, avis,
+               enterprise rent]
+  - category: Entertainment
+    keywords: [netflix, spotify, hulu, disney plus, disneyplus, hbo, youtube premium,
+               apple music, paramount, peacock, audible, steam games, playstation, xbox,
+               nintendo, amc theatres, regal, ticketmaster, stubhub, eventbrite]
+  - category: Utilities
+    keywords: [con ed, coned, pg&e, pacific gas, duke energy, dominion energy, national grid,
+               comcast, xfinity, verizon, at&t, att*, t-mobile, tmobile, spectrum, cox comm,
+               optimum, google fi, mint mobile, electric, water utility]
+  - category: Housing
+    keywords: [rent, mortgage, apartments, property management, property mgmt, hoa,
+               homeowners assoc, landlord]
+  - category: Health
+    keywords: [cvs, walgreens, rite aid, pharmacy, dental, dentist, medical, clinic,
+               hospital, kaiser, labcorp, quest diagnostics, optometry, optometrist, urgent care, gym,
+               fitness, equinox, planet fitness, peloton]
+  - category: Insurance
+    keywords: [geico, state farm, progressive, allstate, liberty mutual, lemonade,
+               insurance]
+  - category: Personal care
+    keywords: [salon, barber, spa, sephora, ulta, nail]
+  - category: Education
+    keywords: [tuition, university, college, coursera, udemy, masterclass, school]
+  - category: Gifts and donations
+    keywords: [gofundme, donation, donate, charity, red cross, unicef, patreon]
+  - category: Shopping
+    keywords: [amazon, amzn, target, walmart, best buy, apple.com, apple store, etsy, ebay,
+               ikea, home depot, lowe's, lowes, tj maxx, marshalls, nordstrom, macy's, zara,
+               uniqlo, nike, wayfair, chewy, shein]

@@ -28,7 +28,7 @@ from tally.ai.periods import Period, parse_period
 from tally.ai.phrase import unsupported
 from tally.ai.prompt import load_prompt
 from tally.ai.provider import LLMProvider, LLMRequest, ProviderError
-from tally.ai.tools import TOOL_SPECS, QAData, ToolError, run_tool
+from tally.ai.tools import QAData, ToolError, run_tool, tool_specs
 from tally.ai.validators import FactIndex, cited_ids, validate_text
 from tally.models.money import format_minor_units
 from tally.rho.redact import redacting_logger
@@ -67,6 +67,19 @@ _CATEGORY_WORDS: dict[str, tuple[str, ...]] = {
     "Insurance": ("insurance",),
     "Office and supplies": ("supplies", "office supplies"),
     "Bank fees": ("bank fees", "fees"),
+    # The personal profile. Only categories the workspace has are considered, so the
+    # overlap with the business words above ("dining", "rent") never competes.
+    "Groceries": ("groceries", "grocery", "supermarket", "supermarkets"),
+    "Dining": ("dining", "restaurants", "eating out", "takeout", "food"),
+    "Transport": ("transport", "transportation", "gas", "fuel", "rideshare", "taxis", "parking"),
+    "Shopping": ("shopping",),
+    "Housing": ("housing", "rent", "mortgage"),
+    "Utilities": ("utilities", "electricity", "electric bill", "internet", "phone bill"),
+    "Health": ("health", "medical", "pharmacy", "doctors"),
+    "Entertainment": ("entertainment", "streaming", "movies", "concerts"),
+    "Personal care": ("personal care", "haircuts", "salon"),
+    "Education": ("education", "tuition", "courses"),
+    "Gifts and donations": ("gifts", "donations", "charity"),
 }
 _TYPE_WORDS = (
     (re.compile(r"\binternational wires?\b"), "international_wire_out"),
@@ -227,6 +240,7 @@ def _find_vendor(data: QAData, question: str) -> tuple[str | None, str | None]:
             ):
                 best = vendor
     category_words = {w for ws in _CATEGORY_WORDS.values() for w in ws}
+    category_words |= {c.lower() for c in data.category_names}
     named = [
         " ".join(w for w in m.group(1).split() if w not in _NOT_NAMES)
         for m in _NAME_AFTER.finditer(question)
@@ -240,9 +254,14 @@ def _find_vendor(data: QAData, question: str) -> tuple[str | None, str | None]:
     return (None, named[0]) if named else (None, None)
 
 
-def _find_category(q: str) -> str | None:
+def _find_category(data: QAData, q: str) -> str | None:
+    """The workspace category a question names: by its own name first, then by a synonym."""
+    for category in sorted(data.spend_categories, key=len, reverse=True):
+        if re.search(rf"\b{re.escape(category.lower())}\b", q):
+            return category
+    known = data.category_names
     for category, words in _CATEGORY_WORDS.items():
-        if any(re.search(rf"\b{re.escape(w)}\b", q) for w in words):
+        if category in known and any(re.search(rf"\b{re.escape(w)}\b", q) for w in words):
             return category
     return None
 
@@ -471,9 +490,22 @@ def _scope_problem(data: QAData, question: str, q: str) -> str | None:
     period = parse_period(question, as_of=data.as_of, first=data.first_date)
     if period.outside:
         return f"the question is about {period.label}, but {period.outside}"
-    _vendor, unknown = _find_vendor(data, question)
+    vendor, unknown = _find_vendor(data, question)
     if unknown:
         return f'there are no transactions with a vendor named "{unknown}"'
+    missing = None if vendor or _find_category(data, q) else _other_category(data, q)
+    if missing:
+        names = ", ".join(data.spend_categories)
+        return f"this workspace has no {missing} category; its categories are {names}"
+    return None
+
+
+def _other_category(data: QAData, q: str) -> str | None:
+    """A category the question names that this workspace does not have (another profile's)."""
+    known = data.category_names
+    for category, words in _CATEGORY_WORDS.items():
+        if category not in known and any(re.search(rf"\b{re.escape(w)}\b", q) for w in words):
+            return category
     return None
 
 
@@ -486,7 +518,13 @@ def answer_offline(data: QAData, question: str) -> tuple[str, list[ToolUse], dic
     period = parse_period(question, as_of=data.as_of, first=data.first_date)
     vendor, _unknown = _find_vendor(data, question)
     ask = _Ask(
-        data, question, q, period, vendor, None if vendor else _find_category(q), _find_type(q)
+        data,
+        question,
+        q,
+        period,
+        vendor,
+        None if vendor else _find_category(data, q),
+        _find_type(q),
     )
     query = {"start": period.start.isoformat(), "end": period.end.isoformat(), "top_n": _top_n(q)}
     for pattern, handler in _SHAPES:
@@ -551,7 +589,7 @@ def _model_answer(
             task="qa",
             system=prompt.system,
             messages=list(messages),
-            tools=TOOL_SPECS,
+            tools=tool_specs(data),
             max_tokens=4000,
         )
         try:

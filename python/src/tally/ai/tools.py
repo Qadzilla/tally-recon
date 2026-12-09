@@ -20,6 +20,7 @@ Definitions used by every tool:
 
 from __future__ import annotations
 
+import dataclasses
 import datetime as dt
 from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
@@ -27,7 +28,13 @@ from dataclasses import dataclass, field
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from tally.ai.categorize import CATEGORIES, Categorized, Categorizer
+from tally.ai.categorize import (
+    CATEGORIES,
+    SPEND_CATEGORIES,
+    Categorized,
+    Categorizer,
+    all_categories,
+)
 from tally.ai.provider import ToolSpec
 from tally.insights.alerts import NON_SPEND_TYPES, Alert, detect_alerts
 from tally.insights.metrics import compute_brief
@@ -62,6 +69,11 @@ class QAData:
     report: ReconReport | None = None
     alerts: list[Alert] | None = None
     categorizer: Categorizer | None = None
+    spend_categories: tuple[str, ...] = SPEND_CATEGORIES
+    # The snapshot as the bank sent it, when ``snapshot`` shows vendors under nicknames:
+    # categories are worked out from the bank's own names, so a rule keeps matching after
+    # its vendor is renamed.
+    categorize_from: Snapshot | None = None
     bank: list[BankTransaction] = field(init=False)
     as_of: dt.date = field(init=False)
     first_date: dt.date = field(init=False)
@@ -73,7 +85,16 @@ class QAData:
         self.first_date = min(t.date for t in self.bank)
         if self.alerts is None:
             self.alerts = detect_alerts(self.bank, as_of=self.as_of, tz=self.tz)
-        self.categories = (self.categorizer or Categorizer()).categorize(self.bank)
+        source = (
+            self.bank
+            if self.categorize_from is None
+            else self.categorize_from.bank_transactions(self.tz)
+        )
+        self.categories = (self.categorizer or Categorizer()).categorize(source)
+
+    @property
+    def category_names(self) -> tuple[str, ...]:
+        return all_categories(self.spend_categories)
 
     @property
     def vendors(self) -> list[str]:
@@ -144,8 +165,8 @@ def parse_filters(data: QAData, args: Mapping[str, Any]) -> Filters:
     if args.get("vendor"):
         vendors = data.match_vendors(str(args["vendor"]))
     category = args.get("category") or None
-    if category is not None and category not in CATEGORIES:
-        raise ToolError(f"category must be one of: {', '.join(CATEGORIES)}")
+    if category is not None and category not in data.category_names:
+        raise ToolError(f"category must be one of: {', '.join(data.category_names)}")
     # Every string echoed back in a tool result must come from the data or a fixed list,
     # never from the model: the validator treats figures inside result strings as facts.
     tx_type = args.get("transaction_type") or None
@@ -381,6 +402,22 @@ TOOLS: dict[str, tuple[ToolSpec, Callable[[QAData, Mapping[str, Any]], dict[str,
     ),
 }  # fmt: skip
 TOOL_SPECS: tuple[ToolSpec, ...] = tuple(spec for spec, _ in TOOLS.values())
+
+
+def tool_specs(data: QAData) -> tuple[ToolSpec, ...]:
+    """The tools, with the category filter listing this workspace's categories."""
+    if data.category_names == CATEGORIES:
+        return TOOL_SPECS
+
+    def with_categories(spec: ToolSpec) -> ToolSpec:
+        props = spec.input_schema.get("properties", {})
+        if "category" not in props:
+            return spec
+        category = {**props["category"], "enum": list(data.category_names)}
+        schema = {**spec.input_schema, "properties": {**props, "category": category}}
+        return dataclasses.replace(spec, input_schema=schema)
+
+    return tuple(with_categories(s) for s in TOOL_SPECS)
 
 
 def run_tool(data: QAData, name: str, args: Mapping[str, Any]) -> dict[str, Any]:

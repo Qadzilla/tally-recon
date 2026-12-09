@@ -38,6 +38,28 @@ rules:
     max_difference_bps: 100
 """
 
+DEMO_BUDGETS = """\
+# Monthly spending limits by category, in USD. Edit here or on the dashboard's Budgets page.
+version: 1
+budgets:
+  Advertising: '80000.00'
+  AI and APIs: '250000.00'
+  Cloud and hosting: '100000.00'
+  Software: '50000.00'
+  Travel: '45000.00'
+  Meals and entertainment: '10000.00'
+"""
+
+DEMO_SETTINGS = """\
+# Tally settings. Edit here or on the dashboard's Settings page.
+version: 1
+profile: business
+pinned:
+- How much did we spend on travel this month?
+- How much did we spend on software last month?
+- What was our largest payment last month?
+"""
+
 
 def create_demo(root: Path, *, seed: int = 1, difficulty: str = "medium",
                 force: bool = False) -> Workspace:  # fmt: skip
@@ -59,6 +81,8 @@ def create_demo(root: Path, *, seed: int = 1, difficulty: str = "medium",
         json.dumps(out.ground_truth, indent=1, sort_keys=True) + "\n", encoding="utf-8"
     )
     (ws.dir / "trust_rules.yaml").write_text(DEMO_TRUST_RULES, encoding="utf-8")
+    (ws.dir / "budgets.yaml").write_text(DEMO_BUDGETS, encoding="utf-8")
+    (ws.dir / "settings.yaml").write_text(DEMO_SETTINGS, encoding="utf-8")
     period = out.ground_truth["period"]
     ws.write_config(
         WorkspaceConfig(

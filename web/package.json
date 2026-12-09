@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "next dev --port 3000",
     "build": "next build",
+    "build:local": "TALLY_STATIC_EXPORT=1 NEXT_PUBLIC_TALLY_API=/ next build",
     "start": "next start --port 3000",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
@@ -20,6 +21,7 @@
     "check:api": "openapi-typescript openapi.json --output src/lib/api-types.ts --check"
   },
   "dependencies": {
+    "geist": "1.9.2",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"

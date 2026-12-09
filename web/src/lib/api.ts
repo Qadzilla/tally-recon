@@ -6,10 +6,21 @@ export type Alert = Schemas["Alert"];
 export type ReconSummary = Schemas["ReconSummary"];
 export type Health = Schemas["Health"];
 export type BriefOut = Schemas["BriefOut"];
+export type TodayFacts = Schemas["TodayFacts"];
+export type SubscriptionsFacts = Schemas["SubscriptionsFacts"];
+export type Subscription = Schemas["Subscription"];
+export type BudgetsFacts = Schemas["BudgetsFacts"];
+export type CategoryBudget = Schemas["CategoryBudget"];
 export type AnswerOut = Schemas["AnswerOut"];
 export type DecisionResult = Schemas["DecisionResult"];
 export type UnmatchedBank = Schemas["UnmatchedBank"];
 export type UnmatchedRecord = Schemas["UnmatchedRecord"];
+export type SettingsOut = Schemas["SettingsOut"];
+export type Vendor = Schemas["VendorOut"];
+export type Account = Schemas["AccountOut"];
+export type ImportOut = Schemas["ImportOut"];
+export type PinnedFacts = Schemas["PinnedFacts"];
+export type AccountType = "checking" | "savings" | "credit_card";
 
 export interface Page<T> {
   schema_version: string;
@@ -37,8 +48,11 @@ export class ApiError extends Error {
   }
 }
 
-export function apiBase(): string {
-  return (process.env.NEXT_PUBLIC_TALLY_API ?? "http://127.0.0.1:8000").replace(/\/+$/, "");
+// "/" means the API is on the page's own origin: the static build that `tally serve
+// --dashboard` serves next to the API.
+export function apiBase(configured = process.env.NEXT_PUBLIC_TALLY_API): string {
+  if (configured === "/" && typeof window !== "undefined") return window.location.origin;
+  return (configured ?? "http://127.0.0.1:8000").replace(/\/+$/, "");
 }
 
 type Params = Record<string, string | number | null | undefined>;
@@ -103,6 +117,30 @@ export const api = {
     post<Envelope<DecisionResult>>(`/v1/review/${encodeURIComponent(matchId)}/${verdict}`, { note }),
   alerts: (cursor?: string | null, type?: string, severity?: string) =>
     get<Page<Alert>>("/v1/alerts", { cursor, type, severity, limit: 25 }),
+  today: (since?: string | null) => get<Envelope<TodayFacts>>("/v1/today", { since }),
+  subscriptions: () => get<Envelope<SubscriptionsFacts>>("/v1/subscriptions"),
+  budgets: (month?: string | null) => get<Envelope<BudgetsFacts>>("/v1/budgets", { month }),
+  setBudget: (category: string, monthlyCents: number | null) =>
+    post<Envelope<BudgetsFacts>>("/v1/budgets", { category, monthly_cents: monthlyCents }),
+  settings: () => get<Envelope<SettingsOut>>("/v1/settings"),
+  setProfile: (profile: "business" | "personal") =>
+    post<Envelope<SettingsOut>>("/v1/settings/profile", { profile }),
+  setCategory: (name: string, action: "add" | "remove") =>
+    post<Envelope<SettingsOut>>("/v1/settings/categories", { name, action }),
+  setNickname: (bankName: string, nickname: string | null) =>
+    post<Envelope<SettingsOut>>("/v1/settings/nicknames", { bank_name: bankName, nickname }),
+  setRule: (keyword: string, category: string | null) =>
+    post<Envelope<SettingsOut>>("/v1/settings/rules", { keyword, category }),
+  importStatement: (accountName: string, accountType: AccountType | null, filename: string, text: string) =>
+    post<Envelope<ImportOut>>("/v1/import", {
+      account_name: accountName,
+      account_type: accountType,
+      filename,
+      text,
+    }),
+  pinned: () => get<Envelope<PinnedFacts>>("/v1/pinned"),
+  setPinned: (question: string, action: "pin" | "unpin") =>
+    post<Envelope<SettingsOut>>("/v1/settings/pinned", { question, action }),
   brief: () => get<Envelope<BriefOut>>("/v1/brief"),
   ask: (question: string) => post<Envelope<AnswerOut>>("/v1/ask", { question }),
 };
